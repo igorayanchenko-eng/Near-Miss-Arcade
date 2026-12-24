@@ -40,7 +40,7 @@
   // golden while they are in Flow
   let lit = 0; function glow(v) { if (Math.abs(v-lit) < .01) return; lit = v; twin.glow ||= (() => { const l = new Set(); twin.body.g.traverse(o => { if (o.material?.emissive) l.add(o.material); }); return [...l].map(m => [m,m.emissive.clone()]); })(); for (const [m,c] of twin.glow) m.emissive.copy(c).add(FLOW.clone().multiplyScalar(v)); }
   function hideRival() { if (twin) twin.body.g.visible = twin.shadow.visible = false; R.tag.hidden = true; }
-  const FLOW = new THREE.Color(.42,.26,.04), near = (v,n) => Math.round((Number.isFinite(v) ? v : 0)*n)/n, score = () => G.score+(S.tube > .5 ? Math.round(S.tube*POINTS.barrelSecond*SPOT.barrel)*G.chain : 0);
+  const FLOW = new THREE.Color(.42,.26,.04), near = (v,n) => Math.round((Number.isFinite(v) ? v : 0)*n)/n, score = () => G.score+(S.tube > .5 ? Math.round(barrelWorth(S.tube)*SPOT.barrel)*G.chain*(G.flow > 0 ? EXTRA.flowPoints : 1) : 0);
   function tell() {
     const s = S, A = s.air, i = readInput(), n = A ? A.n : V3(), v = A ? s.vel : V3(); let up = 0, out = 0; const j = A ? A.j ?? s.j : s.j; if (A) { const r = crossSection(s.p); up = s.pos.y-along(r.y,j); out = -s.pos.z-along(r.a,j); }
     return [near(Math.max(0,R.clock()),1e3), near(s.p,100), near(j,100), near(s.v,10), near(s.h,100), near(s.turn,100), (A?1:0)+(s.inside?2:0)+(s.claim > 0?4:0)+(i.u?8:0)+(i.d?16:0)+(i.q?32:0)+(i.e?64:0)+(G.card > 0?128:0), near(s.wipe,100), near(s.sunk||0,100), near(s.charge,100), score(),

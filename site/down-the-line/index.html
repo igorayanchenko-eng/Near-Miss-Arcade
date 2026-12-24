@@ -286,13 +286,16 @@ const BADGES = [
 ];
 const POINTS = {
   airSecond: 100, flip: 500, spin: 300, grab: 200, grabSecond: 200, grabHold: .3, huge: 500, clean: 200, minAir: .45,
-  barrelSecond: 300, barrelOut: 400,   // time inside, and a bonus for coming out again
+  barrelSecond: 300, barrelOut: 400,   // points a second at the start of a barrel, and a bonus for coming out again
+  barrelDouble: 3, barrelGrow: 12,     // the points a second double every 3 seconds, for the first 12 seconds. After that it is 300 a second again
   cutback: 300, lip: 250,              // turning back towards the whitewater, turning hard at the top
   different: [0,.5,.6,.7,.8,1],        // how much each different trick in one jump adds to that jump's multiplier: the 2nd kind +0.5, the 3rd +0.6...
   again: [.2,.1,.05],                  // and doing one of them again: +0.2, then +0.1, then +0.05
   chainTime: 7, chainMax: 10           // seconds you have to do the next move, and the highest chain
 };
 
+// what t seconds inside the barrel are worth, before the bonus for coming out, the place and the chain
+const barrelWorth = t => { const P = POINTS, g = Math.min(t,P.barrelGrow); return P.barrelSecond*(P.barrelDouble/Math.LN2*(2**(g/P.barrelDouble)-1)+t-g); };
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const smooth = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
@@ -461,7 +464,7 @@ function ride(inp, dt) {
   const r = crossSection(s.p), a = along(r.a,s.j);
   const inside = s.p < 5 && s.p > barrelEnd(s.x)-3 && r.hollow > .55 && a > -.38*r.H && s.j > 5;
   if (inside) { s.tube += dt; s.out = 0; }
-  else if (s.tube) { s.out += dt; if (s.out > .25) { if (s.tube > .5) { G.tubeBest = Math.max(G.tubeBest,s.tube); G.tubes++; G.jump = null; s.claim = 1.3; s.lasted = s.tube; move("Barrel "+s.tube.toFixed(1)+" s", Math.round((s.tube*POINTS.barrelSecond+POINTS.barrelOut)*SPOT.barrel), 1, "", true); } s.tube = 0; } }
+  else if (s.tube) { s.out += dt; if (s.out > .25) { if (s.tube > .5) { G.tubeBest = Math.max(G.tubeBest,s.tube); G.tubes++; G.jump = null; s.claim = 1.3; s.lasted = s.tube; move("Barrel "+s.tube.toFixed(1)+" s", Math.round((barrelWorth(s.tube)+POINTS.barrelOut)*SPOT.barrel), 1, "", true); } s.tube = 0; } }
   s.inside = inside;
   if (s.safe <= 0) {
     if (s.p < barrelEnd(s.x)) wipeOut("The foam caught you");
@@ -2023,7 +2026,7 @@ function advice() {   // one short tip at a time
   const s = S, A = s.air; if (s.wipe) return ["",0];
   if (A) { const f = wrap(A.flip), y = wrap(A.spin); if (A.t < .4 || s.vel.y > 1) return ["",0];
     if (Math.abs(f) > .7) return [f > 0 ? "Tip forward" : "Tip back",1]; if (Math.abs(y) > .6) return [y > 0 ? "Turn right" : "Turn left",1]; return A.flip||A.spin ? ["Hold it there",0] : ["",0]; }
-  if (s.inside) return ["In the barrel "+s.tube.toFixed(1)+" s", s.p < -8 ? 1 : 0];
+  if (s.inside) return ["In the barrel "+s.tube.toFixed(1)+" s"+(s.tube > .5 ? "  ·  "+Math.round((barrelWorth(s.tube)+POINTS.barrelOut)*SPOT.barrel).toLocaleString("en")+" points" : ""), s.p < -8 ? 1 : 0];
   if (s.p < 6) return ["Whitewater right behind you",1];
   if (s.p > 62) return ["Too far ahead. Turn back towards the wave",0];
   if (s.j < 4.6 && s.v < 11) return ["Get back up on the wave",0];
@@ -2031,7 +2034,7 @@ function advice() {   // one short tip at a time
 }
 function drawHud(dt) {
   if (mode !== "run") return; const s = S;
-  text("points",(G.score+(s.tube > .5 ? Math.round(s.tube*POINTS.barrelSecond*SPOT.barrel)*G.chain : 0)).toLocaleString("en")); text("speed",String(Math.round((s.air ? s.vel.length() : s.wipe ? 0 : s.v)*3.6)));
+  text("points",(G.score+(s.tube > .5 ? Math.round(barrelWorth(s.tube)*SPOT.barrel)*G.chain*(G.flow > 0 ? EXTRA.flowPoints : 1) : 0)).toLocaleString("en")); text("speed",String(Math.round((s.air ? s.vel.length() : s.wipe ? 0 : s.v)*3.6)));
   [...$("lives").children].forEach((e,i) => e.classList.toggle("lost",i >= G.boards));
   if (MODE.id === "tsunami") text("clock",runText(G.t)); if (MODE.id === "contest") { text("clock",clockText(G.clock)); $("clock").className = G.clock < 10 ? "num low" : "num";
     const rows = [...G.rivals,{name:"You",score:G.score,me:1}].sort((a,b) => b.score-a.score), h = rows.map(r => `<li class="${r.me ? "me" : ""}"><span>${r.name}</span><span>${r.score.toLocaleString("en")}</span></li>`).join(""); if (drawHud.was !== h) $("heat").innerHTML = drawHud.was = h; }
