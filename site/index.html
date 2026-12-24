@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Near Miss Arcade: free 3D browser games</title>
+<meta name="description" content="Near Miss Arcade has free 3D games that run in your browser. Ski and snowboard six slopes in Downhill, or surf three places in Down the Line. Nothing to install.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#160c30">
+<link rel="icon" href="shared/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="shared/icon.png">
+<link rel="canonical" href="https://nearmissarcade.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Near Miss Arcade">
+<meta property="og:title" content="Near Miss Arcade: free 3D browser games">
+<meta property="og:description" content="Near Miss Arcade has free 3D games that run in your browser. Ski and snowboard six slopes in Downhill, or surf three places in Down the Line. Nothing to install.">
+<meta property="og:url" content="https://nearmissarcade.com/">
+<meta property="og:image" content="https://nearmissarcade.com/pictures/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Near Miss Arcade","alternateName":["nearmissarcade","nearmissarcade.com"],"url":"https://nearmissarcade.com/"}</script>
+<link rel="stylesheet" href="shared/fonts.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:#160c30;color:#fff;font:500 17px/1.5 Figtree,system-ui,sans-serif}
+a{color:inherit}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding:12px max(4vw,20px)}
+header a{text-decoration:none;min-height:44px;display:flex;align-items:center}
+header a:hover,footer a:hover{text-decoration:underline}
+h1 a{font-size:26px;font-weight:700;line-height:1.1}
+header>a{font-weight:700}
+:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+
+/* one column per game: picture on top, controls underneath */
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));grid-auto-flow:row}
+article{display:grid;grid-template-rows:auto 1fr;background:var(--deep)}
+.play{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;height:max(520px,calc(100vh - 68px));height:max(520px,calc(100svh - 68px));padding:32px max(4vw,20px) 40px;overflow:hidden;text-decoration:none;isolation:isolate}
+.play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s ease-out}
+.play::before{content:"";position:absolute;inset:35% 0 0;z-index:-1;background:linear-gradient(transparent,var(--deep))}
+.play:hover img{transform:scale(1.03)}
+h2{font:var(--title);text-wrap:balance}
+.play p{font-size:18px;max-width:27em}
+.go{background:var(--hot);color:var(--ink);font-weight:700;font-size:20px;line-height:1;padding:18px 32px 18px 26px;border-radius:12px;margin-top:6px;display:flex;align-items:center;gap:14px}
+/* the first game is the obvious place to start: it loads fastest */
+.ski .go{font-size:26px;padding:24px 42px 24px 34px}
+.play:hover .go{filter:brightness(1.1)}
+.how{padding:16px max(4vw,20px) 56px}
+h3{font-size:22px;line-height:1.2;margin-bottom:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:center}
+dt{display:flex;gap:6px}dd{margin:0}
+kbd{font:700 15px/1 Figtree,system-ui,sans-serif;min-width:36px;height:36px;padding:0 10px;display:grid;place-items:center;border-radius:8px;background:#ffffff29}
+.how p{margin-top:18px;max-width:34em}
+.ski{--deep:#241250;--hot:#ff7a3c;--ink:#1d1140;--title:italic 800 clamp(64px,8vw,124px)/.86 "Barlow Condensed",Impact,sans-serif}
+.surf{--deep:#04303c;--hot:#ffd45c;--ink:#04303c;--title:400 clamp(46px,5.6vw,88px)/.95 Shrikhand,"Arial Black",sans-serif}
+footer{padding-block:28px}
+
+@media(max-width:759px){
+  main{display:flex;flex-direction:column}
+  article{display:contents}
+  /* both play buttons fit on the first screen, also inside Instagram's browser */
+  header{padding-block:6px}
+  .play{height:calc((100vh - 56px)*.44);height:calc((100svh - 56px)*.44);min-height:210px;order:0;padding-block:16px 22px;gap:10px;background:var(--deep)}
+  .ski .play{height:calc((100vh - 56px)*.56);height:calc((100svh - 56px)*.56);min-height:260px}
+  .play p{display:none}
+  .surf h2{font-size:min(46px,11.6vw)}
+  .play img{height:100%;object-position:50% 30%}.surf .play img{object-position:50% 22%}
+  .play::before{inset:45% 0 0}
+  .go{font-size:18px;padding:15px 24px 15px 20px;margin-top:0}
+  .ski .go{font-size:22px;padding:20px 32px 20px 26px}
+  .how{order:1;background:var(--deep);padding-block:32px}
+}
+@media(prefers-reduced-motion:reduce){.play img{transition:none}.play:hover img{transform:none}}
+</style>
+<script async src="https://cloud.umami.is/script.js" data-website-id="9949be22-52cc-4054-80a1-ab47e5e687a4" data-domains="nearmissarcade.com,www.nearmissarcade.com"></script>
+<script defer src="shared/visits.js" data-place="the homepage"></script>
+</head>
+<body>
+<header>
+  <h1><a href="./" data-name>Near Miss Arcade</a></h1>
+  <a href="#controls">Controls</a>
+</header>
+
+<main>
+  <!-- One <article> per game. To add a game, copy a whole article, give it a new class with its own colours above, and change the link, picture and text. -->
+  <article class="ski">
+    <a class="play" href="downhill/?play" data-game="Downhill">
+      <img src="pictures/downhill.jpg" width="1200" height="1200" alt="A skier in the air in front of purple mountains at sunset">
+      <h2>Downhill</h2>
+      <p>Ski or snowboard six slopes, from an open mountain to an alien planet. Flip, spin, grind and outrun an avalanche.</p>
+      <span class="go"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play Downhill</span>
+    </a>
+    <section class="how" id="controls" aria-label="Downhill controls">
+      <h3>Downhill controls</h3>
+      <dl>
+        <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Steer, or spin in the air</dd>
+        <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Flip in the air</dd>
+        <dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Grab your skis or board</dd>
+        <dt><kbd>Space</kbd></dt><dd>Hold, then let go at an edge to jump</dd>
+      </dl>
+      <p>On a phone, hold a side to steer or spin, and swipe up or down in the air to flip.</p>
+    </section>
+  </article>
+
+  <article class="surf">
+    <a class="play" href="down-the-line/" data-game="Down the Line">
+      <img src="pictures/down-the-line.jpg" width="1200" height="1200" alt="A surfer riding inside a green barrel wave at sunrise">
+      <h2>Down the Line</h2>
+      <p>Surf a sunrise bay, a glowing night reef and a thunderstorm. Ride barrels, launch big airs and survive a tsunami.</p>
+      <span class="go"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play Down the Line</span>
+    </a>
+    <section class="how" aria-label="Down the Line controls">
+      <h3>Down the Line controls</h3>
+      <dl>
+        <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Up or down the wave, or spin in the air</dd>
+        <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Faster or slower, or flip in the air</dd>
+        <dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Grab your board in the air</dd>
+        <dt><kbd>Space</kbd></dt><dd>Hold, then let go at the top to jump</dd>
+      </dl>
+      <p>On a phone, hold left to go up the wave and right to go down, and swipe up or down in the air to flip.</p>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <p><b data-name>Near Miss Arcade</b> is the home of free 3D browser games at nearmissarcade.com.</p>
+  <p>Free to play, nothing to install. Scores are saved in your browser.</p>
+</footer>
+<script src="name.js"></script>
+<script>
+// Get Downhill ready while people look at this page, so it opens at once. Skipped when someone is saving data.
+addEventListener("load", () => setTimeout(() => {
+  if (navigator.connection?.saveData) return;
+  for (const file of ["shared/three.min.js", "downhill/?play"]) fetch(file, { priority: "low" }).then(r => r.arrayBuffer()).catch(() => {});
+}, 600));
+</script>
+</body>
+</html>
