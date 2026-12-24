@@ -174,6 +174,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
   #extras{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}#extras button{grid-column:span 2;min-height:46px;padding:0 4px;font-size:14px;gap:6px}#extras #openRider,#extras #openWeather{grid-column:span 3}#extras i{display:none}#extras .plain svg{display:none}#extras #openSettings{margin:0}
   #slopes .open u,#slopes.gated .open s{display:none}#slopes .open{padding:5px 9px 6px;gap:2px}#slopes .open b{font-size:21px}#slopes .open em{font-size:12px;gap:5px}#slopes .stars{width:42px;height:13px}}
 @media(max-width:640px) and (max-height:720px){#menu h1{font-size:44px}#daily{min-height:44px}#daily i{display:none}}
+#settingsTitle{user-select:none;-webkit-user-select:none;touch-action:manipulation}#settings #devRow[hidden]{display:none}
 #menu #allGames{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));width:auto;min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:10px;color:#fff;text-decoration:none;background:#1d1140b8;font:700 16px/1 Barlow,system-ui,sans-serif}#menu #allGames:hover{text-decoration:underline}@media(max-height:480px){#menu #allGames{padding:0 11px;font-size:15px;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}}
 </style>
 <link rel="canonical" href="https://nearmissarcade.com/downhill/">
@@ -264,12 +265,13 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
   <div class="pair"><button class="go" id="again">Ski again</button><button class="plain" id="doneMenu">Menu</button></div>
 </section>
 <section id="settings" class="panel" hidden>
-  <h2>Settings</h2>
+  <h2 id="settingsTitle">Settings</h2>
   <label for="fov">Field of view <b id="fovNow">60</b></label>
   <input type="range" id="fov" min="50" max="100" step="1" value="60">
   <label class="row" for="shaders"><span>Shaders<small>Glow, sunbeams and sparkling snow. Turn off if the game stutters.</small></span><input type="checkbox" id="shaders" checked></label>
   <label class="row" for="ghost"><span>Ghost<small>Your best run on each slope skis along with you.</small></span><input type="checkbox" id="ghost" checked></label>
   <label class="row" for="sound"><span>Sound<small>Wind, skis and landings.</small></span><input type="checkbox" id="sound" checked></label>
+  <label class="row" for="devPath" id="devRow" hidden><span>Dev: path to the golden snowmen<small>Green arrows on the ground lead to all three. Not shown in a gate race.</small></span><input type="checkbox" id="devPath"></label>
   <p id="gfx"></p>
   <button id="closeSettings" class="go">Done</button>
 </section>
@@ -2895,7 +2897,7 @@ function graphics() {
   const gl = renderer.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info"), name = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   return {name, software:/swiftshader|llvmpipe|software|basic render/i.test(name)};
 }
-function openSettings(on) { paused = on; if (on) { const c = renderer.domElement, g = graphics();
+function openSettings(on) { paused = on; guide.taps = 0; if (on) { const c = renderer.domElement, g = graphics();
     $("gfx").textContent = `Picture: ${c.width} × ${c.height}${pace.fps ? `, ${pace.fps} frames a second` : ""}. `+(g.software ? "Your browser isn't using your graphics card, so the game will be slow. Turn on hardware (or graphics) acceleration in the browser's settings, then restart it." : ""); }
  $("settings").hidden = !on; keys.clear(); touches.clear(); if (on) $("fov").focus({preventScroll:true}); else document.activeElement?.blur(); }
 let carried = 0;   // the steering key held at take-off. It turns into a spin once you are really flying, so tiny hops don't twist you
@@ -3311,10 +3313,11 @@ function afterStep(s, x0, d0) {
 function startExtras() {
   if (extra.world !== world) { extra.world = world; extra.gateGroup = null; placeMen(); }
   for (const q of extra.men) q.m.visible = !found[q.id]; extra.next = extra.missed = 0; if (gating && !extra.gateGroup) buildGates(); if (extra.gateGroup) { extra.gateGroup.visible = gating; for (const g of extra.gates) g.ok = undefined; paintFlags(); }
-  Object.assign(film,{list:[], n:0, best:null, clip:null, cut:null, up:0}); $("watch").hidden = true;
+  showGuide(); Object.assign(film,{list:[], n:0, best:null, clip:null, cut:null, up:0}); $("watch").hidden = true;
   if (gating) { $("railTip").hidden = false; $("railTip").textContent = `Ski between the flags. The yellow arrow shows the next gate. A missed gate costs ${GATE.miss} seconds`; }
 }
 function moveExtras(dt) {      // drawing only
+  moveGuide(dt);
   const here = -S.pos.z; for (const q of extra.men) { const gone = !!found[q.id]; q.m.visible = !gone && q.d > here-60 && q.d < here+500; if (!q.m.visible) continue; q.m.rotation.y = Math.atan2(S.pos.x-q.x,S.pos.z+q.d); if (slope.tow) q.m.position.y = sea.swell(q.x,q.d,sea.now.t); if (dt && Math.random() < dt*9) throwSnow(q.x+(Math.random()-.5)*1.6,q.y+Math.random()*2.8,-q.d+(Math.random()-.5)*1.6,0,.5+Math.random(),0,.08+Math.random()*.12,.6+Math.random()*.6,flames); }
   if (gating) { const g = extra.gates[extra.next], m = extra.mark; m.visible = !!g; if (g) { m.position.set(g.x,groundHeight(g.x,g.d)+6.2+Math.sin(liftTime*4)*.3,-g.d); m.scale.setScalar(clamp((g.d-here)/38,1.2,4.5)); m.rotation.y = liftTime*1.5; } }
 }
@@ -3334,6 +3337,57 @@ function wireExtras() {
   on("pointerdown", e => { F.set(e.pointerId,{x:e.clientX, y:e.clientY}); try { cv.setPointerCapture(e.pointerId); } catch {} if (F.size === 2) photo.gap = span(); });
   on("pointermove", e => { const p = F.get(e.pointerId); if (!p) return; const dx = e.clientX-p.x, dy = e.clientY-p.y; p.x = e.clientX; p.y = e.clientY; if (F.size === 1) { photo.turn -= dx*.008; photo.tilt = clamp(photo.tilt+dy*.006,-.3,1.4); } else if (F.size === 2) { const g = span(); photo.far = clamp(photo.far*photo.gap/Math.max(g,20),1.6,30); photo.gap = Math.max(g,20); } });
   for (const n of ["pointerup","pointercancel"]) on(n, e => F.delete(e.pointerId)); on("wheel", e => { e.preventDefault(); photo.far = clamp(photo.far*Math.exp(e.deltaY*.0012),1.6,30); });
+}
+
+// ----- developer help: the way to all three golden snowmen, drawn on the snow -----
+// Hidden from players: tap the word "Settings" seven times to show the switch (and seven times to hide it again)
+const dev = {...{open:false, path:false}, ...read("downhill-dev",{})}, guide = {world:null, xs:[], group:null, beams:[], arrows:null, taps:0};
+const GUIDE = {row:6, col:1.5};        // metres between the points the route can pick from
+// finds a line from the start through the snowmen: gentle turns, clear of trees, rocks, rails and ramps
+// PICK: which of many possible lines to use on each slope. Test riders on skis and snowboard follow it to all three (see guide-search.js)
+// one set of three numbers for each snowman: which line, how much to stay off bumps, how straight the last bit is
+const PICK = [[[102,1,4],[115,9,1],[120,0,1]],[[140,0,1]],[[380,0,1]],[[91,9,2]],[[0,0,1],[0,0,1],[28,0,6]],[[22,3,4]]];
+function planGuide(pick = PICK[SLOPES.indexOf(slope)]) {
+  const parts = pick.map(([seed,drop,hold]) => { const dice = random(seed*37+5); return {w1:dice()*6, w2:dice()*6, sway:seed ? .1+dice()*.25 : 0, drop, hold}; }), part = k => parts[Math.min(k,parts.length-1)];
+  const {row,col} = GUIDE, rows = Math.ceil(slope.length/row), men = [...extra.men].sort((a,b) => a.d-b.d), must = new Map(men.flatMap((q,i) => range(-part(i).hold,0,1).map(k => [Math.round(q.d/row)+k,{x:q.x+midAt(q.d+k*row)-midAt(q.d)}]))), side = Math.max(...range(0,slope.length,200).map(spanAt)), n = Math.floor(side/col), wide = n*2+1, reach = 3;
+  const cost = (x,d,o) => { const {w1,w2,sway,drop} = part(men.filter(q => q.d < d-3).length); let c = Math.max(0,Math.abs(o)-spanAt(d)*.9)*6+Math.min(6,Math.abs(groundHeight(x,d)-snowHeight(x,d))*4)+Math.abs(o)/side*.05+sway*(1+Math.sin(d*.011+w1+o*.06)+Math.sin(d*.023+w2-o*.04));
+    if (drop) c += Math.min(8,Math.max(0,2*groundHeight(x,d)-groundHeight(x,d-14)-groundHeight(x,d+14)-.3)*drop);        // stay off the bumps that throw you in the air
+    for (let k = Math.floor((d-12)/10); k <= (d+12)/10; k++) for (const p of obstacleRows.get(k)||[]) { const near = Math.abs(p.d-d) < p.r+row*.7 ? Math.abs(p.x-x)-p.r : 9; if (near < 4) c += near < 1.6 ? 60 : (4-near)*4; }
+    for (const r of rails) if (Math.abs(r.x-x) < 2.5 && d > r.at-10 && d < r.to+4) c += 9; return c; };
+  let best = new Float64Array(wide).fill(1e9); const from = []; best[n+Math.round(-midAt(0)/col)] = 0;
+  for (let j = 1; j <= rows; j++) { const d = j*row, pin = must.get(j), next = new Float64Array(wide).fill(1e9), back = new Int16Array(wide), shift = (midAt(d)-midAt(d-row))/col;
+    for (let i = 0; i < wide; i++) { const o = (i-n)*col, x = midAt(d)+o; if (pin && Math.abs(x-pin.x) > col*.6) continue; let least = 1e9, at = i;
+      for (let k = Math.max(0,i-reach); k <= Math.min(wide-1,i+reach); k++) { const c = best[k]+((i-k+shift)**2)*1.1; if (c < least) { least = c; at = k; } }
+      if (least < 1e8) { next[i] = least+(pin ? 0 : cost(x,d,o)); back[i] = at; } }
+    best = next; from.push(back); }
+  let i = best.indexOf(Math.min(...best)); const xs = []; for (let j = rows; j > 0; j--) { xs[j] = midAt(j*row)+(i-n)*col; i = from[j-1][i]; } xs[0] = 0; for (const [j,q] of must) xs[j] = q.x;
+  // round off the corners, but keep to the snowmen
+  for (let t = 0; t < 14; t++) { const was = xs.slice(); for (let j = 1; j < rows; j++) if (!must.has(j)) xs[j] = was[j]*.5+(was[j-1]+was[j+1])*.25; }
+  return xs;
+}
+function guideAt(d) { const q = clamp(d/GUIDE.row,0,guide.xs.length-1.001), j = Math.floor(q), f = q-j, P = k => guide.xs[clamp(k,0,guide.xs.length-1)], a = P(j-1), b = P(j), c = P(j+1), e = P(j+2); return b+.5*f*(c-a+f*(2*a-5*b+4*c-e+f*(3*(b-c)+e-a))); }
+function buildGuide() {
+  guide.world = world; guide.xs = planGuide(); const g = guide.group = new THREE.Group(), p = [], uv = [], idx = [], ds = range(4,slope.length,1.5), lift = slope.tow ? .55 : .16;
+  ds.forEach((d,i) => { const x = guideAt(d), lean = guideAt(d+.5)-guideAt(d-.5), l = Math.hypot(1,lean); for (const w of [-1,1]) { const X = x+w*1.1/l, D = d-w*1.1*lean/l; p.push(X,Math.max(groundHeight(X,D),groundHeight(x,d))+lift,-D); uv.push((w+1)/2,d/3.2); } if (i) { const a = i*2-2; idx.push(a,a+1,a+2,a+1,a+3,a+2); } });
+  const arrows = guide.arrows ||= makeTexture(64,64,c => { c.clearRect(0,0,64,64); c.strokeStyle = "#fff"; c.lineWidth = 13; c.lineJoin = "round"; c.beginPath(); c.moveTo(8,46); c.lineTo(32,20); c.lineTo(56,46); c.stroke(); });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.Float32BufferAttribute(p,3)); geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2)); geo.setIndex(idx);
+  const way = new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:arrows, color:0x12d66a, transparent:true, side:THREE.DoubleSide, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4, fog:false})); way.renderOrder = 3; g.add(way);
+  // a tall light over each snowman: gold, or green once you have it
+  guide.beams = extra.men.map(q => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,46,10,1,true).translate(0,26,0),new THREE.MeshBasicMaterial({transparent:true, opacity:.5, side:THREE.DoubleSide, depthWrite:false, fog:false})); m.position.set(q.x,q.y,-q.d); m.renderOrder = 3; g.add(m); return {q, m}; });
+  world.add(g);
+}
+function showGuide() {
+  const on = dev.open && dev.path && !gating && mode !== "menu"; if (on && guide.world !== world && extra.world === world) buildGuide();
+  if (guide.world === world && guide.group) guide.group.visible = on;
+}
+function moveGuide(dt) {
+  if (guide.world !== world || !guide.group.visible) return; guide.arrows.offset.y -= dt*.9;
+  for (const {q,m} of guide.beams) m.material.color.set(found[q.id] ? 0x12d66a : 0xffbe2e);
+}
+function setDev(more) { Object.assign(dev,more); keep("downhill-dev",{open:dev.open, path:dev.path}); $("devRow").hidden = !dev.open; $("devPath").checked = dev.path; showGuide(); }
+function wireDev() {
+  $("settingsTitle").onclick = () => { if (++guide.taps < 7) return; guide.taps = 0; setDev({open:!dev.open, path:!dev.open}); };
+  $("devPath").onchange = e => setDev({path:e.target.checked}); setDev({});
 }
 
 // ===== THE MAP (version 25): the start screen is a small island with all six slopes. Pick one and you fly there =====
@@ -3569,7 +3623,7 @@ function boot() {
   scene.add(sun, sun.target);
 
   setFeel(); applyLook(); buildWorld(); buildTrack(); buildCloud(powderCloud); buildCloud(flames); buildAir(); buildPost(); skier = buildSkier(); buildScarf(); dress(); riderScreen(); applyWeather(); weatherScreen();
-  buildAtlas(); wireAtlas();
+  buildAtlas(); wireAtlas(); wireDev();
   $("openSettings").onclick = $("gear").onclick = () => openSettings(true); $("closeSettings").onclick = () => openSettings(false);
   $("fov").oninput = e => { settings.fov = +e.target.value; cam.fov = Math.min(118,settings.fov+(S.vel.length()/55)*22); applySettings(); };
   $("shaders").onchange = e => { settings.shaders = e.target.checked; applySettings(); };
