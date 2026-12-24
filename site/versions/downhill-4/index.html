@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Downhill, version 4 | Near Miss Arcade</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<script>
+for (const f of ["getItem", "setItem", "removeItem"]) {
+  const real = Storage.prototype[f];
+  Storage.prototype[f] = function(key, ...rest) { return real.call(this, String(key).startsWith("umami") ? key : "old-downhill-4:" + key, ...rest); };
+}
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../shared/fonts.css">
+<style>
+:root{color-scheme:light;--ink:#10243d;--snow:#fff;--sky:#2f86dc;--hot:#ff5a1f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--sky);color:var(--ink);font:500 17px/1.4 Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+h1,h2{font:italic 800 52px/1 "Barlow Condensed",Impact,sans-serif;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;min-height:44px;cursor:pointer;border-radius:6px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+#menu{background:#fffffff0;border-radius:12px;padding:22px;position:fixed;left:max(5vw,16px);top:50%;transform:translateY(-50%);width:min(440px,46vw)}
+#menu h1{font-size:clamp(48px,8vw,88px);margin-bottom:18px}
+#slopes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#slopes button{padding:10px 14px;text-align:left;background:#ffffffd9;line-height:1.2}
+#slopes b{display:block;font-size:20px}
+#slopes span{font-size:14px}
+#slopes button:disabled{cursor:default;color:#2f435c;background:#c9dcefe0}
+#slopes .open{background:var(--hot);color:#1d0a02}
+#slopes .open:hover{background:#ff7340}
+
+#hud{position:fixed;inset:0;pointer-events:none;padding:16px}
+#hud .nums{width:max-content;background:#ffffffd9;border-radius:8px;padding:8px 14px;display:flex;gap:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+#hud .nums b,#airTitle{display:block;font:italic 800 42px/1 "Barlow Condensed",Impact,sans-serif}
+#hud .btns{position:absolute;right:16px;top:16px;display:flex;gap:8px;pointer-events:auto}
+#hud button,#done .plain{background:#ffffffd9;padding:0 16px}
+#hint{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;width:max-content;max-width:min(620px,88vw);text-align:center}
+
+#hint .touch{display:none}@media(pointer:coarse){#hint .touch{display:inline}#hint .keys{display:none}}
+#hint b{color:#ffb394}
+#air{position:absolute;left:50%;top:78px;transform:translateX(-50%);background:var(--hot);color:#1d0a02;border-radius:10px;padding:10px 22px 12px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+#air span{font-weight:700}
+#air i{display:block;font-style:normal}#air i:empty{display:none}
+.grabs{display:none}
+@media(pointer:coarse){.grabs{display:flex;justify-content:space-between;position:absolute;left:16px;right:16px;bottom:22px}#hud .grabs button{pointer-events:auto;min-height:56px}}
+#air.bad{background:var(--ink);color:#fff}
+#summary{margin-top:8px}
+#done{position:fixed;left:50%;top:12%;transform:translateX(-50%);background:#fff;padding:26px 30px;border-radius:10px;text-align:center;width:min(360px,90vw)}
+#final{font:italic 800 76px/1.1 "Barlow Condensed",Impact,sans-serif}
+#done div{display:flex;gap:8px;margin-top:16px}
+#done button{flex:1}
+#done .plain{background:#dfe9f4}
+#done .go{background:var(--hot);color:#1d0a02;font-weight:700}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;color:#fff;text-align:center}
+@media(max-width:640px),(max-aspect-ratio:1/1){
+  #hud .nums{gap:14px;padding:8px 10px;font-size:14px}#hud .nums b{font-size:28px}#hud .btns{gap:6px}#hud button{padding:0 10px;font-size:15px}
+  #hint{font-size:15px}
+  #menu{left:16px;right:16px;width:auto;top:auto;bottom:20px;transform:none}
+}
+#menu #allGames{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));width:auto;min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:10px;color:#fff;text-decoration:none;pointer-events:auto;background:#1d1140b8;font:700 16px/1 Barlow,system-ui,sans-serif}#menu #allGames:hover{text-decoration:underline}@media(max-height:480px){#menu #allGames{padding:0 11px;font-size:15px;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}}
+#menu #allGames{position:static;width:fit-content;margin-top:14px}
+#menu #allGames span{opacity:.7;margin-right:.6em}
+</style>
+<script async src="https://cloud.umami.is/script.js" data-website-id="9949be22-52cc-4054-80a1-ab47e5e687a4" data-domains="nearmissarcade.com,www.nearmissarcade.com"></script>
+<script defer src="../../shared/visits.js" data-place="Downhill version 4"></script>
+<script defer src="../../shared/online.js" data-at="ski"></script>
+</head>
+<body>
+<section id="menu">
+  <h1>Downhill</h1>
+  <div id="slopes"></div>
+  <a id="allGames" href="../#downhill-4"><span>Version 4</span> All versions</a>
+</section>
+<div id="hud" hidden>
+  <div class="nums"><p><b id="points">0</b>points</p><p><b id="speed">0</b>km/h</p><p><b id="time">0.0</b>seconds</p></div>
+  <div class="btns"><button id="restart">Restart</button><button id="toMenu">Menu</button></div>
+  <div class="grabs"><button data-key="KeyQ">Grab left</button><button data-key="KeyE">Grab right</button></div>
+  <p id="hint"><b>On snow:</b> left and right steer. <b>In the air:</b> up is a front flip, down is a back flip, left and right spin, <span class="keys">Q and E grab a ski</span><span class="touch">the buttons grab a ski</span>. Turn yourself flat to the snow and facing forward before you land. <span class="keys">WASD works too.</span><span class="touch">Hold a side of the screen to steer or spin, and swipe up or down to flip.</span></p>
+  <div id="air" hidden><b id="airTitle"></b><span id="airText"></span><i id="airTip"></i></div>
+</div>
+<section id="done" hidden>
+  <h2>Finished</h2>
+  <p id="final"></p><p>points</p><p id="summary"></p>
+  <div><button class="go" id="again">Ski again</button><button class="plain" id="doneMenu">Menu</button></div>
+</section>
+<p id="msg">Loading the snow…</p>
+
+<script src="../../shared/three.min.js"></script>
+<script>
+// ===== TUNING: change these numbers to change how the game feels =====
+const TUNE = {
+  gravity: 9.8,        // pull downwards. Lower = floatier, longer jumps
+  push: 9,             // extra acceleration. Higher = quicker getaway
+  pushUntil: 62,       // speed (metres a second) where that extra push has faded out
+  friction: 0.045,     // how much groomed snow slows you. Higher = slower
+  powderFriction: 0.05,// extra slowing in the deep powder at the sides
+  drag: 0.0010,        // air resistance. Lower = higher top speed
+  turnSpeed: 1.6,      // how fast you turn on snow
+  maxTurn: 1.0,        // sharpest angle away from the direction of the course (radians)
+  straighten: 0.5,     // how quickly you line up with the course when you let go
+  grip: 9,             // how firmly skis hold a turn. Lower = more sliding
+  airSteer: 7,         // small sideways push while flying
+  flipSpeed: 5.6,      // how fast flips turn (radians a second, 6.3 = one full turn)
+  spinSpeed: 6.4,      // how fast 360s turn
+  bodyControl: 9,      // how quickly turns start and stop. Lower = heavier, more momentum
+  landing: 1.15,       // how crooked you can land without crashing (radians). Higher = easier
+  spray: 1,            // how much powder flies up in turns. 0 = none, 2 = double
+  cameraDistance: 8,   // how far behind the skier the camera sits
+  cameraHeight: 3.8    // how far above the skier the camera sits
+};
+
+// ===== POINTS: score for one jump = (air + tricks) x multiplier =====
+const POINTS = {
+  airSecond: 100,      // for every second in the air
+  flip: 500,           // for each full front or back flip
+  spin: 300,           // for each full 360
+  grab: 200,           // for each ski grab held long enough
+  grabSecond: 200,     // extra for every second a grab is held
+  grabHold: .3,        // seconds you must hold a grab for it to count
+  perfect: 500,        // landing almost exactly lined up with the snow
+  clean: 200,          // landing nearly lined up
+  perfectAngle: .2,    // how close counts as perfect (radians, .2 = 11 degrees)
+  cleanAngle: .42,     // how close counts as clean
+  perTrick: 1,         // multiplier goes up by this for every flip, 360 or grab
+  combo: 1,            // extra multiplier for mixing kinds of trick in one jump
+  minAir: .4           // hops shorter than this (seconds) score nothing
+};
+
+// ===== SLOPES: one entry per location. Add data here to open a new slope =====
+// pitch: [distance in metres, steepness] pairs (0.25 = drops 1 m every 4 m)
+// bends: [how far it swings sideways, how stretched out the bends are, shift]
+// width: [average half width, how much it varies]
+// ramps: at = where it starts, off = left(-)/right(+) of the middle, sizes in metres
+const SLOPES = [
+  { name: "Slope 1", length: 3800, seed: 11, runTrees: 40,
+    pitch: [[0,.32],[180,.26],[400,.20],[540,.36],[780,.22],[900,.36],[1180,.20],[1330,.38],[1600,.20],[1720,.36],[1900,.22],[2060,.18],[2180,.36],
+            [2400,.24],[2590,.18],[2720,.42],[2980,.26],[3120,.20],[3260,.36],[3500,.26],[3800,.18],[4000,0]],
+    bends: [[62,185,0],[34,110,1]], width: [19,4],
+    ramps: [ {at:410,off:0,width:11,length:18,height:2.6}, {at:790,off:-6,width:10,length:18,height:2.9}, {at:1190,off:0,width:12,length:22,height:4.0},
+             {at:1610,off:6,width:10,length:18,height:2.9}, {at:2070,off:0,width:12,length:20,height:3.4}, {at:2600,off:0,width:14,length:28,height:5.8},
+             {at:3130,off:-4,width:11,length:20,height:3.4} ] },
+  { name: "Slope 2" }, { name: "Slope 3" }, { name: "Slope 4" }, { name: "Slope 5" }, { name: "Slope 6" }
+];
+
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const smooth = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+const ease = (rate,dt) => 1 - Math.exp(-rate*dt);
+const random = seed => () => (seed = seed*16807%2147483647)/2147483647;
+
+// ===== SHAPE OF THE MOUNTAIN =====
+// x = sideways, d = distance down the hill
+let slope = SLOPES[0];
+const BACK = 100, AHEAD = 600, RAMP_SIDE = 3, BANK = 10, WALL = BANK-2, GROOMED = .62;
+let T_height, T_middle, T_tilt, T_width, trees = [], treeRows = new Map();
+
+function pitchAt(d) {
+  const p = slope.pitch;
+  if (d <= p[0][0]) return p[0][1];
+  for (let i = 1; i < p.length; i++) if (d < p[i][0]) {
+    const [a,pa] = p[i-1], [b,pb] = p[i];
+    return pa + (pb-pa)*smooth((d-a)/(b-a));
+  }
+  return p[p.length-1][1];
+}
+// a list of values, one per metre, read back as a smooth curve
+function table(fn) {
+  const v = []; for (let i = -BACK-2; i <= slope.length+AHEAD+52; i++) v.push(fn(i));
+  return d => {
+    const f = clamp(d+BACK+2, 1, v.length-2.001), i = Math.floor(f), t = f-i, t2 = t*t, t3 = t2*t;
+    const a = v[i], b = v[i+1], ma = (b-v[i-1])/2, mb = (v[i+2]-a)/2;
+    return a*(2*t3-3*t2+1) + ma*(t3-2*t2+t) + b*(3*t2-2*t3) + mb*(t3-t2);
+  };
+}
+function shapeMountain() {
+  let y = 0;
+  T_height = table(d => y -= (pitchAt(d-1) + 4*pitchAt(d-.5) + pitchAt(d))/6);
+  const mid = d => smooth(d/420)*smooth((slope.length-d)/420)*slope.bends.reduce((s,[a,p,o]) => s+a*Math.sin(d/p+o), 0);
+  T_middle = table(mid);
+  T_tilt = table(d => -12*(mid(d+2)-2*mid(d)+mid(d-2))/4);   // bends lean inwards like a berm
+  T_width = table(d => slope.width[0] + slope.width[1]*Math.sin(d/150+.6));
+}
+const lineHeight = d => T_height(d);
+const middle = d => T_middle(d);
+const courseAngle = d => Math.atan((T_middle(d+.5)-T_middle(d-.5)));
+const offCourse = (x,d) => Math.abs(x-middle(d)) - T_width(d);          // above 0 = past the edge
+const inPowder = (x,d) => smooth((Math.abs(x-middle(d)) - T_width(d)*GROOMED)/1.5);
+
+function snowHeight(x,d) {
+  const o = x-middle(d), w = T_width(d), ao = Math.abs(o), u = ao-w;
+  let h = lineHeight(d) + T_tilt(d)*clamp(o,-w-BANK,w+BANK);
+  h += .16*smooth((ao-w*GROOMED)/5);            // powder lies deeper than the groomed snow
+  h += 4.5*smooth(u/BANK);                       // banks hold the skier in
+  if (u > BANK) {                                // mountainside: climbs in places, drops away in others
+    const far = u-BANK, k = o < 0 ? .3+.4*Math.sin(d/170) : .22+.4*Math.sin(d/210+2.4);
+    h += k*120*(1-Math.exp(-far/120));
+    h += Math.min(1,far/30)*(3.2*Math.sin(x*.07+d*.031)+2.4*Math.sin(d*.083-x*.041)+1.1*Math.sin(x*.19+d*.13));
+  }
+  return h;
+}
+function rampHeight(r,x,d) {
+  const t = (d-r.at)/r.length;
+  if (t < 0 || t > 1) return 0;
+  return r.height*t*t*smooth(1-(Math.abs(x-middle(d)-r.off)-r.width/2)/RAMP_SIDE);
+}
+function groundHeight(x,d) {
+  let h = snowHeight(x,d);
+  for (const r of slope.ramps) h += rampHeight(r,x,d);
+  return h;
+}
+// direction the snow faces. Looks backwards along the run so a ramp's edge stays sharp
+function groundNormal(x,d,out) {
+  const e = .1, h = groundHeight(x,d);
+  const across = (groundHeight(x+e,d)-groundHeight(x-e,d))/(2*e);
+  const along = (h-groundHeight(x,d-e))/e;
+  return out.set(-across, 1, along).normalize();
+}
+function plantTrees() {
+  const rnd = random(slope.seed); trees = []; treeRows = new Map();
+  const add = (x,d,size,solid) => {
+    const t = {x, d, size, turn:rnd()*6.3, y:snowHeight(x,d)-.15, solid}; trees.push(t);
+    if (solid) { const k = Math.floor(d/10); treeRows.set(k, [...(treeRows.get(k)||[]), t]); }
+  };
+  // forest on both sides, with clearings
+  for (let d = -95; d < slope.length+420; d += 1.7) {
+    const side = rnd() < .5 ? -1 : 1, r = rnd();
+    if (Math.sin(d/47+side*2)+Math.sin(d/19+side) < -1.05) continue;
+    add(middle(d)+side*(T_width(d)+BANK+.5+r*r*95), d, .9+rnd()*1.1, false);
+  }
+  // single trees and small groups on the run itself, kept clear of ramps and landings
+  const clear = (o,d) => slope.ramps.every(r => d < r.at-80 || d > r.at+r.length+230 || Math.abs(o-r.off) > r.width/2+7);
+  for (let i = 0, tries = 0; i < slope.runTrees && tries < 900; tries++) {
+    const d = 200+rnd()*(slope.length-400), w = T_width(d), o = (rnd()*2-1)*w*.95;
+    if (!clear(o,d) || trees.some(t => t.solid && Math.abs(t.d-d) < 45 && !(Math.abs(t.d-d) < 5 && Math.abs(t.x-middle(d)-o) < 5))) continue;
+    add(middle(d)+o, d, .75+rnd()*.5, true); i++;
+    if (rnd() < .4 && clear(o+2,d+2)) add(middle(d+2)+o+2, d+2, .6+rnd()*.4, true);
+  }
+}
+
+// ===== PHYSICS (runs 120 times a second on every computer) =====
+const STEP = 1/120, FALL_TIME = 1.3;
+let S, N, F, L;   // skier state and scratch vectors
+
+function newSkier() {
+  return { pos:new THREE.Vector3(0,groundHeight(0,0),0), vel:new THREE.Vector3(), heading:0, steer:0,
+           onSnow:true, air:0, crouch:0, time:0, finished:false, fall:0, safe:0, puff:0, falls:0,
+           flip:0, spin:0, flipRate:0, spinRate:0, pitch:0, grabL:0, grabR:0, holdL:false, holdR:false, points:0, best:null, news:null };
+}
+// ===== TRICKS AND POINTS =====
+const TURN = Math.PI*2;
+const wrap = angle => angle-Math.round(angle/TURN)*TURN;     // difference from the nearest full turn
+const M = {};
+// how steeply the snow tips along the way the skier faces
+function snowPitch(x, d, heading) {
+  M.n = groundNormal(x, d, M.n || new THREE.Vector3());
+  return Math.atan(-(M.n.x*Math.sin(heading)-M.n.z*Math.cos(heading))/M.n.y);
+}
+// follow the flight path to find when and where the skier comes down
+function foresee(s) {
+  let x = s.pos.x, y = s.pos.y, d = -s.pos.z, vy = s.vel.y, t = 0;
+  while (t < 7 && y > groundHeight(x,d)) { t += .05; vy -= TUNE.gravity*.05; y += vy*.05; d -= s.vel.z*.05; x = middle(d)+s.pos.x-middle(-s.pos.z); }
+  return {time:t, pitch:snowPitch(x, d, s.heading)};
+}
+// how far off the skier is from lying flat on the snow (flip) and facing forward (spin)
+const aim = (s, pitch) => ({flip:wrap(s.flip-(s.pitch-pitch)), spin:wrap(s.spin)});
+
+function scoreJump(s, flipTurn, spinTurn, landing) {
+  if (s.air < POINTS.minAir) return null;
+  const P = POINTS, flips = Math.floor(Math.abs(flipTurn)/TURN+.001), spins = Math.floor(Math.abs(spinTurn)/TURN+.001);
+  const grabs = [[s.grabL,"left grab"],[s.grabR,"right grab"]].filter(g => g[0] >= P.grabHold);
+  let sum = Math.floor(s.air*P.airSecond)+flips*P.flip+spins*P.spin;
+  for (const [time] of grabs) sum += P.grab+Math.floor(time*P.grabSecond);
+  const kinds = (flips?1:0)+(spins?1:0)+(grabs.length?1:0);
+  const times = 1+(flips+spins+grabs.length)*P.perTrick+Math.max(0,kinds-1)*P.combo;
+  const many = ["","","double ","triple ","quad "], names = [];
+  if (flips) names.push((many[flips]??flips+"x ")+(s.flip > 0 ? "front flip" : "back flip"));
+  if (spins) names.push(String(spins*360));
+  for (const g of grabs) names.push(g[1]);
+  let grade = "";
+  if (landing !== undefined) {
+    if (landing <= P.perfectAngle) { grade = "Perfect landing"; sum += P.perfect; }
+    else if (landing <= P.cleanAngle) { grade = "Clean landing"; sum += P.clean; }
+    else grade = "Rough landing";
+  }
+  const name = names.join(" + ") || "air";
+  return {sum, times, total:sum*times, name:name[0].toUpperCase()+name.slice(1), grade};
+}
+function wipeOut(s, x, slide) {
+  s.fall = FALL_TIME; s.fallX = x; s.slide = slide; s.falls++; s.puff = 1.6;
+  s.vel.set(0,0,0); s.steer = s.flip = s.spin = s.flipRate = s.spinRate = s.grabL = s.grabR = 0; s.holdL = s.holdR = false; s.onSnow = true; s.air = 0; s.crouch = 0;
+}
+
+function hitTree(s) {
+  const d = -s.pos.z, k = Math.floor(d/10);
+  for (let r = k-1; r <= k+1; r++) for (const t of treeRows.get(r)||[]) {
+    const reach = .35+.35*t.size;
+    if (Math.abs(t.d-d) < reach && Math.abs(t.x-s.pos.x) < reach && s.pos.y < t.y+4.6*t.size) return t;
+  }
+}
+function physics(s, input, flip = 0, spin = 0, grabL = false, grabR = false) {
+  const T = TUNE, dt = STEP;
+  if (s.finished) input = 0;
+  else s.time += dt;
+
+  // lying in the snow after hitting a tree: slide clear of it, then get up
+  if (s.fall > 0) {
+    s.fall -= dt;
+    const wasAt = middle(-s.pos.z);
+    s.pos.z -= (s.slide+1)*dt; s.slide *= Math.exp(-2.6*dt);
+    s.fallX += middle(-s.pos.z)-wasAt;
+    s.pos.x += (s.fallX-s.pos.x)*ease(5,dt);
+    s.pos.y += (groundHeight(s.pos.x,-s.pos.z)-s.pos.y)*ease(14,dt);
+    if (s.fall <= 0) {
+      s.pos.y = groundHeight(s.pos.x,-s.pos.z); s.safe = .8; s.heading = courseAngle(-s.pos.z);
+      s.vel.set(Math.sin(s.heading)*8, -2, -Math.cos(s.heading)*8);
+    }
+    return;
+  }
+  s.safe -= dt;
+  s.steer += (input-s.steer)*ease(9,dt);
+
+  // turning
+  let d = -s.pos.z;
+  const course = courseAngle(d), over = offCourse(s.pos.x,d), side0 = Math.sign(s.pos.x-middle(d));
+  if (s.onSnow) {
+    const pace = s.vel.length()/50;
+    s.heading += s.steer*T.turnSpeed/(1+.8*pace*pace)*dt;           // wider turns at high speed
+    if (!input) s.heading += (course-s.heading)*ease(T.straighten,dt);
+    if (over > 0) s.heading -= side0*Math.min(over,5)*(side0*(s.heading-course) > -.25 ? .9 : 0)*dt; // banks guide you back
+  } else {
+    s.heading += s.steer*T.turnSpeed*.25*dt;
+    s.vel.x += s.steer*T.airSteer*dt;
+    if (s.air > .08) {
+      // nothing straightens the skier up: the player has to line up the landing
+      s.flipRate += (flip*T.flipSpeed-s.flipRate)*ease(T.bodyControl,dt); s.flip += s.flipRate*dt;
+      s.spinRate += (spin*T.spinSpeed-s.spinRate)*ease(T.bodyControl,dt); s.spin += s.spinRate*dt;
+      s.holdL = grabL; s.holdR = grabR;
+      if (grabL) s.grabL += dt; if (grabR) s.grabR += dt;
+    }
+  }
+  s.heading = clamp(s.heading, course-T.maxTurn, course+T.maxTurn);
+
+  // gravity and air resistance always act
+  s.vel.y -= T.gravity*dt;
+  s.vel.multiplyScalar(Math.max(0, 1 - T.drag*s.vel.length()*dt));
+  s.pos.addScaledVector(s.vel, dt);
+  d = -s.pos.z;
+  if (!s.onSnow) {                                     // long flights bend gently with the course
+    const a = (courseAngle(d)-course)*.85, c = Math.cos(a), n = Math.sin(a), vx = s.vel.x, vz = s.vel.z;
+    s.vel.x = vx*c-vz*n; s.vel.z = vz*c+vx*n; s.heading += a;
+  }
+
+  // side limit at the top of the banks: slide along it
+  const o = s.pos.x-middle(d), wall = T_width(d)+WALL;
+  if (Math.abs(o) > wall) {
+    s.pos.x = middle(d)+Math.sign(o)*wall;
+    const follow = Math.tan(course)*-s.vel.z;
+    if ((s.vel.x-follow)*o > 0) s.vel.x = follow;
+  }
+
+  const tree = s.safe <= 0 && !s.finished && hitTree(s);
+  if (tree) {
+    const away = Math.sign(s.pos.x-tree.x) || 1;
+    if (s.air > POINTS.minAir) s.news = {bad:true, title:"Wiped out", text:"That jump scores nothing"};
+    wipeOut(s, tree.x+away*2.4, 0);
+    return;
+  }
+
+  // touching the snow? If not, the skier is flying on their own momentum
+  const g = groundHeight(s.pos.x, d);
+  if (s.pos.y <= g) {
+    s.pos.y = g;
+    if (!s.onSnow) {                                   // landing: judge the trick
+      const off = aim(s, snowPitch(s.pos.x, d, s.heading)), miss = Math.max(Math.abs(off.flip), Math.abs(off.spin));
+      if (miss > T.landing) {
+        s.news = {bad:true, title:"Wiped out", text:Math.abs(off.flip) > Math.abs(off.spin) ? "Your skis weren't flat to the snow" : "You weren't facing forward"};
+        wipeOut(s, s.pos.x, Math.min(s.vel.length(),40)*.8);
+        return;
+      }
+      const jump = scoreJump(s, s.flip-(s.pitch-snowPitch(s.pos.x,d,s.heading))-off.flip, s.spin-off.spin, miss);
+      if (jump) {
+        s.points += jump.total;
+        if (!s.best || jump.total > s.best.total) s.best = jump;
+        s.news = {title:"+"+jump.total.toLocaleString("en-US"), text:jump.name+(jump.times > 1 ? ` (${jump.sum.toLocaleString("en-US")} x ${jump.times})` : ""), grade:jump.grade};
+      }
+      s.flip = off.flip; s.spin = off.spin; s.flipRate = s.spinRate = s.grabL = s.grabR = 0; s.holdL = s.holdR = false; s.snap = true;
+    }
+    s.flip -= s.flip*ease(12,dt); s.spin -= s.spin*ease(12,dt);
+    groundNormal(s.pos.x, d, N);
+    const into = s.vel.dot(N);
+    if (into < 0) {
+      s.vel.addScaledVector(N, -into);                 // keep only speed along the snow
+      if (s.air > .25) { s.crouch = clamp(-into/7, .25, 1); s.puff = s.crouch; } // bend the knees on landing
+    }
+    // carve: swing sideways motion round to where the skis point
+    F.set(Math.sin(s.heading), 0, -Math.cos(s.heading));
+    F.addScaledVector(N, -F.dot(N)).normalize();
+    L.crossVectors(F, N);
+    let along = s.vel.dot(F), side = s.vel.dot(L);
+    const before = Math.hypot(along, side);
+    side *= Math.exp(-T.grip*dt);
+    const lost = before - Math.hypot(along, side);
+    along += lost*.75;                                 // sharp turns cost a little speed
+    if (s.finished) along -= 15*dt;
+    else along += T.push*Math.max(0, 1-along/T.pushUntil)*dt;
+    along -= (T.friction + T.powderFriction*inPowder(s.pos.x,d))*T.gravity*N.y*dt;
+    s.vel.set(0,0,0).addScaledVector(F, Math.max(0,along)).addScaledVector(L, side);
+    s.onSnow = true; s.air = 0; s.pitch = Math.asin(clamp(F.y,-1,1));
+  } else { s.onSnow = false; s.air += dt; }
+  s.crouch -= s.crouch*ease(4,dt);
+  if (d >= slope.length) s.finished = true;
+}
+
+// ===== DRAWING =====
+const stretches = [];   // groups of trees, rocks and poles, hidden when far away
+let renderer, scene, camera, sun, sky, world, skier, peaks;
+const HORIZON = 0xd3eafb;
+
+function makeTexture(w, h, paint) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  paint(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+// a sheet of snow: cols run sideways, ds run downhill, at(col,d) gives [x, height]
+function gridMesh(cols, ds, at, mat) {
+  const p = [], uv = [], idx = [], w = cols.length;
+  for (const d of ds) for (const c of cols) { const [x,y] = at(c,d); p.push(x,y,-d); uv.push((x-middle(d))/9, d/9); }
+  for (let j = 0; j < ds.length-1; j++) for (let i = 0; i < w-1; i++) {
+    const a = j*w+i; idx.push(a, a+1, a+w, a+1, a+w+1, a+w);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(p,3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true;
+  return m;
+}
+const range = (a,b,step) => { const o = []; for (let v = a; v < b-1e-6; v += step) o.push(v); o.push(b); return o; };
+
+// fir tree: one spun outline, green below and snowy on top of each layer
+function treeShape() {
+  const G = 0x1f5a45, D = 0x123c33, W = 0xffffff, B = 0x5a3d2b;
+  const line = [[.17,0,B],[.15,.8,B],[.2,.8,D],[1.35,.65,D],[1.4,.72,G],[1.0,1.15,G],[.95,1.2,W],[.5,1.95,W],[.5,1.9,D],[1.08,1.75,D],[1.12,1.82,G],[.8,2.25,G],
+    [.76,2.3,W],[.38,3.05,W],[.38,3.0,D],[.8,2.85,D],[.83,2.92,G],[.55,3.4,G],[.52,3.45,W],[0,4.7,W]];
+  const g = new THREE.LatheGeometry(line.map(p => new THREE.Vector2(p[0],p[1])), 9), n = g.attributes.position.count;
+  const col = new Float32Array(n*3), c = new THREE.Color();
+  for (let i = 0; i < n; i++) c.setHex(line[i%line.length][2]).toArray(col, i*3);
+  g.setAttribute("color", new THREE.BufferAttribute(col,3));
+  return g;
+}
+function scatter(geo, mat, items, place) {       // draws many copies cheaply, in stretches of the hill
+  const groups = new Map(), o = new THREE.Object3D();
+  for (const t of items) { const k = Math.floor(t.d/150); groups.has(k) ? groups.get(k).push(t) : groups.set(k,[t]); }
+  for (const list of groups.values()) {
+    const m = new THREE.InstancedMesh(geo, mat, list.length);
+    list.forEach((t,i) => { o.rotation.set(0,0,0); o.scale.set(1,1,1); place(o,t); o.updateMatrix(); m.setMatrixAt(i,o.matrix); });
+    m.castShadow = m.receiveShadow = true; m.userData.d = Math.floor(list[0].d/150)*150; world.add(m); stretches.push(m);
+  }
+}
+
+function buildWorld() {
+  if (world) scene.remove(world);
+  world = new THREE.Group(); scene.add(world); stretches.length = 0;
+  shapeMountain(); plantTrees();
+  const rnd = random(slope.seed+5), end = slope.length;
+
+  // groomed snow has fine lines down the hill; powder is soft and lumpy
+  const flecks = (c,w,h,n,col,big) => { for (let i = 0; i < n; i++) {
+    c.fillStyle = i%3 ? col : "#ffffff"; c.beginPath();
+    c.ellipse(rnd()*w, rnd()*h, (1+rnd()*2.5)*big, 4+rnd()*16, 0, 0, 7); c.fill(); } };
+  const groomed = makeTexture(512, 512, (c,w,h) => {
+    c.fillStyle = "#f6faff"; c.fillRect(0,0,w,h);
+    for (let x = 0; x < w; x += 8) { c.fillStyle = "#dfebf7"; c.fillRect(x,0,3,h); }
+    flecks(c,w,h,190,"#cfe1f3",1);
+  });
+  const powder = makeTexture(512, 512, (c,w,h) => { c.fillStyle = "#fdfeff"; c.fillRect(0,0,w,h); flecks(c,w,h,130,"#e6f0f9",3.5); });
+  const groomedMat = new THREE.MeshLambertMaterial({map:groomed}), powderMat = new THREE.MeshLambertMaterial({map:powder});
+  // columns: up to 1 = fraction of the half width, beyond 1 = metres past the edge
+  const at = (c,d) => { const a = Math.abs(c), x = middle(d)+Math.sign(c)*(a <= 1 ? a*T_width(d) : T_width(d)+a-1); return [x, snowHeight(x,d)]; };
+  const rows = range(-BACK, end+AHEAD, 3);
+  const out = [GROOMED,.66,.7,.76,.84,.92,1,2,3,4,5,6,7,8,9,10,11,14,18,24,31,40,52,68,90,125,180,260,380];
+  world.add(gridMesh(range(-GROOMED,GROOMED,GROOMED/6), rows, at, groomedMat));
+  world.add(gridMesh(out, rows, at, powderMat));
+  world.add(gridMesh(out.map(v => -v).reverse(), rows, at, powderMat));
+
+  const rampMat = new THREE.MeshLambertMaterial({map:groomed, color:0xb4d8fb, side:THREE.DoubleSide});
+  const lipMat = new THREE.MeshLambertMaterial({color:0xff5a1f, side:THREE.DoubleSide});
+  for (const r of slope.ramps) {
+    const half = r.width/2+RAMP_SIDE, lip = r.at+r.length, cols = range(r.off-half, r.off+half, .5);
+    const top = lift => (c,d) => { const x = middle(d)+c; return [x, snowHeight(x,d)+rampHeight(r,x,d)+lift]; };
+    const ramp = gridMesh(cols, range(r.at, lip, .5), top(.04), rampMat); ramp.castShadow = true; world.add(ramp);
+    world.add(gridMesh(cols.filter(c => Math.abs(c-r.off) <= r.width/2), [lip-.7, lip], top(.08), lipMat)); // orange take-off line
+    const face = gridMesh(cols, [0,1], () => [0,0], rampMat), fp = face.geometry.attributes.position;        // the drop under it
+    cols.forEach((c,i) => { const [x,y] = top(.04)(c,lip); fp.setXYZ(i,x,y,-lip); fp.setXYZ(i+cols.length,x,snowHeight(x,lip)-.3,-lip); });
+    face.geometry.computeVertexNormals(); world.add(face);
+  }
+
+  // trees, rocks and course poles
+  scatter(treeShape(), new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide}), trees, (o,t) => {
+    o.position.set(t.x,t.y,-t.d); o.rotation.y = t.turn; o.scale.set(t.size,t.size*1.12,t.size); });
+  const rocks = [], poles = [];
+  for (let d = -60; d < end+350; d += 18) {
+    const side = rnd() < .5 ? -1 : 1, x = middle(d)+side*(T_width(d)+BANK+3+rnd()*50);
+    rocks.push({x, d, s:1+rnd()*2.6, a:rnd()*6, y:snowHeight(x,d)});
+  }
+  for (let d = 20; d < end; d += 45) for (const side of [-1,1]) { const x = middle(d)+side*(T_width(d)+1); poles.push({x, d, y:snowHeight(x,d)}); }
+  scatter(new THREE.DodecahedronGeometry(1), new THREE.MeshLambertMaterial({color:0x71839a, flatShading:true}), rocks, (o,t) => {
+    o.position.set(t.x,t.y,-t.d); o.rotation.set(t.a,t.a*2,0); o.scale.set(t.s,t.s*.75,t.s*1.2); });
+  scatter(new THREE.CylinderGeometry(.06,.06,2.6,6), new THREE.MeshLambertMaterial({color:0xff5a1f}), poles, (o,t) => o.position.set(t.x,t.y+1,-t.d));
+
+  // finish line: checks on the snow and a banner
+  const hw = T_width(end), mx = middle(end);
+  const check = makeTexture(64, 64, c => { c.fillStyle = "#fff"; c.fillRect(0,0,64,64); c.fillStyle = "#10243d"; c.fillRect(0,0,32,32); c.fillRect(32,32,32,32); });
+  const line = gridMesh(range(-hw,hw,.5), [end,end+1.5,end+3], (c,d) => { const x = middle(d)+c; return [x, snowHeight(x,d)+.07]; }, new THREE.MeshLambertMaterial({map:check}));
+  const luv = line.geometry.attributes.uv, lp = line.geometry.attributes.position;
+  for (let i = 0; i < luv.count; i++) luv.setXY(i, lp.getX(i)/3, -(lp.getZ(i)+end)/3);
+  world.add(line);
+  const y = lineHeight(end), pole = new THREE.MeshLambertMaterial({color:0x10243d});
+  for (const side of [-1,1]) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,12,12), pole);
+    m.position.set(mx+side*hw, y+5, -end); world.add(m);
+  }
+  const banner = makeTexture(1024, 96, (c,w,h) => {
+    c.fillStyle = "#ff5a1f"; c.fillRect(0,0,w,h);
+    c.fillStyle = "#fff"; c.font = "italic 800 82px 'Barlow Condensed',Impact,sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("FINISH", w/2, h/2+5);
+  });
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(hw*2, hw*2*96/1024), new THREE.MeshBasicMaterial({map:banner}));
+  b.position.set(mx, y+9.2, -end); world.add(b);
+}
+
+// ----- far mountains, always on the horizon -----
+function buildPeaks() {
+  peaks = new THREE.Group(); scene.add(peaks);
+  const rnd = random(23), mat = new THREE.MeshLambertMaterial({vertexColors:true, flatShading:true, fog:false});
+  const snow = new THREE.Color(0xffffff), rock = new THREE.Color(0x6f93bd), haze = new THREE.Color(HORIZON), c = new THREE.Color();
+  for (let i = 0; i < 34; i++) {
+    const near = i%2, h = (near?300:430)+rnd()*230, g = new THREE.ConeGeometry(h*(.85+rnd()*.35), h, 9, 7).toNonIndexed();
+    const p = g.attributes.position, col = [], seen = {};
+    for (let j = 0; j < p.count; j++) {            // push points around to make ridges
+      const key = p.getX(j).toFixed(1)+p.getY(j).toFixed(1)+p.getZ(j).toFixed(1), up = p.getY(j)/h+.5;
+      const k = seen[key] ??= [(rnd()-.5)*h*.2*(1-up*.8), (rnd()-.5)*h*.09, .8+rnd()*.4];
+      p.setXYZ(j, p.getX(j)*k[2]+k[0], p.getY(j)+k[1], p.getZ(j)*k[2]+k[0]);
+    }
+    for (let j = 0; j < p.count; j += 3) {
+      const up = (p.getY(j)+p.getY(j+1)+p.getY(j+2))/3/h+.5;
+      c.copy(up+rnd()*.3 > .72 ? snow : rock);
+      for (let v = 0; v < 3; v++) { const q = c.clone().lerp(haze, clamp(1.15-(p.getY(j+v)/h+.5)*1.5, near?.12:.35, 1)); col.push(q.r,q.g,q.b); }
+    }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col,3)); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat), a = i/34*Math.PI*2+rnd()*.12, R = near ? 1250 : 1500;
+    m.position.set(Math.sin(a)*R, h*.5-(near?250:235), Math.cos(a)*R); peaks.add(m);
+  }
+}
+
+// ----- flying powder -----
+const powderCloud = {max:2000, next:0, owed:0};
+function buildPowder() {
+  const c = powderCloud, g = new THREE.BufferGeometry(); c.vel = new Float32Array(c.max*3); c.life = new Float32Array(c.max); c.full = new Float32Array(c.max).fill(1);
+  c.pos = new THREE.BufferAttribute(new Float32Array(c.max*3),3); c.look = new THREE.BufferAttribute(new Float32Array(c.max*2),2); c.size = new Float32Array(c.max);
+  g.setAttribute("position", c.pos); g.setAttribute("look", c.look);
+  c.mat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{scale:{value:500}},
+    vertexShader:`attribute vec2 look; uniform float scale; varying float a;
+      void main(){ a=look.y; vec4 m=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; gl_PointSize=min(look.x*scale/-m.z,140.); }`,
+    fragmentShader:`varying float a;
+      void main(){ vec2 p=gl_PointCoord*2.-1.; float r=dot(p,p); if(r>1.||a<=0.) discard;
+        gl_FragColor=vec4(mix(vec3(.66,.80,.94),vec3(1.),smoothstep(.9,-.7,p.y)),a*.9*(1.-r)*(1.-r)); }` });
+  const m = new THREE.Points(g, c.mat); m.frustumCulled = false; m.renderOrder = 3; scene.add(m);
+}
+function throwSnow(x,y,z,vx,vy,vz,size,life) {
+  const c = powderCloud, i = c.next; c.next = (i+1)%c.max;
+  c.pos.setXYZ(i,x,y,z); c.vel.set([vx,vy,vz],i*3); c.size[i] = size; c.life[i] = c.full[i] = life;
+}
+function movePowder(dt) {
+  const c = powderCloud, slow = Math.exp(-1.8*dt);
+  for (let i = 0; i < c.max; i++) {
+    if (c.life[i] <= 0) continue;
+    c.life[i] -= dt; const j = i*3;
+    c.vel[j] *= slow; c.vel[j+1] = c.vel[j+1]*slow-5.5*dt; c.vel[j+2] *= slow;
+    c.pos.setXYZ(i, c.pos.getX(i)+c.vel[j]*dt, c.pos.getY(i)+c.vel[j+1]*dt, c.pos.getZ(i)+c.vel[j+2]*dt);
+    const t = clamp(c.life[i]/c.full[i],0,1);
+    c.look.setXY(i, c.size[i]*(1+(1-t)*1.8), Math.min(1,t*1.5));
+  }
+  c.pos.needsUpdate = c.look.needsUpdate = true;
+}
+function clearPowder() { powderCloud.life.fill(0); for (let i = 0; i < powderCloud.max; i++) powderCloud.look.setXY(i,0,0); powderCloud.look.needsUpdate = true; }
+
+// ----- ski tracks -----
+const track = {max:16000, n:0, last:[null,null]};
+function buildTrack() {
+  const g = new THREE.BufferGeometry(), idx = new Uint32Array(track.max*6);
+  for (let i = 0; i < track.max; i++) idx.set([0,1,2,1,3,2].map(v => v+i*4), i*6);
+  track.pos = new THREE.BufferAttribute(new Float32Array(track.max*12),3);
+  g.setAttribute("position", track.pos); g.setIndex(new THREE.BufferAttribute(idx,1)); g.setDrawRange(0,0);
+  track.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:0x8fb3d9, transparent:true, opacity:.8, side:THREE.DoubleSide,
+    depthWrite:false, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-6}));
+  track.mesh.frustumCulled = false; scene.add(track.mesh);
+}
+function clearTrack() { track.n = 0; track.last = [null,null]; track.mesh.geometry.setDrawRange(0,0); }
+function drawTrack(s) {
+  if (!s.onSnow || s.fall > 0) { track.last = [null,null]; return; }
+  [-.2,.2].forEach((off,i) => {
+    const c = skier.group.localToWorld(V(off,0,.3)), was = track.last[i];
+    const across = V(1,0,0).applyQuaternion(skier.group.quaternion).multiplyScalar(.075+.06*inPowder(c.x,-c.z));
+    const put = v => { v.y = groundHeight(v.x,-v.z)+.06; return v; };
+    const a = put(c.clone().sub(across)), b = put(c.clone().add(across));
+    if (was && was.c.distanceTo(c) < .5) return;
+    if (was && track.n < track.max) {
+      const k = track.n*4; [was.a,was.b,a,b].forEach((p,j) => track.pos.setXYZ(k+j,p.x,p.y,p.z));
+      track.pos.addUpdateRange(k*3,12); track.pos.needsUpdate = true; track.n++;
+      track.mesh.geometry.setDrawRange(0,track.n*6);
+    }
+    track.last[i] = {a,b,c};
+  });
+}
+function snowEffects(s, pos, dt) {
+  skier.group.updateMatrixWorld(); drawTrack(s);
+  const speed = s.vel.length(), T = TUNE.spray, r = (a,b) => a+Math.random()*(b-a);
+  if (s.puff > 0) {                                  // landing or falling: burst of snow all round
+    for (let i = 0; i < 90*s.puff*T; i++) { const a = r(0,6.3), v = r(1,5)*s.puff;
+      throwSnow(pos.x+Math.cos(a)*.4, pos.y+.1, pos.z+Math.sin(a)*.4, Math.cos(a)*v+s.vel.x*.5, r(1,4.5)*s.puff, Math.sin(a)*v+s.vel.z*.5, r(.12,.34), r(.5,1.1)); }
+    s.puff = 0;
+  }
+  if (s.onSnow && !(s.fall > 0) && speed > 3) {
+    const turn = Math.abs(s.steer)*clamp(speed/22,0,1.2), deep = inPowder(pos.x,-pos.z), brake = s.finished ? .8 : 0;
+    powderCloud.owed = Math.min(110, powderCloud.owed+(turn*800*(1+deep*.7)+deep*speed*5+brake*220)*T*dt);
+    const out = V(-Math.sign(s.steer||1),0,0).applyQuaternion(skier.group.quaternion);   // away from the turn
+    while (powderCloud.owed >= 1) {
+      powderCloud.owed--;
+      const p = skier.group.localToWorld(V(Math.random()<.5?-.2:.2, .05, r(-.6,.8))), back = Math.random()*dt;
+      const side = turn > .15 ? turn*r(1.5,7.5) : r(-1.5,1.5), k = r(.35,.7);
+      throwSnow(p.x-s.vel.x*back, p.y-s.vel.y*back, p.z-s.vel.z*back,
+        s.vel.x*k+out.x*side, s.vel.y*k+out.y*side+r(.8,2.5+turn*6.5+deep), s.vel.z*k+out.z*side, r(.08,.26)*(1+turn*.5), r(.4,1.05));
+    }
+  }
+  movePowder(dt);
+}
+
+// ----- stick figure -----
+function buildSkier() {
+  const g = new THREE.Group(), mat = (color, side) => new THREE.MeshLambertMaterial({color, side:side||THREE.FrontSide});
+  const jacket = mat(0xff5a1f), dark = mat(0x10243d), grey = mat(0xc9d3df), blue = mat(0x1f63e0), lens = mat(0x5fd4ff, THREE.DoubleSide);
+  const add = (geo,m,to=g) => { const o = new THREE.Mesh(geo,m); o.castShadow = true; to.add(o); return o; };
+  const limb = (r,m) => add(new THREE.CapsuleGeometry(r,1,4,10), m);
+  // helmet with goggles
+  const head = new THREE.Group(); g.add(head);
+  add(new THREE.SphereGeometry(.17,20,14), dark, head).position.y = -.02;
+  add(new THREE.SphereGeometry(.215,24,12,0,TURN,0,1.75), blue, head).rotation.x = .22;
+  add(new THREE.SphereGeometry(.226,16,6,Math.PI*1.5-.95,1.9,1.35,.5), lens, head);
+  const strap = add(new THREE.TorusGeometry(.212,.022,6,28), dark, head); strap.rotation.x = Math.PI/2; strap.position.y = .01;
+  const parts = { head, body:limb(.17,jacket), hips:add(new THREE.SphereGeometry(.165,16,12), dark), limbs:[], skis:[] };
+  parts.body.userData.wide = 1.2; parts.body.userData.deep = .85;
+  for (const side of [-1,1]) {
+    const l = {side, thigh:limb(.088,dark), shin:limb(.075,dark), upper:limb(.066,jacket), fore:limb(.058,jacket),
+      glove:add(new THREE.SphereGeometry(.082,12,10), dark), boot:add(new THREE.BoxGeometry(.15,.24,.32), grey), pole:add(new THREE.CylinderGeometry(.014,.014,1,6), dark),
+      basket:add(new THREE.CylinderGeometry(.05,.05,.015,10), dark)};
+    l.boot.position.set(side*.2,.15,-.03); parts.limbs.push(l);
+    // ski outline seen from the side: long, flat, tip curling up at the front
+    const sh = new THREE.Shape();
+    sh.moveTo(-.85,0); sh.lineTo(.8,0); sh.quadraticCurveTo(1.05,.01,1.15,.17);
+    sh.lineTo(1.12,.19); sh.quadraticCurveTo(1.02,.05,.8,.04); sh.lineTo(-.85,.04);
+    const geo = new THREE.ExtrudeGeometry(sh, {depth:.13, bevelEnabled:false});
+    geo.translate(0,0,-.065); geo.rotateY(Math.PI/2);
+    const ski = add(geo, blue); ski.position.x = side*.2; parts.skis.push(ski);
+  }
+  scene.add(g);
+  return {group:g, parts, up:new THREE.Vector3(0,1,0), airPose:0, lean:0, tuck:0, grab:[0,0]};
+}
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const UP = {x:0,y:1,z:0};
+function setLimb(m,a,b) {
+  const d = b.clone().sub(a), len = d.length();
+  m.position.copy(a).addScaledVector(d,.5);
+  m.quaternion.setFromUnitVectors(V(0,1,0), d.normalize());
+  m.scale.set(m.userData.wide||1, len, m.userData.deep||1);
+}
+function poseSkier(s, pos, dt) {
+  const k = skier, flying = s.air > .12;
+  if (s.onSnow) {
+    groundNormal(pos.x, -pos.z, N);
+    if (s.snap) { k.up.copy(N); s.snap = false; } else k.up.lerp(N, ease(16,dt)).normalize();
+  } else {
+    // in the air the body keeps the angle it took off with; only the player turns it
+    N.set(-Math.sin(s.pitch)*Math.sin(s.heading), Math.cos(s.pitch), Math.sin(s.pitch)*Math.cos(s.heading));
+    k.up.lerp(N, ease(16,dt)).normalize();
+  }
+  F.set(Math.sin(s.heading),0,-Math.cos(s.heading)); F.addScaledVector(k.up, -F.dot(k.up)).normalize();
+  L.crossVectors(F, k.up);
+  k.group.position.copy(pos);
+  k.group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(L, k.up, F.clone().negate()));
+
+  k.airPose += ((flying?1:0)-k.airPose)*ease(7,dt);
+  const speed = s.vel.length();
+  k.tuck += ((flying && Math.abs(s.flipRate) > 1.5 ? 1 : 0)-k.tuck)*ease(9,dt);
+  k.lean += (s.steer*clamp(speed/20,0,1)*(flying?.2:.5)-k.lean)*ease(10,dt);
+  k.grab[0] += ((s.holdL?1:0)-k.grab[0])*ease(12,dt); k.grab[1] += ((s.holdR?1:0)-k.grab[1])*ease(12,dt);
+  const held = Math.max(...k.grab), a = k.airPose*(1-k.tuck), bend = clamp(.12+Math.min(speed,40)*.006+s.crouch*.4+a*.1+k.tuck*.35+held*.5, 0, .66), ln = k.lean;
+  // lean rotates a point sideways around the feet
+  const P = (x,y,z) => V(x*Math.cos(ln)+y*Math.sin(ln), y*Math.cos(ln)-x*Math.sin(ln)*.4, z);
+  const hip = P(0, .98-bend*.75, .06+bend*.38), neck = P(0, 1.55-bend*.95, -.04-bend*.38);
+  setLimb(k.parts.body, hip.clone().lerp(neck,.12), neck.clone().lerp(hip,.12)); k.parts.hips.position.copy(hip);
+  k.parts.head.position.copy(P(0, 1.83-bend*.95, -.08-bend*.46)); k.parts.head.rotation.set(-bend*.25,0,-ln*.5);
+  k.parts.limbs.forEach((l,i) => {
+    const x = l.side, grab = k.grab[i], other = k.grab[1-i]*(1-grab);
+    const ankle = V(x*.2,.2,0), knee = P(x*(.2+bend*.12), .56-bend*.2, -.12-bend*.42);
+    const shoulder = P(x*.19, 1.47-bend*.95, -.04-bend*.36);
+    const hand = P(x*(.42+a*.3), 1.02-bend*.75+a*.6+other*.5, -.4-bend*.25+a*.25+other*.3).lerp(V(x*.33,.07,.12), grab); // a grab reaches for the ski
+    const elbow = shoulder.clone().lerp(hand,.5).add(P(x*.13, -.06*(1-a), .1*(1-grab)));
+    setLimb(l.shin, ankle, knee); setLimb(l.thigh, knee, hip.clone().add(V(x*.08,0,0)));
+    setLimb(l.upper, shoulder, elbow); setLimb(l.fore, elbow, hand); l.glove.position.copy(hand);
+    const tip = hand.clone().add(V(x*.16, -.42+grab*.5, .95)); setLimb(l.pole, hand, tip);
+    l.basket.position.copy(tip.clone().lerp(hand,.08)); l.basket.quaternion.copy(l.pole.quaternion);
+  });
+  k.parts.skis.forEach(m => m.rotation.z = -ln*.5);
+  if (s.flip || s.spin) {                            // turn around the middle of the body, not the feet
+    const mid = .85;
+    k.group.position.addScaledVector(k.up, mid);
+    k.group.rotateX(-s.flip); k.group.rotateY(-s.spin);
+    k.group.position.sub(V(0,mid,0).applyQuaternion(k.group.quaternion));
+  }
+  if (s.fall > 0) {                                  // tumble, lie there, get up
+    const t = 1-s.fall/FALL_TIME, down = smooth(t/.2)*smooth((1-t)/.3);
+    k.group.rotateX(down*1.45); k.group.rotateY(down*.7); k.group.position.y += down*.25;
+  }
+}
+
+// ----- camera -----
+const cam = {yaw:0, rise:0, fov:60};
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function moveCamera(s, pos, dt, snap) {
+  const w = innerWidth, h = innerHeight;
+  if (mode === "menu") {
+    const wide = w > 640 && w > h;
+    camera.fov = 42;
+    camera.position.set(pos.x+3.1, pos.y+.75, pos.z-(wide?4.6:6));
+    camera.lookAt(pos.x, pos.y+1.0, pos.z);
+    if (wide) camera.setViewOffset(w,h,-w*.24,0,w,h); else camera.setViewOffset(w,h,0,h*.24,w,h);
+  } else {
+    camera.clearViewOffset();
+    const q = snap ? 1 : ease(4,dt), base = lineHeight(-pos.z);
+    cam.yaw += (s.heading*.6+courseAngle(-pos.z+15)*.4-cam.yaw)*q;
+    cam.rise += (pos.y-base-cam.rise)*(snap?1:ease(6,dt));
+    cam.fov += (60+(calm?0:clamp(s.vel.length()/55,0,1)*24)-cam.fov)*(snap?1:ease(2,dt));
+    const D = TUNE.cameraDistance*(w<h?1.2:1), sx = Math.sin(cam.yaw), cz = Math.cos(cam.yaw), y = base+cam.rise;
+    const cx = pos.x-sx*D, cd = -pos.z-cz*D;
+    camera.fov = cam.fov;
+    camera.position.set(cx, Math.max(y+TUNE.cameraHeight, groundHeight(cx,cd)+1.6), -cd);
+    camera.lookAt(pos.x+sx*7, y+.6-7*pitchAt(-pos.z), pos.z-cz*7);
+  }
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+  for (const m of stretches) m.visible = m.userData.d > -pos.z-230 && m.userData.d < -pos.z+640;
+  sky.position.copy(camera.position); peaks.position.copy(camera.position);
+  powderCloud.mat.uniforms.scale.value = renderer.domElement.height/2/Math.tan(camera.fov*Math.PI/360);
+  sun.position.copy(pos).add(V(27,48,15)); sun.target.position.copy(pos);
+}
+
+// ===== GAME FLOW =====
+let mode = "menu", clock = 0, left = 0, last = 0;
+const prev = {}, keys = new Set(), touches = new Map();
+let stale = 0;   // a steering key held since before take-off keeps steering; press again to spin
+// left/right steer on snow and spin in the air; up/down flip
+function controls() {
+  let x = (keys.has("ArrowRight")||keys.has("KeyD")?1:0)-(keys.has("ArrowLeft")||keys.has("KeyA")?1:0);
+  let y = (keys.has("ArrowUp")||keys.has("KeyW")?1:0)-(keys.has("ArrowDown")||keys.has("KeyS")?1:0);
+  for (const t of touches.values()) t.flip ? y += t.flip : x += t.side;
+  x = clamp(x,-1,1); y = clamp(y,-1,1);
+  if (S.onSnow) stale = x; else if (x !== stale) stale = 0;
+  const spin = S.onSnow || stale ? 0 : x;
+  return [spin ? 0 : x, y, spin, keys.has("KeyQ"), keys.has("KeyE")];
+}
+const showNews = (title, text, bad, tip) => {
+  $("air").hidden = false; $("air").classList.toggle("bad", !!bad);
+  $("airTitle").textContent = title; $("airText").textContent = text; $("airTip").textContent = tip||"";
+};
+// just before touchdown, say which way to turn to line up
+function landingTip() {
+  const next = foresee(S); if (next.time > 1.3) return "";
+  const off = aim(S, next.pitch), ok = POINTS.cleanAngle*.8;
+  if (Math.abs(off.flip) > ok) return off.flip > 0 ? "Tip back" : "Tip forward";
+  if (Math.abs(off.spin) > ok) return off.spin > 0 ? "Turn left" : "Turn right";
+  return "Lined up";
+}
+let newsLeft = 0;
+function updatePoints(dt) {
+  const live = !S.onSnow && scoreJump(S, S.flip+Math.sign(S.flip)*.5, S.spin+Math.sign(S.spin)*.3);
+  if (S.news) { showNews(S.news.title, S.news.text, S.news.bad, S.news.grade); S.news = null; newsLeft = 1.8; }
+  else if (live) { showNews(live.sum.toLocaleString("en-US")+(live.times > 1 ? " x "+live.times : ""), live.name, false, landingTip()); newsLeft = 0; }
+  else if ((newsLeft -= dt) <= 0) $("air").hidden = true;
+  $("points").textContent = S.points.toLocaleString("en-US");
+}
+function show(m) {
+  mode = m;
+  $("menu").hidden = m !== "menu"; $("hud").hidden = m === "menu"; $("done").hidden = m !== "done";
+}
+function reset() {
+  S = newSkier(); prev.pos = S.pos.clone(); left = 0;
+  clearTrack(); clearPowder(); skier.up.set(0,1,0); skier.airPose = skier.lean = skier.tuck = 0;
+  for (let i = 0; i < 60; i++) poseSkier(S, S.pos, 1/30);
+}
+function play(i) {
+  if (slope !== SLOPES[i]) { slope = SLOPES[i]; buildWorld(); }
+  reset(); S.vel.set(0,0,-8); S.vel.y = -8*pitchAt(0); newsLeft = 0; stale = 0; $("air").hidden = true;   // a small push to get going
+  touches.clear(); show("run"); $("hint").hidden = false; moveCamera(S, S.pos, 0, true);
+}
+function openMenu() { reset(); keys.clear(); touches.clear(); show("menu"); $("slopes").querySelector("button").focus({preventScroll:true}); }
+const again = () => play(SLOPES.indexOf(slope));
+
+function advance(dt) {
+  if (mode !== "menu") {
+    left += dt;
+    while (left >= STEP) { prev.pos.copy(S.pos); physics(S, ...controls()); left -= STEP; }
+    if (S.finished && S.onSnow && !(S.fall > 0) && mode === "run") {
+      $("final").textContent = S.points.toLocaleString("en-US");
+      $("summary").textContent = `Time ${S.time.toFixed(2)} seconds. `+(S.best ? `Best jump: ${S.best.name}, ${S.best.total.toLocaleString("en-US")}.` : "No jumps landed.");
+      show("done"); $("again").focus({preventScroll:true}); }
+  }
+  // draw between the last two physics steps so motion stays smooth
+  const pos = prev.pos.clone().lerp(S.pos, mode === "menu" ? 1 : left/STEP);
+  poseSkier(S, pos, dt); moveCamera(S, pos, dt, false);
+  if (mode !== "menu") snowEffects(S, pos, dt);
+  if (mode !== "menu") {
+    $("speed").textContent = Math.round(S.vel.length()*3.6); $("time").textContent = S.time.toFixed(1);
+    updatePoints(dt);
+    if (S.time > 11 || S.points) $("hint").hidden = true;
+  }
+}
+function frame(now) {
+  const dt = Math.min((now-last)/1000, .1); last = now;
+  advance(Math.max(dt,0)); renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); }
+
+function boot() {
+  N = V(0,0,0); F = V(0,0,0); L = V(0,0,0);
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.prepend(renderer.domElement);
+  scene = new THREE.Scene(); scene.fog = new THREE.Fog(HORIZON, 120, 640);
+  camera = new THREE.PerspectiveCamera(60, 1, .2, 2600);
+
+  // sky: deep blue overhead, pale at the horizon
+  const g = new THREE.SphereGeometry(2200, 32, 32), col = [], c = new THREE.Color();
+  const hi = new THREE.Color(0x0a63d6), lo = new THREE.Color(HORIZON), gp = g.attributes.position;
+  for (let i = 0; i < gp.count; i++) { c.copy(lo).lerp(hi, clamp(gp.getY(i)/2200/.42,0,1)**.6); col.push(c.r,c.g,c.b); }
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col,3));
+  sky = new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.BackSide, fog:false, depthWrite:false}));
+  scene.add(sky);
+
+  scene.add(new THREE.HemisphereLight(0xd8ebff, 0xd3e4f5, 2.1));
+  sun = new THREE.DirectionalLight(0xfff6e6, 1.9); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048,2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05;
+  Object.assign(sun.shadow.camera, {left:-34, right:34, top:34, bottom:-34, near:1, far:130});
+  scene.add(sun, sun.target);
+
+  buildPeaks(); buildWorld(); buildTrack(); buildPowder(); skier = buildSkier();
+  $("slopes").innerHTML = SLOPES.map((s,i) => s.length
+    ? `<button class="open" data-i="${i}"><b>${s.name}</b><span>Play</span></button>`
+    : `<button disabled><b>${s.name}</b><span>Coming soon</span></button>`).join("");
+  $("slopes").onclick = e => { const b = e.target.closest(".open"); if (b) play(+b.dataset.i); };
+  $("restart").onclick = $("again").onclick = again;
+  $("toMenu").onclick = $("doneMenu").onclick = openMenu;
+
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^Arrow/.test(e.code)) e.preventDefault();
+    keys.add(e.code);
+    if (mode === "menu" || e.repeat) return;
+    if (e.code === "KeyR") again();
+    if (e.code === "Escape") openMenu();
+  });
+  addEventListener("keyup", e => keys.delete(e.code));
+  addEventListener("blur", () => { keys.clear(); touches.clear(); });
+  const cv = renderer.domElement, side = e => e.clientX < innerWidth/2 ? -1 : 1;
+  cv.addEventListener("pointerdown", e => { if (mode === "run") { touches.set(e.pointerId, {side:side(e), y:e.clientY, flip:0}); cv.setPointerCapture(e.pointerId); } });
+  cv.addEventListener("pointermove", e => { const t = touches.get(e.pointerId); if (!t) return;
+    const up = t.y-e.clientY; t.side = side(e); t.flip = !S.onSnow && Math.abs(up) > 28 ? Math.sign(up) : 0; });
+  for (const n of ["pointerup","pointercancel"]) cv.addEventListener(n, e => touches.delete(e.pointerId));
+  for (const b of document.querySelectorAll(".grabs button")) {
+    b.onpointerdown = () => keys.add(b.dataset.key); b.onpointerup = b.onpointercancel = b.onpointerleave = () => keys.delete(b.dataset.key);
+  }
+  addEventListener("resize", resize);
+
+  resize(); openMenu(); $("msg").hidden = true; requestAnimationFrame(frame);
+}
+try { boot(); }
+catch (err) { console.error(err); $("msg").textContent = "The 3D view could not start. Try a recent version of Chrome, Edge, Firefox or Safari."; }
+</script>
+</body>
+</html>

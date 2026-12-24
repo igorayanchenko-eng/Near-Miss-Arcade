@@ -29,7 +29,7 @@ header,footer{display:flex;align-items:center;justify-content:space-between;gap:
 header a{text-decoration:none;min-height:44px;display:flex;align-items:center}
 header a:hover,footer a:hover{text-decoration:underline}
 h1 a{font-size:26px;font-weight:700;line-height:1.1}
-header>a{font-weight:700}
+nav{display:flex;gap:24px;font-weight:700}
 /* people online now (shared/online.js). Hidden until the numbers arrive */
 .name{min-height:46px;display:flex;flex-direction:column;justify-content:center}
 .name:has(.online:not([hidden])) h1 a{min-height:0}
@@ -67,6 +67,7 @@ footer{padding-block:28px}
   article{display:contents}
   /* both play buttons fit on the first screen, also inside Instagram's browser */
   header{padding-block:6px}
+  header .old{display:none}
   .play{height:calc((100vh - 56px)*.44);height:calc((100svh - 56px)*.44);min-height:210px;order:0;padding-block:16px 22px;gap:10px;background:var(--deep)}
   .ski .play{height:calc((100vh - 56px)*.56);height:calc((100svh - 56px)*.56);min-height:260px}
   .play p{display:none}
@@ -89,7 +90,7 @@ footer{padding-block:28px}
     <h1><a href="./" data-name>Near Miss Arcade</a></h1>
     <p class="online" data-online="all" hidden><span><b>0</b> online now</span></p>
   </div>
-  <a href="#controls">Controls</a>
+  <nav aria-label="More"><a class="old" href="versions/">Old versions</a><a href="#controls">Controls</a></nav>
 </header>
 
 <main>
@@ -111,6 +112,7 @@ footer{padding-block:28px}
         <dt><kbd>Space</kbd></dt><dd>Hold, then let go at an edge to jump</dd>
       </dl>
       <p>On a phone, hold a side to steer or spin, and swipe up or down in the air to flip.</p>
+      <p><a href="versions/#downhill">Play every old version of Downhill</a></p>
     </section>
   </article>
 
@@ -131,6 +133,7 @@ footer{padding-block:28px}
         <dt><kbd>Space</kbd></dt><dd>Hold, then let go at the top to jump</dd>
       </dl>
       <p>On a phone, hold left to go up the wave and right to go down, and swipe up or down in the air to flip.</p>
+      <p><a href="versions/#down-the-line">Play every old version of Down the Line</a></p>
     </section>
   </article>
 </main>

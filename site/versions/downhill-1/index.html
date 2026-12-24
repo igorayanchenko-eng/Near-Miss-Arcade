@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Downhill, version 1 | Near Miss Arcade</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<script>
+for (const f of ["getItem", "setItem", "removeItem"]) {
+  const real = Storage.prototype[f];
+  Storage.prototype[f] = function(key, ...rest) { return real.call(this, String(key).startsWith("umami") ? key : "old-downhill-1:" + key, ...rest); };
+}
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../shared/fonts.css">
+<style>
+:root{color-scheme:light;--ink:#10243d;--snow:#fff;--sky:#2f86dc;--hot:#ff5a1f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--sky);color:var(--ink);font:500 17px/1.4 Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+h1,h2{font:italic 800 52px/1 "Barlow Condensed",Impact,sans-serif;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;min-height:44px;cursor:pointer;border-radius:6px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+#menu{position:fixed;left:max(5vw,16px);top:50%;transform:translateY(-50%);width:min(440px,46vw)}
+#menu h1{font-size:clamp(52px,9vw,104px);margin-bottom:18px}
+#slopes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#slopes button{padding:10px 14px;text-align:left;background:#ffffffd9;line-height:1.2}
+#slopes b{display:block;font-size:20px}
+#slopes span{font-size:14px}
+#slopes button:disabled{cursor:default;color:#2f435c;background:#c9dcefe0}
+#slopes .open{background:var(--hot);color:#1d0a02}
+#slopes .open:hover{background:#ff7340}
+
+#hud{position:fixed;inset:0;pointer-events:none;padding:16px 20px}
+#hud .nums{display:flex;gap:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+#hud b{display:block;font:italic 800 42px/1 "Barlow Condensed",Impact,sans-serif}
+#hud .btns{position:absolute;right:16px;top:16px;display:flex;gap:8px;pointer-events:auto}
+#hud button,#done .plain{background:#ffffffd9;padding:0 16px}
+#hint{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;width:max-content;max-width:88vw;text-align:center}
+
+#done{position:fixed;left:50%;top:12%;transform:translateX(-50%);background:#fff;padding:26px 30px;border-radius:10px;text-align:center;width:min(360px,90vw)}
+#final{font:italic 800 76px/1.1 "Barlow Condensed",Impact,sans-serif}
+#done div{display:flex;gap:8px;margin-top:16px}
+#done button{flex:1}
+#done .plain{background:#dfe9f4}
+#done .go{background:var(--hot);color:#1d0a02;font-weight:700}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;color:#fff;text-align:center}
+@media(max-width:640px),(max-aspect-ratio:1/1){
+  #menu{left:16px;right:16px;width:auto;top:auto;bottom:20px;transform:none}
+}
+#menu #allGames{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));width:auto;min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:10px;color:#fff;text-decoration:none;pointer-events:auto;background:#1d1140b8;font:700 16px/1 Barlow,system-ui,sans-serif}#menu #allGames:hover{text-decoration:underline}@media(max-height:480px){#menu #allGames{padding:0 11px;font-size:15px;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}}
+#menu #allGames{position:static;width:fit-content;margin-top:14px}
+#menu #allGames span{opacity:.7;margin-right:.6em}
+</style>
+<script async src="https://cloud.umami.is/script.js" data-website-id="9949be22-52cc-4054-80a1-ab47e5e687a4" data-domains="nearmissarcade.com,www.nearmissarcade.com"></script>
+<script defer src="../../shared/visits.js" data-place="Downhill version 1"></script>
+<script defer src="../../shared/online.js" data-at="ski"></script>
+</head>
+<body>
+<section id="menu">
+  <h1>Downhill</h1>
+  <div id="slopes"></div>
+  <a id="allGames" href="../#downhill-1"><span>Version 1</span> All versions</a>
+</section>
+<div id="hud" hidden>
+  <div class="nums"><p><b id="speed">0</b>km/h</p><p><b id="time">0.0</b>seconds</p></div>
+  <div class="btns"><button id="restart">Restart</button><button id="toMenu">Menu</button></div>
+  <p id="hint">Steer with the left and right arrows, or A and D. On a phone, hold a side of the screen.</p>
+</div>
+<section id="done" hidden>
+  <h2>Finished</h2>
+  <p id="final"></p><p>seconds</p>
+  <div><button class="go" id="again">Ski again</button><button class="plain" id="doneMenu">Menu</button></div>
+</section>
+<p id="msg">Loading the snow…</p>
+
+<script src="../../shared/three.min.js"></script>
+<script>
+// ===== TUNING: change these numbers to change how the game feels =====
+const TUNE = {
+  gravity: 9.8,        // pull downwards. Lower = floatier, longer jumps
+  friction: 0.045,     // how much the snow slows you. Higher = slower
+  drag: 0.0028,        // air resistance. Lower = higher top speed
+  turnSpeed: 1.5,      // how fast you turn on snow
+  maxTurn: 1.0,        // sharpest angle away from straight downhill (radians)
+  straighten: 0.9,     // how quickly you point downhill again when you let go
+  grip: 9,             // how firmly skis hold a turn. Lower = more sliding
+  airSteer: 4,         // small sideways push while flying
+  cameraDistance: 8,   // how far behind the skier the camera sits
+  cameraHeight: 3.6    // how far above the skier the camera sits
+};
+
+// ===== SLOPES: one entry per location. Add data here to open a new slope =====
+// pitch: [distance in metres, steepness] pairs (0.25 = drops 1 m every 4 m)
+// ramps: at = where it starts, x = left/right position, sizes in metres
+const SLOPES = [
+  { name: "Slope 1", length: 1300, halfWidth: 18,
+    pitch: [[0,.20],[120,.27],[300,.22],[480,.31],[700,.22],[850,.27],[1080,.32],[1300,.20],[1420,0]],
+    ramps: [ {at:330, x:0, width:10, length:11, height:1.7},
+             {at:800, x:6, width:10, length:15, height:3.3} ] },
+  { name: "Slope 2" }, { name: "Slope 3" }, { name: "Slope 4" }, { name: "Slope 5" }, { name: "Slope 6" }
+];
+
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const smooth = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+const ease = (rate,dt) => 1 - Math.exp(-rate*dt);
+
+// ===== SHAPE OF THE SNOW =====
+let slope = SLOPES[0];
+const BACK = 100, AHEAD = 700, RAMP_SIDE = 3, BANK = 10;
+let heights = [];
+
+function pitchAt(d) {
+  const p = slope.pitch;
+  if (d <= p[0][0]) return p[0][1];
+  for (let i = 1; i < p.length; i++) if (d < p[i][0]) {
+    const [a,pa] = p[i-1], [b,pb] = p[i];
+    return pa + (pb-pa)*smooth((d-a)/(b-a));
+  }
+  return p[p.length-1][1];
+}
+function buildHeights() {
+  heights = [0];
+  for (let i = 1; i <= BACK+slope.length+AHEAD+50; i++)
+    heights[i] = heights[i-1] - (pitchAt(i-1-BACK) + 4*pitchAt(i-.5-BACK) + pitchAt(i-BACK))/6;
+}
+// height of the middle of the run at distance d
+function lineHeight(d) {
+  const f = clamp(d+BACK, 0, heights.length-1.001), i = Math.floor(f), t = f-i;
+  const a = heights[i], b = heights[i+1], ma = -pitchAt(i-BACK), mb = -pitchAt(i+1-BACK);
+  const t2 = t*t, t3 = t2*t;
+  return a*(2*t3-3*t2+1) + ma*(t3-2*t2+t) + b*(3*t2-2*t3) + mb*(t3-t2);
+}
+// plain snow, with banks rising at both edges to hold the skier in
+const snowHeight = (x,d) => lineHeight(d) + 5*smooth((Math.abs(x)-slope.halfWidth)/BANK);
+function rampHeight(r,x,d) {
+  const t = (d-r.at)/r.length;
+  if (t < 0 || t > 1) return 0;
+  return r.height*t*t*smooth(1-(Math.abs(x-r.x)-r.width/2)/RAMP_SIDE);
+}
+function groundHeight(x,d) {
+  let h = snowHeight(x,d);
+  for (const r of slope.ramps) h += rampHeight(r,x,d);
+  return h;
+}
+// direction the snow faces. Looks backwards along the run so a ramp's edge stays sharp
+function groundNormal(x,d,out) {
+  const e = .1, h = groundHeight(x,d);
+  const across = (groundHeight(x+e,d)-groundHeight(x-e,d))/(2*e);
+  const along = (h-groundHeight(x,d-e))/e;
+  return out.set(-across, 1, along).normalize();
+}
+
+// ===== PHYSICS (runs 120 times a second on every computer) =====
+const STEP = 1/120;
+let S, N, F, L;   // skier state and scratch vectors
+
+function newSkier() {
+  return { pos:new THREE.Vector3(0,groundHeight(0,0),0), vel:new THREE.Vector3(), heading:0, steer:0,
+           onSnow:true, air:0, crouch:0, time:0, finished:false };
+}
+function physics(s, input) {
+  const T = TUNE, dt = STEP;
+  if (s.finished) input = 0;
+  s.steer += (input-s.steer)*ease(9,dt);
+
+  // turning
+  const over = Math.abs(s.pos.x) - slope.halfWidth;
+  if (s.onSnow) {
+    s.heading += s.steer*T.turnSpeed*dt;
+    if (!input) s.heading -= s.heading*ease(T.straighten,dt);
+    if (over > 0) s.heading -= Math.sign(s.pos.x)*Math.min(over,5)*1.1*dt; // banks guide you back
+  } else {
+    s.heading += s.steer*T.turnSpeed*.25*dt;
+    s.vel.x += s.steer*T.airSteer*dt;
+  }
+  s.heading = clamp(s.heading, -T.maxTurn, T.maxTurn);
+
+  // gravity and air resistance always act
+  s.vel.y -= T.gravity*dt;
+  s.vel.multiplyScalar(Math.max(0, 1 - T.drag*s.vel.length()*dt));
+  s.pos.addScaledVector(s.vel, dt);
+
+  // side limit at the top of the banks
+  const wall = slope.halfWidth + BANK - 2;
+  if (Math.abs(s.pos.x) > wall) { s.pos.x = Math.sign(s.pos.x)*wall; if (s.vel.x*s.pos.x > 0) s.vel.x = 0; }
+
+  // touching the snow? If not, the skier is flying on their own momentum
+  const g = groundHeight(s.pos.x, -s.pos.z);
+  if (s.pos.y <= g) {
+    s.pos.y = g;
+    groundNormal(s.pos.x, -s.pos.z, N);
+    const into = s.vel.dot(N);
+    if (into < 0) {
+      s.vel.addScaledVector(N, -into);                 // keep only speed along the snow
+      if (s.air > .25) s.crouch = clamp(-into/7, .25, 1); // bend the knees on landing
+    }
+    // carve: swing sideways motion round to where the skis point
+    F.set(Math.sin(s.heading), 0, -Math.cos(s.heading));
+    F.addScaledVector(N, -F.dot(N)).normalize();
+    L.crossVectors(F, N);
+    let along = s.vel.dot(F), side = s.vel.dot(L);
+    const before = Math.hypot(along, side);
+    side *= Math.exp(-T.grip*dt);
+    const lost = before - Math.hypot(along, side);
+    along += lost*.75;                                 // sharp turns cost a little speed
+    const slow = T.friction*T.gravity*N.y*dt + (s.finished ? 7*dt : 0);
+    along = Math.max(0, along - slow);
+    s.vel.set(0,0,0).addScaledVector(F, along).addScaledVector(L, side);
+    s.onSnow = true; s.air = 0;
+  } else { s.onSnow = false; s.air += dt; }
+  s.crouch -= s.crouch*ease(4,dt);
+
+  if (!s.finished) {
+    s.time += dt;
+    if (-s.pos.z >= slope.length) s.finished = true;
+  }
+}
+
+// ===== DRAWING =====
+let renderer, scene, camera, sun, sky, world, skier;
+const HORIZON = 0xd3eafb;
+
+function makeTexture(w, h, paint) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  paint(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+function gridMesh(xs, ds, height, mat) {
+  const p = [], uv = [], idx = [], w = xs.length;
+  for (const d of ds) for (const x of xs) { p.push(x, height(x,d), -d); uv.push(x/9, d/9); }
+  for (let j = 0; j < ds.length-1; j++) for (let i = 0; i < w-1; i++) {
+    const a = j*w+i; idx.push(a, a+1, a+w, a+1, a+w+1, a+w);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(p,3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true;
+  return m;
+}
+const range = (a,b,step) => { const o = []; for (let v = a; v < b-1e-6; v += step) o.push(v); o.push(b); return o; };
+
+function buildWorld() {
+  if (world) scene.remove(world);
+  world = new THREE.Group(); scene.add(world);
+  buildHeights();
+
+  // groomed snow: fine lines down the hill, with flecks that show your speed
+  const snow = makeTexture(512, 512, (c,w,h) => {
+    c.fillStyle = "#fbfdff"; c.fillRect(0,0,w,h);
+    for (let x = 0; x < w; x += 8) { c.fillStyle = "#e6f0fa"; c.fillRect(x,0,3,h); }
+    let seed = 7; const rnd = () => (seed = seed*16807%2147483647)/2147483647;
+    for (let i = 0; i < 190; i++) {
+      c.fillStyle = i%3 ? "#d3e4f4" : "#ffffff";
+      c.beginPath(); c.ellipse(rnd()*w, rnd()*h, 1+rnd()*2.5, 4+rnd()*16, 0, 0, 7); c.fill();
+    }
+  });
+  const hw = slope.halfWidth, edge = range(hw, hw+BANK, 1);
+  const right = [...edge, hw+BANK+20, 90, 200, 420];
+  const xs = [...right.map(x => -x).reverse().slice(0,-1), ...range(-hw,hw,2), ...right.slice(1)];
+  world.add(gridMesh(xs, range(-BACK, slope.length+AHEAD, 2), snowHeight,
+    new THREE.MeshLambertMaterial({map:snow})));
+
+  const rampMat = new THREE.MeshLambertMaterial({map:snow, color:0xc4e0fb, side:THREE.DoubleSide});
+  const lipMat = new THREE.MeshLambertMaterial({color:0xff5a1f, side:THREE.DoubleSide});
+  for (const r of slope.ramps) {
+    const half = r.width/2 + RAMP_SIDE, end = r.at+r.length, rx = range(r.x-half, r.x+half, .5);
+    const top = (x,d) => snowHeight(x,d) + rampHeight(r,x,d) + .02;
+    const ramp = gridMesh(rx, range(r.at, end, .5), top, rampMat);
+    ramp.castShadow = true; world.add(ramp);
+    // orange line on the edge you fly off
+    world.add(gridMesh(rx.filter(x => Math.abs(x-r.x) <= r.width/2), [end-.7, end], (x,d) => top(x,d)+.03, lipMat));
+    // the drop under the edge
+    const face = gridMesh(rx, [0,1], () => 0, rampMat), fp = face.geometry.attributes.position;
+    rx.forEach((x,i) => { fp.setXYZ(i, x, top(x,end), -end); fp.setXYZ(i+rx.length, x, snowHeight(x,end)-.2, -end); });
+    face.geometry.computeVertexNormals(); world.add(face);
+  }
+
+  // finish line: checks on the snow and a banner
+  const check = makeTexture(64, 64, c => { c.fillStyle = "#fff"; c.fillRect(0,0,64,64); c.fillStyle = "#10243d"; c.fillRect(0,0,32,32); c.fillRect(32,32,32,32); });
+  const line = gridMesh(range(-hw,hw,1), [slope.length, slope.length+3], (x,d) => snowHeight(x,d)+.05, new THREE.MeshLambertMaterial({map:check}));
+  const luv = line.geometry.attributes.uv, lp = line.geometry.attributes.position;
+  for (let i = 0; i < luv.count; i++) luv.setXY(i, lp.getX(i)/3, -(lp.getZ(i)+slope.length)/3);
+  world.add(line);
+  const y = lineHeight(slope.length), pole = new THREE.MeshLambertMaterial({color:0x10243d});
+  for (const side of [-1,1]) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,12,12), pole);
+    m.position.set(side*hw, y+5, -slope.length); world.add(m);
+  }
+  const banner = makeTexture(1024, 96, (c,w,h) => {
+    c.fillStyle = "#ff5a1f"; c.fillRect(0,0,w,h);
+    c.fillStyle = "#fff"; c.font = "italic 800 82px 'Barlow Condensed',Impact,sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("FINISH", w/2, h/2+5);
+  });
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(hw*2, hw*2*96/1024), new THREE.MeshBasicMaterial({map:banner}));
+  b.position.set(0, y+9.2, -slope.length); world.add(b);
+}
+
+// ----- stick figure -----
+function buildSkier() {
+  const g = new THREE.Group(), ink = new THREE.MeshLambertMaterial({color:0x10243d});
+  const hot = new THREE.MeshLambertMaterial({color:0xff5a1f});
+  const add = (geo,mat) => { const m = new THREE.Mesh(geo,mat); m.castShadow = true; g.add(m); return m; };
+  const limb = r => add(new THREE.CapsuleGeometry(r,1,4,10), ink);
+  const parts = { head:add(new THREE.SphereGeometry(.2,24,16), ink), body:limb(.065), limbs:[], skis:[] };
+  for (const side of [-1,1]) {
+    parts.limbs.push({side, thigh:limb(.055), shin:limb(.055), upper:limb(.045), fore:limb(.045)});
+    // ski outline seen from the side: long, flat, tip curling up at the front
+    const sh = new THREE.Shape();
+    sh.moveTo(-.8,0); sh.lineTo(.8,0); sh.quadraticCurveTo(1.05,.01,1.15,.17);
+    sh.lineTo(1.12,.19); sh.quadraticCurveTo(1.02,.05,.8,.04); sh.lineTo(-.8,.04);
+    const geo = new THREE.ExtrudeGeometry(sh, {depth:.12, bevelEnabled:false});
+    geo.translate(0,0,-.06); geo.rotateY(Math.PI/2);
+    const ski = add(geo, hot); ski.position.x = side*.2; parts.skis.push(ski);
+  }
+  scene.add(g);
+  return {group:g, parts, up:new THREE.Vector3(0,1,0), fwd:new THREE.Vector3(0,0,-1), airPose:0, lean:0};
+}
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const UP = {x:0,y:1,z:0};
+function setLimb(m,a,b) {
+  const d = b.clone().sub(a), len = d.length();
+  m.position.copy(a).addScaledVector(d,.5);
+  m.quaternion.setFromUnitVectors(V(0,1,0), d.normalize());
+  m.scale.set(1, len, 1);
+}
+function poseSkier(s, pos, dt) {
+  const k = skier, flying = s.air > .12;
+  if (s.onSnow || !flying) {
+    groundNormal(pos.x, -pos.z, N);
+    if (s.air > 0 && N.y < .7) N.copy(k.up);
+    k.up.lerp(N, ease(16,dt)).normalize();
+  } else {
+    // in the air the skis slowly follow the flight path
+    F.copy(s.vel).normalize(); N.set(0,1,0).addScaledVector(F, -F.y*.7).normalize();
+    k.up.lerp(N, ease(2.5,dt)).normalize();
+  }
+  F.set(Math.sin(s.heading),0,-Math.cos(s.heading)); F.addScaledVector(k.up, -F.dot(k.up)).normalize();
+  L.crossVectors(F, k.up);
+  k.group.position.copy(pos);
+  k.group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(L, k.up, F.clone().negate()));
+
+  k.airPose += ((flying?1:0)-k.airPose)*ease(7,dt);
+  const speed = s.vel.length();
+  k.lean += (s.steer*clamp(speed/20,0,1)*(flying?.2:.5)-k.lean)*ease(10,dt);
+  const a = k.airPose, bend = clamp(.12+speed*.007+s.crouch*.4+a*.1, 0, .62), ln = k.lean;
+  // lean rotates a point sideways around the feet
+  const P = (x,y,z) => V(x*Math.cos(ln)+y*Math.sin(ln), y*Math.cos(ln)-x*Math.sin(ln)*.4, z);
+  const hip = P(0, .98-bend*.75, .06+bend*.38), neck = P(0, 1.55-bend*.95, -.04-bend*.38);
+  setLimb(k.parts.body, hip, neck);
+  k.parts.head.position.copy(P(0, 1.8-bend*.95, -.07-bend*.46));
+  for (const l of k.parts.limbs) {
+    const x = l.side, foot = V(x*.2,.06,0), knee = P(x*(.19+bend*.08), .52-bend*.2, -.1-bend*.42);
+    const sh = neck.clone().lerp(hip,.08);
+    const elbow = P(x*(.33+a*.12), 1.28-bend*.95+a*.2, -.02-bend*.42), hand = P(x*(.42+a*.35), 1.06-bend*.8+a*.68, -.36-bend*.3+a*.25);
+    setLimb(l.shin, foot, knee); setLimb(l.thigh, knee, hip);
+    setLimb(l.upper, sh, elbow); setLimb(l.fore, elbow, hand);
+  }
+  k.parts.skis.forEach(m => m.rotation.z = -ln*.5);
+}
+
+// ----- camera -----
+const cam = {yaw:0, rise:0, fov:60};
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function moveCamera(s, pos, dt, snap) {
+  const w = innerWidth, h = innerHeight;
+  if (mode === "menu") {
+    const wide = w > 640 && w > h;
+    camera.fov = 42;
+    camera.position.set(pos.x+3.1, pos.y+.75, pos.z-(wide?4.6:6));
+    camera.lookAt(pos.x, pos.y+1.0, pos.z);
+    if (wide) camera.setViewOffset(w,h,-w*.24,0,w,h); else camera.setViewOffset(w,h,0,h*.24,w,h);
+  } else {
+    camera.clearViewOffset();
+    const q = snap ? 1 : ease(4,dt), base = lineHeight(-pos.z);
+    cam.yaw += (s.heading*.55-cam.yaw)*q;
+    cam.rise += (pos.y-base-cam.rise)*(snap?1:ease(6,dt));
+    cam.fov += (60+(calm?0:clamp(s.vel.length()/28,0,1)*12)-cam.fov)*(snap?1:ease(2,dt));
+    const D = TUNE.cameraDistance*(w<h?1.2:1), sx = Math.sin(cam.yaw), cz = Math.cos(cam.yaw), y = base+cam.rise;
+    const cx = pos.x-sx*D, cd = -pos.z-cz*D;
+    camera.fov = cam.fov;
+    camera.position.set(cx, Math.max(y+TUNE.cameraHeight, groundHeight(cx,cd)+1.6), -cd);
+    camera.lookAt(pos.x+sx*7, y+.6-7*pitchAt(-pos.z), pos.z-cz*7);
+  }
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+  sky.position.copy(camera.position);
+  sun.position.copy(pos).add(V(9,16,5)); sun.target.position.copy(pos);
+}
+
+// ===== GAME FLOW =====
+let mode = "menu", clock = 0, left = 0, last = 0;
+const prev = {}, keys = new Set(), touches = new Map();
+const input = () => {
+  let l = keys.has("ArrowLeft")||keys.has("KeyA"), r = keys.has("ArrowRight")||keys.has("KeyD");
+  for (const side of touches.values()) side < 0 ? l = true : r = true;
+  return (r?1:0)-(l?1:0);
+};
+function show(m) {
+  mode = m;
+  $("menu").hidden = m !== "menu"; $("hud").hidden = m === "menu"; $("done").hidden = m !== "done";
+}
+function reset() {
+  S = newSkier(); prev.pos = S.pos.clone(); left = 0;
+  skier.up.set(0,1,0); skier.airPose = skier.lean = 0;
+  for (let i = 0; i < 60; i++) poseSkier(S, S.pos, 1/30);
+}
+function play(i) {
+  if (slope !== SLOPES[i]) { slope = SLOPES[i]; buildWorld(); }
+  reset(); S.vel.set(0,0,-4); S.vel.y = -4*pitchAt(0);   // a small push to get going
+  touches.clear(); show("run"); $("hint").hidden = false; moveCamera(S, S.pos, 0, true);
+}
+function openMenu() { reset(); keys.clear(); touches.clear(); show("menu"); $("slopes").querySelector("button").focus({preventScroll:true}); }
+const again = () => play(SLOPES.indexOf(slope));
+
+function advance(dt) {
+  if (mode !== "menu") {
+    left += dt;
+    while (left >= STEP) { prev.pos.copy(S.pos); physics(S, input()); left -= STEP; }
+    if (S.finished && mode === "run") { $("final").textContent = S.time.toFixed(2); show("done"); $("again").focus({preventScroll:true}); }
+  }
+  // draw between the last two physics steps so motion stays smooth
+  const pos = prev.pos.clone().lerp(S.pos, mode === "menu" ? 1 : left/STEP);
+  poseSkier(S, pos, dt); moveCamera(S, pos, dt, false);
+  if (mode !== "menu") {
+    $("speed").textContent = Math.round(S.vel.length()*3.6); $("time").textContent = S.time.toFixed(1);
+    if (S.time > 6) $("hint").hidden = true;
+  }
+}
+function frame(now) {
+  const dt = Math.min((now-last)/1000, .1); last = now;
+  advance(Math.max(dt,0)); renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); }
+
+function boot() {
+  N = V(0,0,0); F = V(0,0,0); L = V(0,0,0);
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.prepend(renderer.domElement);
+  scene = new THREE.Scene(); scene.fog = new THREE.Fog(HORIZON, 90, 620);
+  camera = new THREE.PerspectiveCamera(60, 1, .1, 1500);
+
+  // sky: deep blue overhead, pale at the horizon
+  const g = new THREE.SphereGeometry(1000, 32, 32), col = [], c = new THREE.Color();
+  const hi = new THREE.Color(0x0a63d6), lo = new THREE.Color(HORIZON), gp = g.attributes.position;
+  for (let i = 0; i < gp.count; i++) { c.copy(lo).lerp(hi, clamp(gp.getY(i)/1000/.42,0,1)**.6); col.push(c.r,c.g,c.b); }
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col,3));
+  sky = new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.BackSide, fog:false, depthWrite:false}));
+  scene.add(sky);
+
+  scene.add(new THREE.HemisphereLight(0xd8ebff, 0xd3e4f5, 2.1));
+  sun = new THREE.DirectionalLight(0xfff6e6, 1.9); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024,1024); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+  Object.assign(sun.shadow.camera, {left:-12, right:12, top:12, bottom:-12, near:1, far:70});
+  scene.add(sun, sun.target);
+
+  buildWorld(); skier = buildSkier();
+  $("slopes").innerHTML = SLOPES.map((s,i) => s.length
+    ? `<button class="open" data-i="${i}"><b>${s.name}</b><span>Play</span></button>`
+    : `<button disabled><b>${s.name}</b><span>Coming soon</span></button>`).join("");
+  $("slopes").onclick = e => { const b = e.target.closest(".open"); if (b) play(+b.dataset.i); };
+  $("restart").onclick = $("again").onclick = again;
+  $("toMenu").onclick = $("doneMenu").onclick = openMenu;
+
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^Arrow/.test(e.code)) e.preventDefault();
+    keys.add(e.code);
+    if (mode === "menu" || e.repeat) return;
+    if (e.code === "KeyR") again();
+    if (e.code === "Escape") openMenu();
+  });
+  addEventListener("keyup", e => keys.delete(e.code));
+  addEventListener("blur", () => { keys.clear(); touches.clear(); });
+  const cv = renderer.domElement, side = e => e.clientX < innerWidth/2 ? -1 : 1;
+  cv.addEventListener("pointerdown", e => { if (mode === "run") { touches.set(e.pointerId, side(e)); cv.setPointerCapture(e.pointerId); } });
+  cv.addEventListener("pointermove", e => { if (touches.has(e.pointerId)) touches.set(e.pointerId, side(e)); });
+  for (const n of ["pointerup","pointercancel"]) cv.addEventListener(n, e => touches.delete(e.pointerId));
+  addEventListener("resize", resize);
+
+  resize(); openMenu(); $("msg").hidden = true; requestAnimationFrame(frame);
+}
+try { boot(); }
+catch (err) { console.error(err); $("msg").textContent = "The 3D view could not start. Try a recent version of Chrome, Edge, Firefox or Safari."; }
+</script>
+</body>
+</html>
