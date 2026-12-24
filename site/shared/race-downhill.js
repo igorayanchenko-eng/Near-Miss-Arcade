@@ -23,7 +23,7 @@
       };
       setTimeout(go,30);
     },
-    begin() { keys.delete("Space"); }, stop() { hideRival(); }, sound:n => { sound.start(); sound.hit(n ? 880 : 440,n ? 890 : 445,n ? .5 : .18,.14,"triangle"); },
+    begin() { keys.delete("Space"); }, stop() { hideRival(); }, leftOver() { if (!$("settings").hidden) openSettings(false); keys.clear(); touches.clear(); $("versus").hidden = true; mark.hidden = true; }, sound:n => { sound.start(); sound.hit(n ? 880 : 440,n ? 890 : 445,n ? .5 : .18,.14,"triangle"); },
     heard:s => hear(s), changed:() => { if (mode === "done") results(); }
   });
 
@@ -93,7 +93,7 @@
   // ----- the game, with a race on top -----
   advance = dt => {
     document.body.classList.toggle("inrace",R.active()); if (!R.active()) return real.advance(dt);
-    if (R.still()) { R.tick(); paused = true; real.advance(dt); paused = false; if (R.phase === "loading" && !other) return; }
+    if (R.still()) { R.tick(); paused = true; real.advance(dt); paused = false; if (R.phase === "won") return; if (R.phase === "loading" && !other) return; }
     else { const box = !$("settings").hidden; if (box) keys.clear(); paused = false; real.advance(dt); paused = box; }                                   // a race goes on while settings are open
     if (!R.active()) return;                                                   // left the race just now
     if (R.phase === "run" && S.finished && !over) arrive(false); if (R.phase === "run" && S.caught && !over) arrive(true);
@@ -104,7 +104,7 @@
   function arrive(caught) { const past = caught ? 0 : clamp((-S.pos.z-slope.length)/Math.max(1,-S.vel.z),0,.1); over = {time:near(R.clock()-past,1e3), points:S.points, far:Math.round(-S.pos.z), caught:caught ? 1 : 0, sure:0}; R.end(over); }   // sure: the points can't change any more
   finish = () => { real.finish(); if (!R.active()) return; if (!over) arrive(S.caught); over.points = S.points; over.sure = 1; R.end(over); R.done(); results(); };
   play = (i,day) => { if (R.phase === "loading") return real.play(i,day); if (R.phase === "done") return R.again(); if (R.active()) return R.say("You can't restart in a race",2); real.play(i,day); };
-  openMenu = () => { if (!R.active()) return real.openMenu(); const was = R.phase; if (R.still()) { hideRival(); return R.say("The race is about to start",2); } hideRival(); R.leave(); if (was === "done") $("done").hidden = true; };
+  openMenu = () => { if (!R.active()) return real.openMenu(); if (R.phase === "won") return R.toLobby(); const was = R.phase; if (R.still()) { hideRival(); return R.say("The race is about to start",2); } hideRival(); R.leave(); if (was === "done") $("done").hidden = true; };
   $("toMenu").onclick = $("doneMenu").onclick = () => openMenu();
   startGhost = () => { const g = settings.ghost; if (R.active()) settings.ghost = false; real.startGhost(); settings.ghost = g; mark.hidden = true; if (!R.active() && rig) hideRival(); };
   takePhotos = on => { if (!on || !R.active()) real.takePhotos(on); };      // a race can't be stopped for a picture

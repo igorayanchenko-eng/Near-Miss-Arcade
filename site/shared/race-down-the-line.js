@@ -21,7 +21,7 @@
         makeRival(); q = newSurfer(seat ? 26 : 32); q.safe = -1; twin.body.who = null; real.advance(1e-4); moveRival(0); twin.body.g.visible = true; renderer.compile(scene,camera); ready();
       },30);
     },
-    begin() { keys.clear(); noise.horn(); }, stop() { hideRival(); }, sound:n => { noise.start(); noise.tone?.("points","triangle",n ? 880 : 440,n ? 890 : 445,.1,n ? .5 : .18); },
+    begin() { keys.clear(); noise.horn(); }, stop() { hideRival(); }, leftOver() { if (!$("settings").hidden) real.openSettings(false); keys.clear(); touches.clear(); }, sound:n => { noise.start(); noise.tone?.("points","triangle",n ? 880 : 440,n ? 890 : 445,.1,n ? .5 : .18); },
     heard:s => hear(s), changed:() => { if (mode === "done") results(); }
   });
   function restore() { if (!before) return; SPOT = before.spot; MODE = before.mode; $("dev").checked = before.dev; before = null; dice = null; hideRival(); $("again").textContent = "Surf again"; $("again").disabled = false; $("doneMenu").textContent = "Menu"; }
@@ -65,7 +65,7 @@
   // ----- the game, with the other surfer on top -----
   advance = dt => {
     document.body.classList.toggle("inrace",R.active()); if (!R.active()) return real.advance(dt);
-    if (R.still()) { R.tick(); if (R.phase === "loading" && MODE !== CONTEST) return; if (R.still()) { real.advance(1e-4); return moveRival(0); } }
+    if (R.still()) { R.tick(); if (R.phase === "loading" && MODE !== CONTEST) return; if (R.phase === "won") return real.advance(1e-4); if (R.still()) { real.advance(1e-4); return moveRival(0); } }
     if (R.phase === "run") G.clock = Math.min(MODE.clock,MODE.clock-R.clock()+dt);            // both clocks run on real time
     real.advance(dt); if (!R.active()) return; const t = R.clock();
     if (R.phase === "run" && t-sent >= EVERY) { sent = t; R.toRival({s:tell()}); } if (R.phase === "run") moveRival(dt); else hideRival();
@@ -83,7 +83,7 @@
     $("again").textContent = R.both ? busy ? "Rival still surfing" : "Surf again" : "Find a new rival"; $("again").disabled = busy; $("doneMenu").textContent = R.both ? "Change place" : "Leave"; text("best",$("best").textContent.replace(/ The rivals.*/,""));
   }
   play = () => { if (R.phase === "done") return R.again(); if (R.active()) return R.say("You can't restart in a race",2); real.play(); };
-  menu = () => { if (!R.active()) return real.menu(); if (R.still()) return R.say("The race is about to start",2); if (!$("settings").hidden) real.openSettings(false); hideRival(); R.leave(); };
+  menu = () => { if (!R.active()) return real.menu(); if (R.phase === "won") return R.toLobby(); if (R.still()) return R.say("The race is about to start",2); if (!$("settings").hidden) real.openSettings(false); hideRival(); R.leave(); };
   $("play").onclick = $("again").onclick = $("restart").onclick = () => play(); $("toMenu").onclick = $("doneMenu").onclick = () => menu(); $("gear").onclick = $("openSettings").onclick = () => openSettings(true); $("closeSettings").onclick = () => openSettings(false);
 
   // ----- the button on the menu -----
