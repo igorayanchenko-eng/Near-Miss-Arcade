@@ -93,6 +93,8 @@ fi
 # 2. the racing program, only when it changed. If the new one doesn't work, the old one comes back
 git cat-file -e "$new:server/race.py" 2>/dev/null || git fetch -q --depth 1 "$ADDRESS" "$new"
 git show "$new:server/race.py" > $RACE.new
+# a program that crashed a few times in a row is otherwise refused by systemd, also when it is fixed
+restart_race() { systemctl reset-failed near-miss-race 2>/dev/null || true; systemctl restart near-miss-race || true; }
 answers() {
   for i in $(seq 20); do
     sleep 1
@@ -105,18 +107,19 @@ if ! cmp -s $RACE.new $RACE && ! cmp -s $RACE.new $RACE.bad; then
   echo "The racing program changed, restarting it"
   [ ! -f $RACE ] || cp $RACE $RACE.old
   mv $RACE.new $RACE
-  systemctl restart near-miss-race || true
+  restart_race
   if answers; then
     rm -f $RACE.bad
     echo "Racing is on"
   else
     mv $RACE $RACE.bad                      # remembered, so it isn't tried again every 3 minutes
-    if [ -f $RACE.old ]; then cp $RACE.old $RACE; systemctl restart near-miss-race || true; fi
+    if [ -f $RACE.old ]; then cp $RACE.old $RACE; restart_race; fi
     echo "The new racing program didn't start, so the old one is back"
     exit 1
   fi
 fi
 rm -f $RACE.new
+systemctl is-active --quiet near-miss-race || restart_race
 UPDATE_END
   chmod 755 /opt/near-miss-site/update.new
   mv /opt/near-miss-site/update.new /opt/near-miss-site/update
@@ -125,6 +128,7 @@ UPDATE_END
 [Unit]
 Description=Near Miss Arcade two-player racing
 After=network.target
+StartLimitIntervalSec=0
 
 [Service]
 ExecStart=/usr/bin/python3 -I /opt/near-miss-race/race.py
