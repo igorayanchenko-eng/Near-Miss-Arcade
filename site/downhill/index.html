@@ -344,15 +344,15 @@ const POINTS = {
   minAir: .4           // hops shorter than this (seconds) score nothing
 };
 
-// ===== BADGES: what you win for landing tricks. from = the points the tricks must be worth =====
+// ===== BADGES: what you win for landing tricks. share = how much of the slope's `legend` points (see SLOPES) the tricks must be worth =====
 const BADGES = [
-  {name:"FRESH",      rarity:"Common",     from:0,      time:1.4, light:"#f2fbff", main:"#9fd6f2", dark:"#3f7fae", ink:"#123a5c"},
-  {name:"FROSTY",     rarity:"Uncommon",   from:10000,  time:1.6, light:"#c9fff0", main:"#2fcfa8", dark:"#0c6f63", ink:"#053b38"},
-  {name:"BLAZING",    rarity:"Rare",       from:25000,  time:1.9, light:"#ffe08a", main:"#ff7a2b", dark:"#a92a17", ink:"#4d0f08"},
-  {name:"LIGHTNING",  rarity:"Super rare", from:50000,  time:2.1, light:"#d3e6ff", main:"#3f7dff", dark:"#1a2f9c", ink:"#0a1650"},
-  {name:"AVALANCHE",  rarity:"Epic",       from:90000,  time:2.4, light:"#f3c9ff", main:"#a64dff", dark:"#4b1a9c", ink:"#260a5c"},
-  {name:"NORTHERN LIGHT", rarity:"Mythic", from:140000, time:2.8, light:"#ffd0ea", main:"#ff3f9a", dark:"#8a0f5c", ink:"#3f0632"},
-  {name:"PEAK LEGEND",rarity:"Legendary",  from:200000, time:3.4, light:"#fff8cf", main:"#ffc52e", dark:"#b8650b", ink:"#5a2a00"}
+  {name:"FRESH",      rarity:"Common",     share:0,    time:1.4, light:"#f2fbff", main:"#9fd6f2", dark:"#3f7fae", ink:"#123a5c"},
+  {name:"FROSTY",     rarity:"Uncommon",   share:.05,  time:1.6, light:"#c9fff0", main:"#2fcfa8", dark:"#0c6f63", ink:"#053b38"},
+  {name:"BLAZING",    rarity:"Rare",       share:.125, time:1.9, light:"#ffe08a", main:"#ff7a2b", dark:"#a92a17", ink:"#4d0f08"},
+  {name:"LIGHTNING",  rarity:"Super rare", share:.25,  time:2.1, light:"#d3e6ff", main:"#3f7dff", dark:"#1a2f9c", ink:"#0a1650"},
+  {name:"AVALANCHE",  rarity:"Epic",       share:.45,  time:2.4, light:"#f3c9ff", main:"#a64dff", dark:"#4b1a9c", ink:"#260a5c"},
+  {name:"NORTHERN LIGHT", rarity:"Mythic", share:.7,   time:2.8, light:"#ffd0ea", main:"#ff3f9a", dark:"#8a0f5c", ink:"#3f0632"},
+  {name:"PEAK LEGEND",rarity:"Legendary",  share:1,    time:3.4, light:"#fff8cf", main:"#ffc52e", dark:"#b8650b", ink:"#5a2a00"}
 ];
 
 // ===== SLOPES: one entry per location. Add data here to open a new mountain =====
@@ -361,28 +361,28 @@ const BADGES = [
 //        These make some lines steep and others flat, so the route you pick matters
 // width: how far you can ski left or right of the start
 const SLOPES = [
-  { name: "Slope 1", about:"Open mountain, down to the town", paint:["#c2467f","#5b2f96"], look:"sunset", town:true, stars:[40000,120000,300000], length: 5800, width: 460, seed: 11, ramps: 90, drops: 80,
+  { name: "Slope 1", about:"Open mountain, down to the town", paint:["#c2467f","#5b2f96"], look:"sunset", town:true, legend:300000, stars:[40000,120000,300000], length: 5800, width: 460, seed: 11, ramps: 90, drops: 80,
     drop: [[0,.28],[160,.46],[420,.66],[760,.62],[980,.38],[1450,.34],[1700,.60],[2050,.64],[2350,.36],[2950,.33],[3200,.58],[3600,.62],[3900,.36],
            [4500,.38],[4750,.50],[5050,.30],[5500,.17],[5800,.06],[5900,0]],
     waves: [[15,210,95,0],[13,-120,88,1.7],[6.5,70,44,.6],[5,-52,58,3.1],[1.3,24,19,2],[.9,-17,23,4.4]] },
-  { name: "Slope 2", about:"Ski park: jumps, rails and 4 halfpipes", paint:["#3350b0","#1b2464"], park:true, tip:"Land on a rail to grind it. Out of a halfpipe, turn in the air to face back down", look:"night", stars:[25000,70000,180000], length:2130, width:52, rim:-6, seed:5, ramps:0, drops:0,
+  { name: "Slope 2", about:"Ski park: jumps, rails and 4 halfpipes", paint:["#3350b0","#1b2464"], park:true, tip:"Land on a rail to grind it. Out of a halfpipe, turn in the air to face back down", look:"night", legend:210000, stars:[25000,70000,180000], length:2130, width:52, rim:-6, seed:5, ramps:0, drops:0,
     drop: [[0,.34],[60,.32],[120,.20],[510,.20],[540,.22],[800,.20],[960,.22],[1000,.26],[1380,.26],[1430,.20],[1570,.22],[1860,.21],[1990,.24],[2050,.20],[2090,.10],[2130,.03],[2190,0]],
     waves: [], feel: {slopeBoost:2.6, topSpeed:29, fireFrom:40, jumpMax:8, megaJump:11} },
-  { name: "Slope 3", about:"Through the streets of a hill town", plan:"town", paint:["#c8642c","#7a2348"], look:"dusk", stars:[25000,80000,200000], item:"presents", walls:true, balloons:false, done:"You made it to the square",
+  { name: "Slope 3", about:"Through the streets of a hill town", plan:"town", paint:["#c8642c","#7a2348"], look:"dusk", legend:170000, stars:[25000,80000,200000], item:"presents", walls:true, balloons:false, done:"You made it to the square",
     tip:"Grind the handrails, ride over the snowy roofs and pick up the presents", length:2420, width:12.5, rim:-62, seed:31,
     bend:[[500,210,56],[1130,220,-84],[1730,200,28]], span: d => 12.5+26*smooth((d-905)/45)*(1-smooth((d-1075)/45))+14*smooth((d-2290)/60),
     drop: [[0,.30],[60,.26],[150,.19],[480,.21],[700,.18],[900,.15],[1100,.15],[1200,.22],[1700,.19],[1950,.22],[2250,.17],[2380,.08],[2430,.02],[2520,0]],
     waves: [], feel: {slopeBoost:2.9, topSpeed:31, fireFrom:41, jumpMax:8, megaJump:11} },
-  { name: "Slope 4", about:"Water skiing behind a speedboat", plan:"water", paint:["#12a5a8","#1b5fb0"], look:"lagoon", stars:[20000,60000,150000], item:"buoys", dry:true, done:"You reached the beach", words:{snow:"water", Snow:"WATER"},
+  { name: "Slope 4", about:"Water skiing behind a speedboat", plan:"water", paint:["#12a5a8","#1b5fb0"], look:"lagoon", legend:130000, stars:[20000,60000,150000], item:"buoys", dry:true, done:"You reached the beach", words:{snow:"water", Snow:"WATER"},
     tip:"Swing out and cut back across the wake to jump it. Round the buoys and hit the ramps", length:2700, width:17, rim:-16, sink:3, seed:41,
     bend:[[330,300,90],[900,340,-150],[1520,320,120],[2080,300,-60]], tow: d => 19+6*smooth(d/900), drop: [[0,0]], waves: [],
     feel: {nearGap:1.3, turnSpeed:2.1, maxTurn:1.05, topSpeed:34, fireFrom:33, jumpMin:3, jumpMax:7.5, megaJump:10, airSteer:9, friction:.03, chargeTime:1.1} },
-  { name: "Slope 5", about:"Outrun the avalanche", plan:"avalanche", paint:["#5a6f9e","#20264d"], look:"storm", stars:[25000,75000,180000], item:"lucky stars", intro:2.3, done:"You outran it", 
+  { name: "Slope 5", about:"Outrun the avalanche", plan:"avalanche", paint:["#5a6f9e","#20264d"], look:"storm", legend:240000, stars:[25000,75000,180000], item:"lucky stars", intro:2.3, done:"You outran it", 
     tip:"The avalanche never stops. Every star you grab holds it back a little. Press B to look behind you", length:3900, width:42, rim:-3, ridge:[150,120], seed:51,
     bend:[[260,300,-90],[720,320,150],[1250,300,-120],[1720,340,140],[2280,300,-150],[2800,340,120],[3330,300,-50]],
     drop: [[0,.36],[120,.46],[500,.56],[900,.44],[1300,.6],[1800,.46],[2300,.62],[2800,.48],[3300,.58],[3650,.3],[3850,.1],[3960,0]],
     waves: [[1.5,19,27,1],[1.1,-13,38,3],[2.2,44,70,0]], feel: {topSpeed:50, fireFrom:46, nearGap:3} },
-  { name: "Slope 6", about:"Low gravity and a jetpack on an alien planet", plan:"moon", paint:["#c247a8","#0d5a66"], look:"moon", stars:[40000,130000,350000], item:"rings", dry:true, space:true, jet:true, done:"You landed at the base", worth:.8,
+  { name: "Slope 6", about:"Low gravity and a jetpack on an alien planet", plan:"moon", paint:["#c247a8","#0d5a66"], look:"moon", legend:225000, stars:[40000,130000,350000], item:"rings", dry:true, space:true, jet:true, done:"You landed at the base", worth:.8,
     tip:"Hold Space in the air to fire the jetpack, and fly through the rings", length:3600, width:110, rim:-10, peaks:.55, ridge:[90,160], seed:61,
     bend:[[500,500,120],[1300,520,-200],[2200,560,130],[2950,400,-50]],
     drop: [[0,.30],[200,.36],[700,.26],[1100,.40],[1600,.28],[2100,.42],[2700,.28],[3100,.34],[3450,.16],[3600,.06],[3700,0]],
@@ -1344,9 +1344,10 @@ function handTouch(s, gap, d) {
   s.touchReady = false; s.skim = null; s.peak = 0; s.touches++; s.points += POINTS.touch; s.flight += POINTS.touch; s.touched = {points:POINTS.touch, x:s.pos.x, d};
 }
 const handAt = under => .06+feel.touchReach*under;     // how high above the snow the skier is when the hand gets there
+const badgeFrom = b => Math.round(b.share*slope.legend/1000)*1000;      // the bigger the jumps on a slope, the more it takes
 // landed at least one trick: the points of the whole jump, snow touches included, decide the badge
 function winBadge(s, jump) {
-  const points = jump.total+s.flight, level = BADGES.findLastIndex ? BADGES.findLastIndex(b => points >= b.from) : BADGES.filter(b => points >= b.from).length-1;
+  const points = jump.total+s.flight, level = BADGES.filter(b => points >= badgeFrom(b)).length-1;
   const name = !s.flight ? jump.name : jump.trick ? "Snow touch + "+jump.name[0].toLowerCase()+jump.name.slice(1) : "Snow touch";
   s.badges[level]++; s.badge = {level, points, name};
 }
