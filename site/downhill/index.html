@@ -188,6 +188,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script src="../shared/account.js" data-at="ski"></script>
 <script async src="https://cloud.umami.is/script.js" data-website-id="9949be22-52cc-4054-80a1-ab47e5e687a4" data-domains="nearmissarcade.com,www.nearmissarcade.com"></script>
 <script defer src="../shared/visits.js" data-place="Downhill"></script>
 <script defer src="../shared/online.js" data-at="ski"></script>
@@ -3731,7 +3732,8 @@ catch (err) { console.error(err); $("msg").textContent = (window.THREE ? "The 3D
 <script src="../shared/crowd.js"></script>
 <script src="../shared/crowd-downhill.js"></script>
 <script>
-addEventListener("load", () => {
+addEventListener("load", async () => {
+  await window.account?.gate;
   let known = false; try { known = !!localStorage.getItem("downhill-best"); } catch {}
   if (!known && new URLSearchParams(location.search).has("play") && mode === "menu") document.querySelector("#slopes .open")?.click();
 });

@@ -1,7 +1,8 @@
 #!/bin/bash
 # Near Miss Arcade: makes the server keep the website up to date by itself. Run once as root. Safe to run again.
 #   - every 3 minutes it looks at the GitHub repo, and puts a new version online only once it has arrived complete
-#   - it installs the racing program and connects it to the website
+#   - it installs the program for racing and accounts, and connects it to the website
+#   - the accounts are kept in /var/lib/private/near-miss-race, away from the website. Running this again never touches them
 # Everything is inside main(), so if this file itself arrives cut off, nothing runs.
 set -euo pipefail
 
@@ -135,6 +136,10 @@ ExecStart=/usr/bin/python3 -I /opt/near-miss-race/race.py
 Restart=always
 RestartSec=2
 DynamicUser=yes
+# the accounts are kept here (/var/lib/private/near-miss-race). Updates never touch it
+StateDirectory=near-miss-race
+StateDirectoryMode=0700
+UMask=0077
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
@@ -179,7 +184,7 @@ UNIT
     journalctl -u near-miss-update -n 20 --no-pager || true
     stop "the first update didn't work."
   fi
-  systemctl is-active --quiet near-miss-race || systemctl restart near-miss-race
+  systemctl restart near-miss-race          # also when it was running already, so it gets the settings above
 
   echo "4 of 4: checking the website's settings..."
   grep -q "reverse_proxy /race " "$CADDYFILE" || add_to_caddy racing "reverse_proxy /race 127.0.0.1:8765" \
@@ -192,9 +197,10 @@ UNIT
   sleep 2
   systemctl is-active --quiet caddy || stop "Caddy isn't running."
   systemctl is-active --quiet near-miss-race || stop "the racing program isn't running."
+  [ -s /var/lib/private/near-miss-race/accounts.db ] || stop "the website and racing work, but accounts didn't start."
   systemctl is-active --quiet near-miss-update.timer || stop "the timer for updates isn't running."
   echo
-  echo "ALL DONE. The website now updates itself from GitHub, and racing is on."
+  echo "ALL DONE. The website now updates itself from GitHub, and racing and accounts are on."
 }
 
 main
