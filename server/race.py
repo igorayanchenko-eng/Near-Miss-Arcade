@@ -10,6 +10,10 @@ From a player (JSON):   {"t":"join","game":"ski","how":"new" | "code" | "any","c
 Anything starting with "~" is passed on to the other player as it is.
 To a player (JSON):     room, full, none, left, start, go, bye
 
+How many people are online, on a connection of its own (shared/online.js):
+From a page:            {"t":"on","at":"ski" | "surf" | "home"}    this visitor is looking at this page now
+To a page:              {"t":"online","all":5,"ski":2,"surf":1}   once, and to "home" again whenever a number changes
+
 Everyone on the same slope or wave (a "crowd"), on a connection of its own:
 From a player:          {"t":"here","place":"ski-1","look":{...}}   and {"t":"away"}
                         then 40 bytes, several times a second: where they are. Only the games know what is in them
@@ -22,7 +26,8 @@ PORT = int(os.environ.get("PORT", 8765))
 ORIGINS = os.environ.get("ORIGINS", "https://nearmissarcade.com,https://www.nearmissarcade.com").split(",")
 GAMES = ("ski", "surf")
 LETTERS = "BCDFGHJKLMNPQRSTVWXZ"      # no vowels, so a code is never a word
-MOST_PLAYERS, MOST_PER_ADDRESS = 1000, int(os.environ.get("PER_ADDRESS", 60))      # a phone network or a school can share one address
+MOST_PLAYERS, MOST_PER_ADDRESS = 2000, int(os.environ.get("PER_ADDRESS", 120))      # connections. Someone playing has two or three. A phone network or a school can share one address
+PAGES = ("home", "ski", "surf")
 MOST_PER_SECOND, LONGEST = 60, 2000   # messages from one player, and characters in one message
 ALONE = 30 * 60                       # seconds someone may wait by themselves
 MOST_IN_CROWD = 60                    # players who see each other. With more at one place, a second crowd starts
@@ -33,6 +38,7 @@ FULL_PIPE = 60000                     # bytes still waiting for a slow connectio
 LOADING = 40                          # seconds a race may take to load before a new start is allowed
 
 rooms, players, addresses = {}, set(), {}
+online = {page: set() for page in PAGES}       # who is looking at which page
 crowds, numbers = {}, {}              # place: list of crowds, and number: player
 
 
@@ -49,6 +55,7 @@ class Player:
     def __init__(self, ws):
         self.ws, self.room, self.seat = ws, None, 0
         self.crowd, self.number, self.look, self.spot, self.moved = None, 0, {}, None, 0.0
+        self.at = None
         self.tokens, self.last, self.alone = 2.0 * MOST_PER_SECOND, time.monotonic(), time.monotonic()
 
     def busy(self, cost=1):
@@ -178,6 +185,31 @@ async def come_here(player, ask):
     await send(player, {"t": "crowd", "me": player.number, "who": here})
 
 
+def count():
+    return {"t": "online", "all": sum(map(len, online.values())), "ski": len(online["ski"]), "surf": len(online["surf"])}
+
+
+async def look_at(player, page):
+    if page not in PAGES:
+        return
+    if player.at:
+        online[player.at].discard(player)
+    player.at = page
+    online[page].add(player)
+    await send(player, count())
+
+
+async def counting():
+    """Tell the homepages when a number changed, at most once a second."""
+    told = None
+    while True:
+        await asyncio.sleep(1)
+        now = count()
+        if now != told:
+            told = now
+            shout(online["home"], now)
+
+
 async def rounds():
     """Several times a second: give everyone in a crowd all the new positions at once."""
     head, due, turn = struct.Struct("<H"), time.monotonic(), 0
@@ -210,6 +242,8 @@ async def handle(player, text):
     kind = ask.get("t")
     if kind == "join":
         await join(player, ask)
+    elif kind == "on":
+        await look_at(player, ask.get("at"))
     elif kind == "here":
         await come_here(player, ask)
     elif kind == "away":
@@ -262,6 +296,8 @@ async def connected(ws, *_):
         pass
     finally:
         players.discard(player)
+        if player.at:
+            online[player.at].discard(player)
         addresses[address] -= 1
         if not addresses[address]:
             del addresses[address]
@@ -278,7 +314,7 @@ async def tidy():
             if player.crowd and time.monotonic() - player.moved > QUIET:
                 go_away(player)
                 await send(player, {"t": "away"})
-            if time.monotonic() - player.alone > ALONE and not (room and room.other(player)):
+            if time.monotonic() - player.alone > ALONE and not player.at and not (room and room.other(player)):
                 await send(player, {"t": "bye"})
                 try:
                     await asyncio.wait_for(player.ws.close(1000), 5)
@@ -290,7 +326,7 @@ async def main():
     async with websockets.serve(connected, "127.0.0.1", PORT, origins=ORIGINS, max_size=LONGEST, max_queue=64,
                                 ping_interval=15, ping_timeout=15, compression=None):
         print("Ready on port", PORT, flush=True)
-        await asyncio.gather(tidy(), rounds())
+        await asyncio.gather(tidy(), rounds(), counting())
 
 
 if __name__ == "__main__":

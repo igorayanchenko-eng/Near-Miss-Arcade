@@ -30,6 +30,13 @@ header a{text-decoration:none;min-height:44px;display:flex;align-items:center}
 header a:hover,footer a:hover{text-decoration:underline}
 h1 a{font-size:26px;font-weight:700;line-height:1.1}
 header>a{font-weight:700}
+/* people online now (shared/online.js). Hidden until the numbers arrive */
+.name{min-height:46px;display:flex;flex-direction:column;justify-content:center}
+.name:has(.online:not([hidden])) h1 a{min-height:0}
+.online{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.online[hidden]{display:none}
+.online::before{content:"";width:8px;height:8px;border-radius:50%;background:#4be38a}
+.play .online{position:absolute;top:20px;left:max(4vw,20px);font-size:16px;padding:8px 14px 8px 12px;border-radius:99px;background:var(--deep)}
 :focus-visible{outline:3px solid #fff;outline-offset:-6px}
 
 /* one column per game: picture on top, controls underneath */
@@ -74,10 +81,14 @@ footer{padding-block:28px}
 </style>
 <script async src="https://cloud.umami.is/script.js" data-website-id="9949be22-52cc-4054-80a1-ab47e5e687a4" data-domains="nearmissarcade.com,www.nearmissarcade.com"></script>
 <script defer src="shared/visits.js" data-place="the homepage"></script>
+<script defer src="shared/online.js" data-at="home"></script>
 </head>
 <body>
 <header>
-  <h1><a href="./" data-name>Near Miss Arcade</a></h1>
+  <div class="name">
+    <h1><a href="./" data-name>Near Miss Arcade</a></h1>
+    <p class="online" data-online="all" hidden><span><b>0</b> online now</span></p>
+  </div>
   <a href="#controls">Controls</a>
 </header>
 
@@ -86,6 +97,7 @@ footer{padding-block:28px}
   <article class="ski">
     <a class="play" href="downhill/?play" data-game="Downhill">
       <img src="pictures/downhill.jpg" width="1200" height="1200" alt="A skier in the air in front of purple mountains at sunset">
+      <span class="online" data-online="ski" hidden><span><b>0</b> playing now</span></span>
       <h2>Downhill</h2>
       <p>Ski or snowboard six slopes, from an open mountain to an alien planet. Flip, spin, grind and outrun an avalanche.</p>
       <span class="go"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play Downhill</span>
@@ -105,6 +117,7 @@ footer{padding-block:28px}
   <article class="surf">
     <a class="play" href="down-the-line/" data-game="Down the Line">
       <img src="pictures/down-the-line.jpg" width="1200" height="1200" alt="A surfer riding inside a green barrel wave at sunrise">
+      <span class="online" data-online="surf" hidden><span><b>0</b> playing now</span></span>
       <h2>Down the Line</h2>
       <p>Surf a sunrise bay, a glowing night reef and a thunderstorm. Ride barrels, launch big airs and survive a tsunami.</p>
       <span class="go"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play Down the Line</span>
