@@ -330,7 +330,7 @@ const POINTS = {
   grind: 250,          // for every rail or box
   slideSecond: 300,    // extra for every second of sliding a rail with the snowboard sideways
   touch: 2000,         // for touching the snow with your hand while upside down
-  nearMiss: 750,       // for skimming the snow without touching it. The closer, the more: up to double
+  nearMiss: 2500,      // for skimming the snow without touching it. The closer, the more: up to double
   grindSecond: 400,    // for every second of grinding
   pipeHeight: 60,      // for every metre above the edge of a halfpipe
   perfect: 500,        // landing almost exactly lined up with the snow
@@ -1298,7 +1298,7 @@ function nearMiss(s, gap) {
   if (nearThings(s)) { s.skim = null; s.peak = 0; return; }
   s.skim.low = Math.min(s.skim.low,gap);
   if (gap < s.skim.low+T.nearAway) return;
-  const points = Math.round(POINTS.nearMiss*(2-s.skim.low/T.nearGap)/50)*50;      // clear again: it counts
+  const points = Math.round(POINTS.nearMiss*(2-s.skim.low/T.nearGap)/100)*100;      // clear again: it counts
   s.points += points; s.near = {points, gap:s.skim.low}; s.nears++; s.skim = null; s.peak = 0;
 }
 // is anything other than snow close by? Flying low past a tree, rock, cabin or rail is not a near miss
