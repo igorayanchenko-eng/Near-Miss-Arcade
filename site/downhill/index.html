@@ -1174,8 +1174,8 @@ PLANS.moon = {
     if (!skier) return; this.wear();
   },
   wear() {
-    if (this.pack) return; const g = this.pack = new THREE.Group(), b = builder(true); b.box(-.17,.17,-.42,-.02,.13,.27,0xe8ebf4); for (const x of [-.13,.13]) { b.cone(x,.3,-.44,-.06,.085,.085,10,0xffffff); b.cone(x,.3,-.06,.04,.085,.02,10,0xff5a3c); b.cone(x,.3,-.54,-.44,.075,.045,10,0x3a3d50); } g.add(new THREE.Mesh(b.geo(),new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide, flatShading:true}))); skier.hood.parent.add(g);
-    this.bowl = new THREE.Mesh(new THREE.SphereGeometry(.27,20,14),new THREE.MeshPhongMaterial({color:0xbfe2ff, transparent:true, opacity:.2, shininess:120, specular:0xffffff, depthWrite:false})); this.bowl.position.y = .03; skier.parts.head.add(this.bowl);
+    if (this.pack) return; const g = this.pack = new THREE.Group(), b = builder(true); b.box(-.17,.17,-.42,-.02,.13,.27,0xe8ebf4); for (const x of [-.13,.13]) { b.cone(x,.3,-.44,-.06,.085,.085,10,0xffffff); b.cone(x,.3,-.06,.04,.085,.02,10,0xff5a3c); b.cone(x,.3,-.54,-.44,.075,.045,10,0x3a3d50); } g.add(new THREE.Mesh(b.geo().translate(0,-.13,.08),new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide, flatShading:true}))); skier.hood.parent.add(g);
+    this.bowl = new THREE.Mesh(new THREE.LatheGeometry(Array.from({length:22},(_,i) => { const a = -.915+i/21*(.915+Math.PI/2); return new THREE.Vector2(Math.max(0,Math.cos(a))*.27,.2+Math.sin(a)*(a < 0 ? .252 : .27)); }),32),new THREE.MeshPhongMaterial({color:0xbfe2ff, transparent:true, opacity:.2, shininess:120, specular:0xffffff, depthWrite:false})); this.bowl.position.y = -.12; const cuff = new THREE.Mesh(new THREE.TorusGeometry(.165,.01,10,36).rotateX(Math.PI/2),new THREE.MeshPhongMaterial({color:0xe8ebf4, shininess:70})); this.bowl.add(cuff); skier.parts.head.add(this.bowl); skier.bowl = this.bowl;
   },
   step(s, dt, hold) {
     s.jet = false; const d = -s.pos.z;
@@ -2520,7 +2520,7 @@ function softTube(rows, cols, mat) {
   for (let r = 0; r < rows; r++) for (let i = 0; i <= cols; i++) { uv.push(i/cols, 1-r/(rows-1)); if (r < rows-1 && i < cols) { const a = r*w+i; idx.push(a,a+1,a+w,a+1,a+w+1,a+w); } }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P,3)); g.setAttribute("normal", new THREE.BufferAttribute(Q,3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx);
   const mesh = new THREE.Mesh(g,mat); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
-  return {mesh, rows,
+  return {mesh, rows, cols,
     ring(r, at, along, right, rx, rz) {                // u = 0 is on the side right x along, going round towards right
       X.copy(right).addScaledVector(along,-right.dot(along)).normalize(); B.crossVectors(X,along);
       for (let i = 0; i < w; i++) { const j = (r*w+i)*3, [c,s] = cs[i], bx = c*rz, sx = s*rx; P[j] = at.x+B.x*bx+X.x*sx; P[j+1] = at.y+B.y*bx+X.y*sx; P[j+2] = at.z+B.z*bx+X.z*sx; } },
@@ -2563,16 +2563,16 @@ function buildSkier() {
   const skull = add(head, new THREE.SphereGeometry(.112,24,18).scale(.94,1.14,1), m.hoodie, 0,-.015,-.005);
   const hats = {classic:new THREE.Group(), race:new THREE.Group(), brim:new THREE.Group(), beanie:new THREE.Group(), santa:new THREE.Group(), viking:new THREE.Group(), bunny:new THREE.Group(), halo:new THREE.Group(), crown:new THREE.Group(), snowman:new THREE.Group(), goldman:new THREE.Group()}; for (const h of Object.values(hats)) head.add(h);
   const shell = (to,low) => { const g = dome(.148,0,low), p = g.attributes.position;   // lower at the back and over the ears than at the front
-    for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const front = smooth((-z-.02)/.1); if (y < .045) y += (.045-y)*front; p.setXYZ(i,x*.93,y*1.02+.012,z*1.1+.006); } g.computeVertexNormals(); return add(to,g,m.helmet); };
-  const rim = (to,low) => { const pts = []; for (let i = 0; i <= 40; i++) { const a = i/40*TURN, s = Math.sin(low), x = Math.sin(a)*s*.148, z = Math.cos(a)*s*.148, front = smooth((-z-.02)/.1); let y = Math.cos(low)*.148; y += (.045-y)*Math.max(0,front); pts.push(V(x*.94,y*1.02+.012,z*1.11+.006)); }
+    for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const front = smooth(-z/.07); if (y < .053) y += (.053-y)*front; p.setXYZ(i,x*.93,y*1.02+.012,z*1.1+.006); } g.computeVertexNormals(); return add(to,g,m.helmet); };
+  const rim = (to,low) => { const pts = []; for (let i = 0; i <= 40; i++) { const a = i/40*TURN, s = Math.sin(low), x = Math.sin(a)*s*.148, z = Math.cos(a)*s*.148, front = smooth(-z/.07); let y = Math.cos(low)*.148; y += (.053-y)*Math.max(0,front); pts.push(V(x*.94,y*1.02+.012,z*1.11+.006)); }
     return add(to,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),60,.0085,8,true),m.trim); };
   for (const k of ["classic","race","brim","halo","crown","viking"]) { const low = 2.02; shell(hats[k],low); rim(hats[k],low);
-    for (const s of [-1,1]) if (k !== "race") add(hats[k], new THREE.SphereGeometry(.05,16,12).scale(.42,1.15,.95), m.dark, s*.124,-.055,.012); }
+    for (const s of [-1,1]) if (k !== "race") add(hats[k], new THREE.SphereGeometry(.05,16,12).scale(.4,.92,.92), m.dark, s*.133,-.0495,.018); }
   for (const x of [-.052,0,.052]) for (const z of [-.02,.055]) { const v = add(hats.classic, new THREE.CapsuleGeometry(.0085,.034,3,8).rotateX(Math.PI/2), m.dark); const y = Math.sqrt(Math.max(0,1-(x/.138)**2-((z-.006)/.163)**2))*.151+.0135; v.position.set(x,y,z); v.rotation.x = -Math.atan2(z,y)*-1; }
   const strip = (to,x,w,a0,a1) => { const p = [], idx = []; for (let i = 0; i <= 20; i++) { const a = a0+(a1-a0)*i/20; for (const s of [-1,1]) { const xx = x+s*w, k = Math.sqrt(1-(xx/.139)**2); p.push(xx,Math.cos(a)*.1535*k+.012,Math.sin(a)*.1655*k+.006); } if (i < 20) { const q = i*2; idx.push(q,q+2,q+1,q+1,q+2,q+3); } }
     const g = new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(p,3)); g.setIndex(idx); g.computeVertexNormals(); const o = add(to,g,m.trim); o.material = m.stripe ||= Object.assign(m.trim.clone(),{side:THREE.DoubleSide}); return o; };
   strip(hats.race,0,.021,-1.15,1.75); strip(hats.race,-.05,.007,-1.05,1.6); strip(hats.race,.05,.007,-1.05,1.6);
-  for (const s of [-1,1]) add(hats.race, new THREE.SphereGeometry(.07,18,14).scale(.42,1.05,1.05), m.helmet, s*.115,-.06,.004);
+  for (const s of [-1,1]) add(hats.race, new THREE.SphereGeometry(.07,18,14).scale(.3,.7,.95), m.helmet, s*.134,-.061,.02);
   { const g = new THREE.CylinderGeometry(.139,.152,.016,24,1,true,Math.PI-.95,1.9), o = add(hats.brim,g,m.stripe,0,.068,-.02); o.scale.z = 1.18; o.rotation.x = -.16; const lid = add(hats.brim,new THREE.RingGeometry(.105,.168,24,1,Math.PI/2-.95,1.9).rotateX(-Math.PI/2),m.stripe,0,.07,-.024); lid.scale.z = 1.12; lid.rotation.x = -.14; strip(hats.brim,0,.03,-.55,1.75); }
   { const g = new THREE.SphereGeometry(.142,32,18,0,TURN,0,1.72), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getX(i),p.getZ(i)), k = 1+.016*Math.cos(a*30); p.setXYZ(i,p.getX(i)*k*.95,p.getY(i)*1.14+.02,p.getZ(i)*k*1.05); } g.computeVertexNormals(); add(hats.beanie,g,m.wool);
     const band = new THREE.TorusGeometry(.137,.021,10,64).rotateX(Math.PI/2); const q = band.attributes.position; for (let i = 0; i < q.count; i++) { const a = Math.atan2(q.getX(i),q.getZ(i)), k = 1+.02*Math.cos(a*40); q.setXYZ(i,q.getX(i)*k*.96,q.getY(i)*1.5,q.getZ(i)*k*1.06); } band.computeVertexNormals(); add(hats.beanie,band,m.trim,0,.022,.004).rotation.x = -.06;
@@ -2581,29 +2581,34 @@ function buildSkier() {
   const gold = new THREE.MeshPhongMaterial({color:0xffc22e, emissive:0x5a3200, shininess:110, specular:0xfff0b0, side:THREE.DoubleSide}), fur = lambert(0xffffff), red = lambert(0xd8202f), bone = new THREE.MeshPhongMaterial({color:0xf6e8c8, shininess:50, specular:0x555544}), pink = lambert(0xff9fc0);
   const ring = (to,rad,thick,y,mat) => { const g = new THREE.TorusGeometry(rad,thick,10,48).rotateX(Math.PI/2).scale(.95,1,1.08), p = g.attributes.position; if (mat === fur) for (let i = 0; i < p.count; i++) { const k = 1+.05*Math.sin(i*12.9)*Math.sin(i*4.1); p.setXYZ(i,p.getX(i)*k,p.getY(i)*(1+.2*Math.sin(i*7.7)),p.getZ(i)*k); } g.computeVertexNormals(); return add(to,g,mat,0,y,.004); };
   const horn = (to,pts,w,mat) => { const c = new THREE.CatmullRomCurve3(pts), n = 14, g = new THREE.TubeGeometry(c,n,w,10,false), p = g.attributes.position; for (let i = 0; i <= n; i++) { const o = c.getPoint(i/n), k = Math.max(.04,1-i/n)**.7; for (let j = 0; j <= 10; j++) { const q = i*11+j; p.setXYZ(q,o.x+(p.getX(q)-o.x)*k,o.y+(p.getY(q)-o.y)*k,o.z+(p.getZ(q)-o.z)*k); } } g.computeVertexNormals(); return add(to,g,mat); };
-  for (const s of [-1,1]) { horn(hats.viking,[V(s*.12,.05,0),V(s*.215,.07,0),V(s*.265,.15,-.005),V(s*.25,.265,-.02)],.042,bone); add(hats.viking,new THREE.CylinderGeometry(.05,.055,.03,16).rotateZ(s*Math.PI/2),gold,s*.137,.052,0); } ring(hats.viking,.151,.012,.045,gold); strip(hats.viking,0,.016,-1.1,1.7).material = gold;
+  for (const s of [-1,1]) { horn(hats.viking,[V(s*.1,.09,0),V(s*.2,.105,0),V(s*.25,.175,-.005),V(s*.238,.28,-.02)],.036,bone); add(hats.viking,new THREE.CylinderGeometry(.041,.046,.03,16).rotateZ(s*Math.PI/2),gold,s*.13,.092,0); } ring(hats.viking,.152,.011,.056,gold); strip(hats.viking,0,.016,-1.1,1.7).material = gold;
   { const cap = new THREE.SphereGeometry(.142,28,16,0,TURN,0,1.72).scale(.97,1.1,1.05); add(hats.bunny,cap,fur,0,.015,0); ring(hats.bunny,.137,.02,.022,fur); for (const s of [-1,1]) { const ear = add(hats.bunny,new THREE.SphereGeometry(1,18,14).scale(.036,.15,.02),fur,s*.062,.285,.01), pad = add(hats.bunny,new THREE.SphereGeometry(1,16,12).scale(.021,.115,.012),pink,s*.062,.283,-.004); ear.rotation.z = pad.rotation.z = -s*.2; } }
   { const c = new THREE.CatmullRomCurve3([V(0,.0,.004),V(0,.09,.004),V(.01,.18,.03),V(.05,.255,.085),V(.1,.25,.16),V(.125,.18,.205)]), n = 22, g = new THREE.TubeGeometry(c,n,.142,22,false), p = g.attributes.position; for (let i = 0; i <= n; i++) { const o = c.getPoint(i/n), k = Math.max(.12,Math.cos(Math.min(1,i/n*.96)*1.5)**.85*(1+.04*Math.sin(i*1.9))); for (let j = 0; j <= 22; j++) { const q = i*23+j; p.setXYZ(q,o.x+(p.getX(q)-o.x)*k,o.y+(p.getY(q)-o.y)*k,o.z+(p.getZ(q)-o.z)*k*1.04); } } g.computeVertexNormals(); add(hats.santa,g,red); ring(hats.santa,.143,.03,.022,fur); add(hats.santa,new THREE.IcosahedronGeometry(.042,2),fur,.128,.155,.208); }
   { const h = add(hats.halo,new THREE.TorusGeometry(.13,.013,10,48).rotateX(Math.PI/2),gold,0,.27,.02); h.rotation.x = .12; h.material = new THREE.MeshBasicMaterial({color:new THREE.Color(2.1,1.7,.7)}); h.castShadow = false; }
   { const n = 60, p = [], idx = []; for (let i = 0; i <= n; i++) { const a = i/n*TURN, up = .055+.075*Math.abs(((i/n*6)%1)*2-1); for (const [y,q] of [[0,1],[up,1.1]]) p.push(Math.sin(a)*.139*q,.092+y,Math.cos(a)*.15*q+.004); if (i < n) { const k = i*2; idx.push(k,k+2,k+1,k+1,k+2,k+3); } } const g = new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(p,3)); g.setIndex(idx); g.computeVertexNormals(); add(hats.crown,g,gold); ring(hats.crown,.142,.012,.095,gold);
     for (let i = 0; i < 6; i++) { const a = i/6*TURN; add(hats.crown,new THREE.SphereGeometry(.014,12,8),gold,Math.sin(a)*.154,.228,Math.cos(a)*.166+.004); add(hats.crown,new THREE.OctahedronGeometry(.016),new THREE.MeshPhongMaterial({color:[0xff2f5a,0x2f9bff,0x36d98a][i%3], emissive:[0x60001a,0x00285a,0x00402a][i%3], shininess:120, specular:0xffffff}),Math.sin(a+.52)*.146,.115,Math.cos(a+.52)*.157+.004); } }
-  for (const [k,mat] of [["snowman",lambert(0xffffff)],["goldman",gold]]) { const to = hats[k], hat = lambert(0x231a33); add(to,new THREE.SphereGeometry(.178,28,20),mat,0,.018,.012); add(to,new THREE.ConeGeometry(.026,.2,10).rotateX(-Math.PI/2),lambert(0xff6a1f),0,-.045,-.235); for (let i = 0; i < 5; i++) add(to,new THREE.SphereGeometry(.0125,8,6),hat,(i-2)*.036,-.098+Math.abs(i-2)*.012,-.128+Math.abs(i-2)*.008);
+  const noses = []; for (const [k,mat] of [["snowman",lambert(0xffffff)],["goldman",gold]]) { const to = hats[k], hat = lambert(0x231a33); add(to,new THREE.SphereGeometry(.178,28,20),mat,0,.018,.012); noses.push(add(to,new THREE.ConeGeometry(.026,.2,10).rotateX(-Math.PI/2),lambert(0xff6a1f),0,-.045,-.235)); for (let i = 0; i < 5; i++) add(to,new THREE.SphereGeometry(.0125,8,6),hat,(i-2)*.036,-.098+Math.abs(i-2)*.012,-.128+Math.abs(i-2)*.008);
     add(to,new THREE.CylinderGeometry(.19,.19,.014,28),hat,0,.162,.01); add(to,new THREE.CylinderGeometry(.12,.115,.15,24),hat,0,.235,.01); add(to,new THREE.CylinderGeometry(.1225,.1225,.032,24),red,0,.185,.01); }
+  // soft hats sit above the goggles, a little higher at the front, and are closed underneath
+  for (const h of ["beanie","santa","bunny"]) { hats[h].position.y = .056; hats[h].rotation.x = .1; add(hats[h],new THREE.CircleGeometry(.134,32).rotateX(Math.PI/2).scale(.95,1,1.06),h === "santa" ? red : h === "bunny" ? fur : m.trim,0,.02,.004).userData.lid = true; }
+  for (const h of ["snowman","goldman"]) hats[h].position.y = .05;     // the ball rests on the scarf
   // goggles: a curved lens in a soft frame. wide and tall in radians
   const patch = (rx,rz,wide,tall,y0,pow=3) => { const p = [], uv = [], idx = [], n = 28, k = 12; for (let j = 0; j <= k; j++) for (let i = 0; i <= n; i++) { const u = i/n*2-1, v = j/k*2-1, a = u*wide, lim = (1-Math.abs(u)**pow*.75)**(1/2), nose = v < 0 ? .22*Math.exp(-25*u*u) : 0, y = y0+v*tall*lim*(1-nose*1.6); p.push(Math.sin(a)*rx,y,-Math.cos(a)*rz*(1-.12*v*v)); uv.push(u*.5+.5,v*.5+.5); if (i < n && j < k) { const q = j*(n+1)+i; idx.push(q,q+n+1,q+1,q+1,q+n+1,q+n+2); } }
     const g = new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(p,3)); g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
   const goggles = {}; for (const [k,wide,tall,edge] of [["big",1.06,.056,.007],["classic",.98,.046,.013],["slim",1.0,.034,.009]]) { const g = goggles[k] = new THREE.Group(); head.add(g);
     add(g,patch(.136,.166,wide,tall,-.012),m.lens); add(g,patch(.131,.160,wide+edge*7,tall+edge,-.012),m.frame); add(g,patch(.118,.140,wide+.1,tall+edge*.6,-.012),m.dark); }
-  const strap = []; for (let i = 0; i <= 24; i++) { const a = .95+i/24*(TURN-1.9); strap.push([Math.sin(a)*.1435,-Math.cos(a)*.1705+.006]); }
-  { const p = [], idx = []; strap.forEach(([x,z],i) => { const y = -.008+.02*Math.sin(i/24*Math.PI); p.push(x,y-.017,z, x,y+.017,z); if (i < 24) { const q = i*2; idx.push(q,q+1,q+2,q+1,q+3,q+2); } }); const g = new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(p,3)); g.setIndex(idx); g.computeVertexNormals(); add(head,g,m.frame); }
+  // the strap goes around whatever is on the head: outside a helmet, under a soft hat, around a snowman's ball
+  const straps = {}; for (const [k,rx,rz,y,bow,cz,from] of [["hard",.1515,.182,-.008,.02,.006,.139],["soft",.1135,.1245,-.012,0,-.004,.134],["ball",.185,.187,.106,0,.012,.188]]) {
+    const p = [], idx = []; for (let i = 0; i <= 28; i++) { const a = 1+i/28*(TURN-2), e = smooth(Math.min(i,28-i)/3), x = Math.sin(a)*(from+(rx-from)*e), z = -Math.cos(a)*(from*(k === "ball" ? 1.08 : 1.21)*(1-e)+rz*e)+cz*e, h = y+bow*Math.sin(i/28*Math.PI); p.push(x,h-.016,z, x,h+.016,z); if (i < 28) { const q = i*2; idx.push(q,q+1,q+2,q+1,q+3,q+2); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(p,3)); g.setIndex(idx); g.computeVertexNormals(); straps[k] = add(head,g,m.frame); }
 
   // ---- clothes ----
   const torso = softTube(24,24,m.body), arms = [softTube(20,14,m.arm),softTube(20,14,m.arm)], legs = [softTube(20,16,m.leg),softTube(20,16,m.leg)], neck = softTube(6,16,m.neck);
   for (const t of [torso,...arms,...legs,neck]) body.add(t.mesh);
-  const hood = new THREE.Group(); body.add(hood); { const g = new THREE.TorusGeometry(.105,.05,12,28,Math.PI*1.35).rotateZ(-Math.PI*.175).rotateX(-Math.PI/2+.5); add(hood,g.scale(1.05,1,1),m.body,0,.0,.025); add(hood,new THREE.SphereGeometry(.105,18,14).scale(1.05,.85,.62),m.body,0,-.07,.115); }
+  const hood = new THREE.Group(); body.add(hood); { const g = new THREE.TorusGeometry(.142,.03,12,32,Math.PI*1.3).rotateZ(-Math.PI*.15).rotateX(-Math.PI/2+.34); add(hood,g.scale(1.04,1,1),m.body,0,-.062,.03); add(hood,new THREE.SphereGeometry(.12,20,14).scale(1.02,.86,.56),m.body,0,-.165,.118); for (const o of hood.children) { const u = o.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i,u.getX(i)*.4); } }
 
   // ---- hands ----
-  const pelvis = add(body,new THREE.SphereGeometry(1,24,16).scale(.172,.125,.135),m.leg);
+  const pelvis = add(body,new THREE.SphereGeometry(1,24,16).scale(.166,.112,.122),m.leg);
   const hands = [-1,1].map(s => { const h = new THREE.Group(); body.add(h);                // local: -y = along the fingers, -z = back of the hand's front
     add(h,smoothBox(.085,.09,.046,.02),m.glove,0,-.045,0); for (let i = 0; i < 4; i++) { const f = add(h,new THREE.CapsuleGeometry(.0125,.03,4,8),m.glove,-.031+i*.0207,-.1,-.012); f.rotation.x = .75; const e = add(h,new THREE.CapsuleGeometry(.0118,.022,4,8),m.glove,-.031+i*.0207,-.112,-.042); e.rotation.x = 1.9; }
     const t = add(h,new THREE.CapsuleGeometry(.0145,.036,4,8),m.glove,-s*.047,-.05,-.022); t.rotation.set(.7,0,s*-.5); add(h,new THREE.CylinderGeometry(.044,.05,.06,16),m.glove,0,.022,0); add(h,new THREE.TorusGeometry(.047,.006,6,18).rotateX(Math.PI/2),m.trim,0,.005,0); return h; });
@@ -2612,23 +2617,22 @@ function buildSkier() {
   // ---- feet, bindings, skis and board ----
   const side = pts => { const s = new THREE.Shape(); s.moveTo(...pts[0]); s.splineThru(pts.slice(1).map(p => new THREE.Vector2(...p))); return s; };
   const solidShape = (s,wide,r) => new THREE.ExtrudeGeometry(s,{depth:wide-2*r, bevelEnabled:true, bevelSize:r, bevelThickness:r, bevelSegments:4, curveSegments:16}).translate(0,0,-wide/2+r).rotateY(Math.PI/2);   // drawn from the side: x of the outline becomes -z (forward)
-  const feet = [-1,1].map(s => { const f = new THREE.Group(); body.add(f); const ski = new THREE.Group(), hard = new THREE.Group(), soft = new THREE.Group(); f.add(ski,hard,soft);
+  const feet = [-1,1].map(s => { const f = new THREE.Group(); body.add(f); const ski = new THREE.Group(), hard = new THREE.Group(), soft = new THREE.Group(), shafts = [hard,soft].map(o => { const q = new THREE.Group(); q.position.set(0,.15,.01); o.add(q); return q; }); f.add(ski,hard,soft);
     const poly = pts => { const q = new THREE.Shape(); pts.forEach(([x,y],i) => i ? q.lineTo(x,y) : q.moveTo(x,y)); return q; };
     // hard ski boot
-    add(hard,solidShape(poly([[-.125,.035],[.165,.035],[.185,.06],[.165,.095],[.09,.13],[.035,.165],[-.115,.165],[-.135,.1]]),.112,.016),m.boot); add(hard,solidShape(poly([[-.1,.14],[.05,.14],[.085,.33],[-.055,.35],[-.09,.24]]),.118,.018),m.boot);
-    add(hard,new THREE.BoxGeometry(.104,.022,.35),m.dark,0,.03,-.025); for (const [y,z] of [[.1,-.115],[.145,-.05],[.205,-.075],[.275,-.09]]) { const b = add(hard,new THREE.BoxGeometry(.134,.013,.03),m.metal,0,y,z); b.rotation.x = -.35; }
-    add(hard,new THREE.TorusGeometry(.055,.014,8,20).rotateX(Math.PI/2).scale(1,1,1.15),m.dark,0,.352,-.018);
+    add(hard,solidShape(poly([[-.125,.035],[.165,.035],[.185,.06],[.165,.095],[.09,.13],[.035,.165],[-.115,.165],[-.135,.1]]),.112,.016),m.boot); add(shafts[0],solidShape(poly([[-.056,-.03],[.056,-.03],[.052,.15],[-.052,.15]]),.108,.018),m.boot);
+    add(hard,new THREE.BoxGeometry(.104,.022,.35),m.dark,0,.03,-.025); for (const [y,z] of [[.1,-.115],[.14,-.055]]) { const b = add(hard,new THREE.BoxGeometry(.13,.013,.03),m.metal,0,y,z); b.rotation.x = -.35; } add(shafts[0],new THREE.BoxGeometry(.118,.013,.03),m.metal,0,.045,-.062);
     // soft snowboard boot with its binding
-    add(soft,solidShape(poly([[-.115,.05],[.15,.05],[.17,.085],[.14,.13],[.06,.165],[.045,.32],[-.085,.33],[-.115,.2]]),.108,.026),m.boot); add(soft,solidShape(poly([[-.13,.035],[.165,.035],[.17,.055],[-.13,.055]]),.118,.008),m.dark);
-    add(soft,new THREE.CylinderGeometry(.078,.085,.24,18,1,true,-1.05,2.1),m.frameDark ||= Object.assign(m.trim.clone(),{side:THREE.DoubleSide}),0,.17,.045).rotation.x = -.1;
+    add(soft,solidShape(poly([[-.105,.05],[.15,.05],[.17,.085],[.14,.13],[.06,.155],[-.09,.155]]),.108,.026),m.boot); add(shafts[1],solidShape(poly([[-.05,-.02],[.05,-.02],[.046,.14],[-.046,.14]]),.106,.026),m.boot); add(soft,solidShape(poly([[-.13,.035],[.165,.035],[.17,.055],[-.13,.055]]),.118,.008),m.dark);
+    add(soft,new THREE.CylinderGeometry(.08,.085,.13,18,1,true,-1.05,2.1),m.frameDark ||= Object.assign(m.trim.clone(),{side:THREE.DoubleSide}),0,.115,.055).rotation.x = -.1;
     for (const [y,z,q] of [[.105,-.105,.9],[.2,-.035,.35]]) { const b = add(soft,new THREE.TorusGeometry(.066,.011,8,22,Math.PI).scale(1,1,2.6),m.trim,0,y-.03,z); b.rotation.x = -q; }
-    for (let i = 0; i < 4; i++) add(soft,new THREE.CylinderGeometry(.0035,.0035,.07,5).rotateZ(Math.PI/2),m.metal,0,.19+i*.035,-.066);
+    for (let i = 0; i < 4; i++) add(shafts[1],new THREE.CylinderGeometry(.0035,.0035,.07,5).rotateZ(Math.PI/2),m.metal,0,.01+i*.022,-.076);
     const p = add(ski,plank(1.76,.122,.084,.112,.55,.02,.1,.03),[m.deck,m.base]); p.receiveShadow = true;
-    add(ski,smoothBox(.074,.034,.1,.01),m.dark,0,.04,-.225); add(ski,smoothBox(.082,.05,.09,.012),m.dark,0,.048,.17); add(ski,new THREE.BoxGeometry(.08,.016,.34),m.metal,0,.028,-.03); return {group:f, ski, hard, soft}; });
+    add(ski,smoothBox(.074,.034,.1,.01),m.dark,0,.04,-.225); add(ski,smoothBox(.082,.05,.09,.012),m.dark,0,.048,.17); add(ski,new THREE.BoxGeometry(.08,.016,.34),m.metal,0,.028,-.03); return {group:f, ski, hard, soft, shafts}; });
   const board = new THREE.Group(); rig.add(board); add(board,plank(1.58,.3,.252,.3,.5,.1,.17,.17),[m.deck,m.base]); for (const z of [-.27,.27]) add(board,new THREE.CylinderGeometry(.075,.08,.014,20),m.dark,0,.03,z);
 
   // the scarf's loose end
-  return {pelvis, group, rig, body, parts:{head}, m, skull, hats, goggles, torso, arms, legs, neck, hood, hands, poles, feet, board, up:V(0,1,0), airPose:0, lean:0, tuck:0, heat:0, grab:[0,0], pose:null, look:1, blink:0};
+  return {pelvis, straps, noses, group, rig, body, parts:{head}, m, skull, hats, goggles, torso, arms, legs, neck, hood, hands, poles, feet, board, up:V(0,1,0), airPose:0, lean:0, tuck:0, heat:0, grab:[0,0], pose:null, look:1, blink:0};
 }
 // put on what is chosen
 function dress() {
@@ -2641,25 +2645,27 @@ function dress() {
   col(m.helmet,RIDER.helmetA); col(m.trim,RIDER.helmetB); col(m.stripe,RIDER.helmetB); col(m.frame,RIDER.frame); col(m.frameDark,RIDER.deckB); col(m.boot,RIDER.boots); col(m.neck,RIDER.scarfA);
   m.glove.color.setHex(RIDER.boots).lerp(new THREE.Color(0x000010),.12);
   for (const h in k.hats) k.hats[h].visible = h === RIDER.helmet; for (const g in k.goggles) k.goggles[g].visible = g === RIDER.goggles;
+  const ball = RIDER.helmet === "snowman" || RIDER.helmet === "goldman", wrap = ball ? "ball" : ["beanie","santa","bunny"].includes(RIDER.helmet) ? "soft" : "hard"; for (const h in k.straps) k.straps[h].visible = h === wrap; k.skull.visible = !ball;
+  for (const g in k.goggles) { const o = k.goggles[g]; o.scale.set(ball ? 1.44 : 1,1,ball ? 1.34 : 1); o.position.set(0,ball ? .118 : 0,ball ? .012 : 0); o.children[2].visible = !ball; }
   k.hood.visible = RIDER.top === "hoodie"; k.board.visible = isBoard; for (const p of k.poles) p.visible = !isBoard && !slope.tow; for (const f of k.feet) { f.ski.visible = f.hard.visible = !isBoard; f.soft.visible = isBoard; }
   if (scarf.length) { scarf[0].visible = RIDER.scarf === "scarf"; scarf[0].material.color.setHex(RIDER.scarfA); }
 }
-const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const V = (x,y,z) => new THREE.Vector3(x,y,z), offQ = new THREE.Quaternion();
 const UP = {x:0,y:1,z:0};
 // one line per move: hips = how tall the legs stand (1 = straight), bend = how far the chest leans forward, twist, then where the hands go
 // from the shoulders (out, forward, up), how wide the feet are and how far the poles point back
 const POSES = {
   ski: {
     touch:{hips:.6, bend:.22, twist:0, out:.4, front:.05, up:.1, feet:.13, pole:1},
-    stand:{hips:.93, bend:.16, twist:.06, out:.1, front:.24, up:-.4, feet:.13, pole:.05}, ride:{hips:.8, bend:.52, twist:0, out:.17, front:.36, up:-.24, feet:.15, pole:.75}, fast:{hips:.62, bend:1.02, twist:0, out:-.07, front:.42, up:-.1, feet:.14, pole:1},
+    stand:{hips:.93, bend:.16, twist:.06, out:.1, front:.24, up:-.4, feet:.13, pole:.05}, ride:{hips:.8, bend:.52, twist:0, out:.17, front:.36, up:-.24, feet:.15, pole:.75}, fast:{hips:.62, bend:1.02, twist:0, out:.03, front:.42, up:-.1, feet:.14, pole:1},
     turn:{hips:.7, bend:.62, twist:0, out:.24, front:.33, up:-.2, feet:.17, pole:.7}, air:{hips:.8, bend:.42, twist:0, out:.36, front:.24, up:.03, feet:.15, pole:.8}, flip:{hips:.5, bend:.95, twist:0, out:.02, front:.3, up:-.36, feet:.12, pole:1}, spin:{hips:.72, bend:.4, twist:0, out:.02, front:.3, up:-.2, feet:.1, pole:.9},
-    tow:{hips:.62, bend:-.02, twist:0, out:-.12, front:.5, up:-.16, feet:.13, pole:1}, coil:{hips:.52, bend:.85, twist:0, out:.2, front:-.12, up:-.34, feet:.16, pole:1}, land:{hips:.52, bend:.8, twist:0, out:.32, front:.36, up:-.12, feet:.19, pole:.7}, rail:{hips:.64, bend:.5, twist:0, out:.42, front:.14, up:.02, feet:.15, pole:.8}, grab:{hips:.36, bend:1.2, twist:0, out:.4, front:.1, up:.26, feet:.11, pole:1}, fall:{hips:.72, bend:.2, twist:.3, out:.4, front:.1, up:.2, feet:.24, pole:.4}
+    tow:{hips:.62, bend:-.02, twist:0, out:-.12, front:.5, up:-.16, feet:.13, pole:1}, coil:{hips:.52, bend:.85, twist:0, out:.2, front:-.12, up:-.34, feet:.16, pole:1}, land:{hips:.52, bend:.8, twist:0, out:.32, front:.36, up:-.12, feet:.19, pole:.7}, rail:{hips:.64, bend:.5, twist:0, out:.42, front:.14, up:.02, feet:.15, pole:.8}, grab:{hips:.43, bend:1, twist:0, out:.4, front:.1, up:.26, feet:.11, pole:1}, fall:{hips:.72, bend:.2, twist:.3, out:.4, front:.1, up:.2, feet:.24, pole:.4}
   },
   board: {
     touch:{hips:.54, bend:.22, twist:.1, out:.4, front:0, up:.1, feet:.27, pole:0},
     stand:{hips:.93, bend:.12, twist:.3, out:.12, front:.1, up:-.46, feet:.25, pole:0}, ride:{hips:.8, bend:.34, twist:.5, out:.3, front:.12, up:-.3, feet:.27, pole:0}, fast:{hips:.62, bend:.62, twist:.75, out:.24, front:.16, up:-.26, feet:.27, pole:0},
     turn:{hips:.68, bend:.42, twist:.45, out:.42, front:.14, up:-.16, feet:.27, pole:0}, air:{hips:.7, bend:.45, twist:.35, out:.4, front:.12, up:-.02, feet:.27, pole:0}, flip:{hips:.48, bend:.9, twist:.1, out:.1, front:.26, up:-.34, feet:.27, pole:0}, spin:{hips:.66, bend:.42, twist:.1, out:.16, front:.24, up:-.2, feet:.27, pole:0},
-    tow:{hips:.6, bend:.12, twist:.75, out:-.04, front:.42, up:-.12, feet:.27, pole:0}, coil:{hips:.5, bend:.7, twist:.35, out:.2, front:.06, up:-.4, feet:.27, pole:0}, land:{hips:.5, bend:.62, twist:.4, out:.42, front:.2, up:-.1, feet:.27, pole:0}, rail:{hips:.6, bend:.42, twist:.3, out:.48, front:.08, up:.02, feet:.27, pole:0}, grab:{hips:.4, bend:1.05, twist:.1, out:.44, front:0, up:.3, feet:.27, pole:0}, fall:{hips:.7, bend:.2, twist:.3, out:.44, front:.1, up:.24, feet:.27, pole:0}
+    tow:{hips:.6, bend:.12, twist:.75, out:-.04, front:.42, up:-.12, feet:.27, pole:0}, coil:{hips:.5, bend:.7, twist:.35, out:.2, front:.06, up:-.4, feet:.27, pole:0}, land:{hips:.5, bend:.62, twist:.4, out:.42, front:.2, up:-.1, feet:.27, pole:0}, rail:{hips:.6, bend:.42, twist:.3, out:.48, front:.08, up:.02, feet:.27, pole:0}, grab:{hips:.44, bend:.95, twist:.1, out:.44, front:0, up:.3, feet:.27, pole:0}, fall:{hips:.7, bend:.2, twist:.3, out:.44, front:.1, up:.24, feet:.27, pole:0}
   }
 };
 // where the middle joint goes when a limb of two bones reaches from a to b (b is pulled in if it is too far)
@@ -2668,10 +2674,28 @@ function joint(a, b, one, two, toward) {
   const along = (one*one-two*two+far*far)/(2*far), side = toward.clone().addScaledVector(d,-toward.dot(d)).normalize();
   return a.clone().addScaledVector(d,along).addScaledVector(side,Math.sqrt(Math.max(0,one*one-along*along)));
 }
-function limbTube(tube, a, j, b, hinge, size, start = 0, end = 2) {     // rings from a, round the joint j, to b. size(t) gives the thickness, t = 0..2
+function limbTube(tube, a, j, b, hinge, size, start = 0, end = 2, deep = null) {     // rings from a, round the joint j, to b. size(t) gives the thickness, t = 0..2
   const p = V(0,0,0), q = V(0,0,0), at = (t,o) => { const r = .34; if (t < 1-r) o.lerpVectors(a,j,t); else if (t > 1+r) o.lerpVectors(j,b,t-1); else { const u = (t-1+r)/(2*r), A = a.clone().lerp(j,1-r), B = j.clone().lerp(b,r); o.set(0,0,0).addScaledVector(A,(1-u)**2).addScaledVector(j,2*u*(1-u)).addScaledVector(B,u*u); } return o; };
-  for (let r = 0; r < tube.rows; r++) { const t = start+(end-start)*r/(tube.rows-1); at(t,p); at(Math.min(t+.03,2),q); if (t > 1.96) at(1.96,p), at(2,q); const along = q.clone().sub(p).normalize(); at(t,p); const w = size(t); tube.ring(r,p,along,hinge,w,w*.94); }
+  for (let r = 0; r < tube.rows; r++) { const t = start+(end-start)*r/(tube.rows-1); at(t,p); at(Math.min(t+.03,2),q); if (t > 1.96) at(1.96,p), at(2,q); const along = q.clone().sub(p).normalize(); at(t,p); const w = size(t); tube.ring(r,p,along,hinge,w,deep ? deep(t,w) : w*.94); const o = (tube.line ||= [])[r] ||= {at:V(0,0,0), w:0, t:0}; o.at.copy(p); o.w = w*1.06; o.t = t; }
   tube.done();
+}
+// ---- clothes keep off each other ----
+const offA = new THREE.Vector3(), offB = new THREE.Vector3(), offC = new THREE.Vector3(), offB2 = new THREE.Vector3();
+// how deep a point is inside a sleeve or trouser leg (its rings from..to); leaves the way out from the middle in offC
+function insideLimb(p, line, gap, from, to) {
+  let deep = 0; for (let i = from; i < to; i += 2) {
+    const A = line[i], B = line[Math.min(i+2,to)], a = A.at, b = B.at, x = p.x-a.x, y = p.y-a.y, z = p.z-a.z, dx = b.x-a.x, dy = b.y-a.y, dz = b.z-a.z, l2 = dx*dx+dy*dy+dz*dz||1; let f = (x*dx+y*dy+z*dz)/l2; f = f < 0 ? 0 : f > 1 ? 1 : f;
+    const q = A.w+(B.w-A.w)*f+gap, X = x-dx*f, Y = y-dy*f, Z = z-dz*f, l = X*X+Y*Y+Z*Z; if (l >= q*q) continue; const in_ = q-Math.sqrt(l); if (in_ > deep) { deep = in_; offC.set(X,Y,Z); keepOff.r = q; keepOff.way.set(dx,dy,dz).normalize(); } }
+  return deep;
+}
+const keepOff = {r:0, way:new THREE.Vector3(), o:new THREE.Vector3()};
+// the shortest way out of a limb
+function offLimb(p, line, gap, from, to, much = 1) { for (let n = 0; n < 2; n++) { const deep = insideLimb(p,line,gap,from,to); if (!deep) return; const l = offC.length(); if (l < 1e-4) return; p.addScaledVector(offC,deep/l*much); } }
+// out of the jacket, sideways from the middle of the chest
+function offJacket(p, rings, gap, much = 1) {
+  let best = null, near = .05+gap*.5; for (const q of rings) { const a = q.at, w = q.along, h = Math.abs((p.x-a.x)*w.x+(p.y-a.y)*w.y+(p.z-a.z)*w.z); if (h < near) { near = h; best = q; } } if (!best) return;
+  offA.copy(p).sub(best.at); const a = offA.dot(best.side), b = offA.dot(best.front), e = Math.hypot(a/(best.rx*1.05+gap),b/(best.rz*1.05+gap)); if (e >= 1) return;
+  const k = (1/Math.max(e,.25)-1)*much; p.addScaledVector(best.side,a*k).addScaledVector(best.front,b*k);
 }
 function poseSkier(s, pos, dt) {
   const k = skier, flying = s.air > .12 || !!s.grind, isBoard = RIDER.ride === "board", set = POSES[isBoard ? "board" : "ski"];
@@ -2715,47 +2739,72 @@ function poseSkier(s, pos, dt) {
   const right = V(Math.cos(twist),0,-Math.sin(twist)); right.addScaledVector(d,-right.dot(d)).normalize(); const front = d.clone().cross(right).negate().multiplyScalar(-1);      // chest: right, up (d), front
   front.crossVectors(d,right); const hipsRight = V(Math.cos(twist*.35),0,-Math.sin(twist*.35));
   const puff = RIDER.top === "puffer", hoodie = RIDER.top === "hoodie";
+  // ---- legs, boots, skis ----
+  k.pelvis.position.copy(hip).add(V(0,-.05,.005)); k.pelvis.rotation.set(-p.bend*.4,twist*.35,0);
+  const fit = RIDER.fit === "baggy" ? 1.2 : RIDER.fit === "slim" ? .8 : 1; let lap = 0;
+  k.feet.forEach((f,i) => {
+    const x = i*2-1, step = isBoard ? 0 : (!flying ? -x*ln*.22 : 0), g = isBoard ? 0 : held, foot = f.group; foot.position.set(x*p.feet,isBoard ? .012 : 0,step);
+    foot.rotation.set(isBoard ? 0 : g*.1,isBoard ? -x*.2-face*.08 : (idle ? -x*.05 : g*x*-.16),0);
+    const base = V(0,.15,.01).applyEuler(foot.rotation).add(foot.position);
+    const hj = hip.clone().addScaledVector(hipsRight,x*.092).add(V(0,-.03,0)), kneeWay = V(x*(isBoard ? .55 : .2)-(isBoard ? 0 : -ln*.3),.15,-1), kn = joint(hj,base,SIZES.thigh,SIZES.shin,kneeWay), hinge = V(1,0,0).addScaledVector(kneeWay,-kneeWay.x/kneeWay.lengthSq()).normalize();
+    lap += clamp((hj.z-kn.z)/SIZES.thigh,0,1)/2;
+    const shin = kn.clone().sub(base).normalize(), cuff = base.clone().addScaledVector(shin,.12);
+    for (const q of f.shafts) q.quaternion.setFromUnitVectors(up,offA.copy(shin).applyQuaternion(offQ.copy(foot.quaternion).invert()));
+    limbTube(k.legs[i],hj,kn,cuff,hinge,tt => { const w = fit*(.108-.022*smooth(tt/.9)+.004*Math.sin(tt*9))+(fit > 1 ? .012*smooth((tt-1)/.8) : 0); return (w+(Math.max(w,.083)-w)*smooth((tt-1.25)/.4))*(1-(fit > 1 ? .4 : fit < 1 ? .24 : .32)*(1-smooth((tt+.02)/.5))); },-.02,1.97,(tt,w) => w*.94+(Math.max(w,.1)-w*.94)*smooth((tt-1.3)/.4));
+  });
   // ---- jacket body: [height along the back, half width, half depth, forward] ----
-  const R = [[-.17,.212+(isBoard?.035:0),.19,.012],[-.09,.208+(isBoard?.025:0),.178,.008],[0,.19,.15,0],[.14,.176,.134,-.004],[.28,.196,.146,-.012],[.38,.204,.146,-.014],[.435,.182,.128,-.008],[.475,.14,.106,0],[.505,.104,.096,.0],[.55,.1,.1,-.004],[.585,.106,.108,-.01]];
-  const back = V(0,0,0), pt = V(0,0,0);
+  const R = [[-.13,.208+(isBoard?.02:0),.176,.01],[-.06,.204+(isBoard?.012:0),.168,.006],[.02,.19,.15,0],[.14,.176,.134,-.004],[.28,.196,.146,-.012],[.38,.204,.146,-.014],[.435,.182,.128,-.008],[.475,.14,.106,0],[.505,.104,.098,.0],[.55,.102,.102,-.004]];
+  const pt = V(0,0,0), hemUp = V(0,1,lap*1.1).normalize(), crotch = k.crotch ||= k.legs[0].line.map(() => ({at:V(0,0,0), w:0})), laps = [k.legs[0].line,k.legs[1].line,crotch], rings = k.rings ||= Array.from({length:k.torso.rows},() => ({at:V(0,0,0), along:V(0,0,0), side:V(0,0,0), front:V(0,0,0), rx:0, rz:0}));
+  crotch.forEach((o,i) => { const [a,b] = k.legs.map(l => l.line[i]); o.at.lerpVectors(a.at,b.at,.5); o.w = Math.min(a.w,b.w)*.92; });      // the cloth is stretched from one thigh to the other
   for (let r = 0; r < k.torso.rows; r++) {
-    const u = 1-r/(k.torso.rows-1), h = -.17+u*(hoodie ? .71 : .755); let i = 0; while (i < R.length-2 && R[i+1][0] < h) i++; const f = smooth((h-R[i][0])/(R[i+1][0]-R[i][0])), a = R[i], b = R[i+1];
-    let rx = a[1]+(b[1]-a[1])*f, rz = a[2]+(b[2]-a[2])*f, fo = a[3]+(b[3]-a[3])*f; if (hoodie) { rx *= 1.03; if (h < -.11) { rx *= .93; rz *= .93; } } if (puff && h < .47) { const q = Math.abs(Math.sin((h+.17)*Math.PI/.092)); rx += .004+.026*q; rz += .004+.03*q; }
+    const u = 1-r/(k.torso.rows-1), h = -.13+u*(hoodie ? .65 : .68); let i = 0; while (i < R.length-2 && R[i+1][0] < h) i++; const f = smooth((h-R[i][0])/(R[i+1][0]-R[i][0])), a = R[i], b = R[i+1];
+    let rx = a[1]+(b[1]-a[1])*f, rz = a[2]+(b[2]-a[2])*f, fo = a[3]+(b[3]-a[3])*f; if (hoodie) { rx *= 1.03; if (h < -.085) { rx *= .96; rz *= .96; } } if (puff && h < .47) { const q = Math.abs(Math.sin((h+.13)*Math.PI/.092)); rx += .004+.026*q; rz += .004+.03*q; }
     const c = clamp(h/SIZES.spine,-.34,1.2), hump = Math.sin(clamp(c,0,1)*Math.PI)*.035*Math.sin(p.bend); pt.copy(hip).lerp(neck,c).addScaledVector(front,-hump-fo*-1);
-    const along = d.clone(); if (h < .06) { const low = smooth((.06-h)/.23); along.lerp(up,.45*low).normalize(); pt.copy(hip).addScaledVector(along,h).addScaledVector(front,.012*low); }
+    const along = d.clone(); if (h < .1) { const low = smooth((.1-h)/.22); along.lerp(up,.8*low).normalize(); if (h < 0) pt.copy(hip).addScaledVector(along,h).addScaledVector(front,fo); along.lerp(hemUp,low).normalize(); }
     if (h > .5) { along.lerp(up,.5).normalize(); pt.copy(neck).addScaledVector(along,h-.5).addScaledVector(front,fo); }
     const dir = right.clone().lerp(hipsRight,clamp(1-h/.35,0,1)).normalize();
+    const q = rings[r]; q.at.copy(pt); q.along.copy(along); q.side.copy(dir).addScaledVector(along,-dir.dot(along)).normalize(); q.front.crossVectors(along,q.side); q.rx = rx; q.rz = rz;
     k.torso.ring(r,pt,along.negate(),dir.negate(),rx,rz);        // top to bottom, so the picture's top is the collar and its middle is the zip
+    // the jacket lies on top of the thighs instead of letting them through
+    if (h < .44 && !k.plain) { const A = k.torso.mesh.geometry.attributes.position.array, w = k.torso.cols+1; for (let i = 0; i < w; i++) { const j = (r*w+i)*3; pt.set(A[j],A[j+1],A[j+2]); let moved = false;
+      for (let n = 0, more = true; n < 3 && more; n++) { more = false; for (const line of laps) if (insideLimb(pt,line,.024,0,line === crotch ? 7 : 16)) { const o = keepOff.o.copy(pt).sub(q.at).normalize().addScaledVector(up,1.3); o.addScaledVector(keepOff.way,-o.dot(keepOff.way)).normalize(); const b = offC.dot(o); pt.addScaledVector(o,-b+Math.sqrt(Math.max(0,b*b-offC.lengthSq()+keepOff.r*keepOff.r))); moved = more = true; } }
+      if (moved) { A[j] = pt.x; A[j+1] = pt.y; A[j+2] = pt.z; } } }
   }
-  k.torso.done();
   // ---- head ----
-  const headAt = neck.clone().add(d.clone().lerp(up,.45).normalize().multiplyScalar(.172)).addScaledVector(front,.03), H = k.parts.head; H.position.copy(headAt);
-  const nod = -clamp(p.bend*.18,0,.3)+(flying && !idle ? -.12 : 0), turnHead = isBoard ? face*1.18 : -ln*.35+(idle ? Math.sin(t*.45)*.35 : 0); H.rotation.set(nod+(idle ? Math.sin(t*.6)*.05 : 0),turnHead,ln*.45,"YXZ");
-  const nk = k.neck, top = headAt.clone().add(V(0,-.045,0)), scarfOn = RIDER.scarf === "scarf"; for (let r = 0; r < nk.rows; r++) { const f = r/(nk.rows-1), q = pt.lerpVectors(top,neck.clone().addScaledVector(d,.03),f), w = scarfOn ? .108+.018*Math.sin(f*Math.PI*3)**2-(r ? 0 : .02) : .088+.008*f; nk.ring(r,q,V(0,-1,0).lerp(d.clone().negate(),f).normalize(),V(-1,0,0),w,w*(1.06+.1*(1-f))); } nk.done();
-  k.hood.position.copy(neck).addScaledVector(d,.045); k.hood.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,d,front.clone().negate()));
+  const headAt = neck.clone().add(d.clone().lerp(up,.36).normalize().multiplyScalar(slope.space ? .21 : .181)).addScaledVector(front,.03), H = k.parts.head; H.position.copy(headAt);
+  const nod = -clamp(p.bend*(isBoard ? .55 : .44),0,.52)+(flying && !idle ? -.12 : 0), turnHead = isBoard ? face*1.18 : -ln*.35+(idle ? Math.sin(t*.45)*.35 : 0); H.rotation.set(nod+(idle ? Math.sin(t*.6)*.05 : 0),turnHead,ln*.2,"XYZ");
+  const ballHead = !k.skull.visible, crown = V(0,1,0).applyQuaternion(H.quaternion), nk = k.neck, top = headAt.clone().addScaledVector(crown,ballHead ? -.114 : -.06), scarfOn = RIDER.scarf === "scarf"; for (let r = 0; r < nk.rows; r++) { const f = r/(nk.rows-1), q = f < .6 ? pt.lerpVectors(top,rings[0].at,f/.6) : pt.lerpVectors(rings[0].at,neck,(f-.6)/.4), w = scarfOn ? (ballHead ? slope.space ? [.09,.112,.118,.12,.12,.114] : [.03,.098,.124,.13,.132,.125] : slope.space ? [.078,.088,.098,.115,.118,.114] : [.078,.09,.102,.127,.134,.126])[r] : .07; nk.ring(r,q,crown.clone().lerp(offA.copy(d).lerp(rings[0].along,.3),f).negate().normalize(),V(-Math.cos(turnHead*(1-f)),0,Math.sin(turnHead*(1-f))),w,w*1.04); } 
+  // scarf and collar slip under the rim of the helmet (or inside the ring of the glass one)
+  { const lid = slope.space ? [.135,.135,-.1,-.15] : RIDER.helmet === "race" ? [.09,.108,-.11,-.145] : [.094,.108,-.085,-.125], back = offQ.copy(H.quaternion).invert(); const under = (tube, rows, fit = 1) => { const A = tube.mesh.geometry.attributes.position.array; for (let j = 0; j < rows*(tube.cols+1)*3; j += 3) { pt.set(A[j],A[j+1],A[j+2]).sub(headAt).applyQuaternion(back); const e = Math.hypot(pt.x/lid[0],pt.z/lid[1])/fit, f = smooth((pt.y-lid[3]+(1-fit)*.25)/(lid[2]-lid[3])); if (e <= 1 || f <= 0) continue; const q = 1+(1/e-1)*f; pt.x *= q; pt.z *= q; pt.applyQuaternion(H.quaternion).add(headAt); A[j] = pt.x; A[j+1] = pt.y; A[j+2] = pt.z; } };
+    if ((!ballHead || slope.space) && !k.plain) { under(nk,nk.rows,scarfOn ? 1 : .76); under(k.torso,3); } }
+  nk.done(); k.torso.done(); (k.knot ||= V(0,0,0)).lerpVectors(top,rings[0].at,isBoard ? 1.1 : .8); (k.knotUp ||= V(0,0,0)).copy(crown).add(d).normalize();
+  k.hood.visible = hoodie && !slope.space; for (const n of k.noses) { n.scale.z = slope.space ? .45 : 1; n.position.z = slope.space ? -.18 : -.235; }
+  if (k.bowl) k.bowl.scale.setScalar(RIDER.helmet === "bunny" ? 1.36 : RIDER.helmet === "santa" ? 1.32 : RIDER.helmet === "viking" ? 1.2 : ["snowman","goldman"].includes(RIDER.helmet) ? 1.2 : 1);
+  k.hood.position.copy(neck).addScaledVector(d,.045).addScaledVector(front,slope.space && puff ? -.04 : 0); k.hood.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,d,front.clone().negate()));
   // ---- arms and hands ----
   const free = s.holdL || k.grab[0] > k.grab[1] ? 1 : 0, snowWay = V(0,-1,0).applyAxisAngle(V(1,0,0),s.flip).applyAxisAngle(UP,s.spin+(s.switched ? Math.PI : 0)).applyAxisAngle(V(0,0,1),-k.rig.rotation.z).applyAxisAngle(UP,-k.body.rotation.y);   // which way the snow is, seen from the rider
   [-1,1].forEach((x,i) => {
     const g = k.grab[i], other = k.grab[1-i]*(1-g), sh = neck.clone().addScaledVector(d,-.085).addScaledVector(right,x*.168), lead = isBoard ? (x*face < 0 ? 1 : -1) : 0;
     const wave = idle ? Math.sin(t*1.7+i)*.008 : 0, out = p.out+other*.12, hand = sh.clone().addScaledVector(right,x*out).addScaledVector(front,p.front*(1-g)+lead*.05).add(V(0,p.up+other*.2+wave+lead*.05,0));
     if (!isBoard && !flying) hand.add(V(0,-x*ln*.16,Math.max(0,x*ln)*-.1));
-    const edge = isBoard ? (i === (face > 0 ? 0 : 1) ? V(x*.06,.045,.13) : V(x*.02,.045,-.15)) : V(x*(p.feet+.075),.07,.02+.1*g); if (g > .01) hand.lerp(edge,smooth(g));
+    const edge = isBoard ? (i === (face > 0 ? 0 : 1) ? V(x*.12,.06,.16) : V(x*.07,.06,-.19)) : V(x*(p.feet+.2),.1,-.03-.12*g); if (g > .01) hand.lerp(edge,smooth(g));
     if (i === free && k.touch > .01) hand.lerp(sh.clone().addScaledVector(snowWay,.6).addScaledVector(right,x*.2),k.touch);       // the free hand reaches for the snow
-    const pole = V(x*.75,-.35,.65).addScaledVector(front,-.2); const el = joint(sh,hand,SIZES.upper,SIZES.fore,pole), hinge = V(0,0,0).crossVectors(pole,hand.clone().sub(sh)).normalize();
-    const w = puff ? .083 : hoodie ? .07 : .073; limbTube(k.arms[i],sh,el,hand,hinge,tt => (w*(1.12-.2*smooth(tt/.7))-.012*smooth((tt-1.1)/.6)+.006*smooth((tt-1.86)/.1))*(tt < .2 ? .3+.7*Math.sqrt(clamp((tt+.2)/.4,0,1)) : 1)*(puff ? 1+.17*Math.abs(Math.sin(tt*Math.PI*3.2)) : 1),-.2,1.97);
+    const pole = V(x*.75,-.35,.65).addScaledVector(front,-.2), w = puff ? .083 : hoodie ? .07 : .073, thick = puff ? .1 : w, el = joint(sh,hand,SIZES.upper,SIZES.fore,pole);
+    // elbow, sleeve and glove keep off the jacket and the legs
+    const legsOff = (q,gap) => { for (const leg of k.legs) offLimb(q,leg.line,gap,0,19); if (i) offLimb(q,k.arms[0].line,gap+.01,8,19); }, old = offB2;
+    for (let n = 0; n < 5; n++) { const wasX = hand.x+hand.y+hand.z, wasE = el.x+el.y+el.z;
+      if (g < .5 && !isBoard) hand.x = x*Math.max(x*hand.x,puff ? .135 : .105); if (!isBoard && g > .01) hand.x = x*Math.max(x*hand.x,(p.feet+.2)*g);
+      offJacket(hand,rings,.07); legsOff(hand,.09+(g > .5 ? .012 : 0)); offJacket(el,rings,thick); legsOff(el,thick);
+      for (const f of [.3,.55,.8]) { const q = pt.lerpVectors(el,hand,f); old.copy(q); offJacket(q,rings,thick*.92); legsOff(q,thick*.95+.03); q.sub(old); el.addScaledVector(q,1-f); hand.addScaledVector(q,f); }
+      for (const f of [.6,.85]) { const q = pt.lerpVectors(sh,el,f); old.copy(q); offJacket(q,rings,thick*.86); legsOff(q,thick+.008); el.addScaledVector(q.sub(old),1/f); }
+      if (Math.abs(hand.x+hand.y+hand.z-wasX)+Math.abs(el.x+el.y+el.z-wasE) < 1e-4) break; }
+    if (g < .5 && !isBoard) hand.x = x*Math.max(x*hand.x,puff ? .135 : .105);
+    const hinge = V(0,0,0).crossVectors(pole,hand.clone().sub(sh)).normalize();
+    limbTube(k.arms[i],sh,el,hand,hinge,tt => (w*(1.12-.2*smooth(tt/.7))-.012*smooth((tt-1.1)/.6)+.006*smooth((tt-1.86)/.1))*(tt < .2 ? .3+.7*Math.sqrt(clamp((tt+.2)/.4,0,1)) : 1)*(puff ? 1+.17*Math.abs(Math.sin(tt*Math.PI*3.2)) : 1),-.2,1.97);
     const f = hand.clone().sub(el).normalize(), q = k.hands[i]; q.position.copy(hand).addScaledVector(f,.012); const z = V(0,0,0), xx = V(x*.25,0,-1); xx.addScaledVector(f,-xx.dot(f)).normalize(); const palm = isBoard ? V(-x,0,.2) : V(-x*.9,.1,-.3); palm.addScaledVector(f,-palm.dot(f)).normalize(); z.copy(palm).negate(); xx.crossVectors(f.clone().negate(),z).normalize(); q.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx,f.clone().negate(),z));
-    const st = k.poles[i]; if (!isBoard) { st.position.copy(hand).addScaledVector(f,.1).addScaledVector(palm,.022); const dir = V(x*.1,-1,-.12).lerp(V(x*.12,-.34,.95),p.pole).normalize(); dir.lerp(V(x*.35,.25,.9),g).normalize(); if (s.onSnow && !idle) { const low = st.position.y+dir.y*1.02; if (low < .06) { dir.y = -(st.position.y-.06)/1.02; dir.normalize(); } } if (idle) { dir.set(x*.12,-1,-.16).normalize(); st.scale.setScalar(1); } st.quaternion.setFromUnitVectors(V(0,-1,0),dir); }
-  });
-  k.pelvis.position.copy(hip).add(V(0,-.05,.005)); k.pelvis.rotation.set(-p.bend*.4,twist*.35,0);
-  // ---- legs, boots, skis ----
-  const fit = RIDER.fit === "baggy" ? 1.2 : RIDER.fit === "slim" ? .8 : 1;
-  k.feet.forEach((f,i) => {
-    const x = i*2-1, step = isBoard ? 0 : (!flying ? -x*ln*.22 : 0), g = isBoard ? 0 : held, foot = f.group; foot.position.set(x*p.feet,isBoard ? .012 : 0,step);
-    foot.rotation.set(isBoard ? 0 : g*.1,isBoard ? -x*.2-face*.08 : (idle ? -x*.05 : g*x*-.16),0);
-    const an = V(0,isBoard ? .3 : .315,isBoard ? .012 : -.012).applyEuler(foot.rotation).add(foot.position), base = V(0,ankle,.03).applyEuler(foot.rotation).add(foot.position);
-    const hj = hip.clone().addScaledVector(hipsRight,x*.092).add(V(0,-.03,0)), kneeWay = V(x*(isBoard ? .55 : .12)-(isBoard ? 0 : -ln*.3),.15,-1), kn = joint(hj,base,SIZES.thigh,SIZES.shin,kneeWay), hinge = V(1,0,0).addScaledVector(kneeWay,-kneeWay.x/kneeWay.lengthSq()).normalize();
-    const cuff = kn.clone().lerp(base,.98); cuff.lerp(an.clone().add(V(0,-.13,0)),.7);
-    limbTube(k.legs[i],hj,kn,cuff,hinge,tt => fit*(.108-.022*smooth(tt/.9)+.004*Math.sin(tt*9))+(fit > 1 ? .012 : 0)*smooth((tt-1)/.8)+(tt > 1.25 ? Math.max(0,.083-fit*.086)*smooth((tt-1.25)/.3) : 0),-.02,1.97);
+    const st = k.poles[i]; if (!isBoard) { st.position.copy(hand).addScaledVector(f,.1).addScaledVector(palm,.022); const dir = V(x*.1,-1,-.12).lerp(V(x*.12,-.34,.95),p.pole).normalize(); dir.lerp(V(x*.35,.25,.9),g).normalize(); if (s.onSnow && !idle) { const low = st.position.y+dir.y*1.02; if (low < .06) { dir.y = -(st.position.y-.06)/1.02; dir.normalize(); } } if (idle) { dir.set(x*.12,-1,-.16).normalize(); st.scale.setScalar(1); }
+      const wide = k.poleOut ||= [0,0]; let need = 0; for (; need < 1.2 && !k.plain; need += .1) { offQ.identity(); const e = V(dir.x+x*need,dir.y,dir.z).normalize(); let free = true; for (let q = .04; q < 1 && free; q += .045) { pt.copy(st.position).addScaledVector(e,q); for (const leg of k.legs) if (insideLimb(pt,leg.line,.016,0,19)) { free = false; break; } for (const f of k.feet) if (pt.y < .36 && Math.abs(pt.x-f.group.position.x) < .1 && Math.abs(pt.z-f.group.position.z) < .2) free = false; } if (free) break; }
+      wide[i] += ((need >= 1.15 ? 0 : need)-wide[i])*(dt ? ease(14,dt) : 1); dir.x += x*wide[i]; dir.normalize(); st.quaternion.setFromUnitVectors(V(0,-1,0),dir); }
   });
   k.board.position.z = 0;
 
@@ -2776,7 +2825,7 @@ function poseSkier(s, pos, dt) {
 }
 
 // ----- scarf: a ribbon that trails in the wind -----
-const scarf = [], SCARF = 12;
+const scarf = [], SCARF = 12, pt2 = new THREE.Vector3();
 function buildScarf() {
   const g = new THREE.BufferGeometry(), uv = [], idx = [], n = (SCARF+1)*2; for (let q = 0; q < 2; q++) for (let i = 0; i <= SCARF; i++) { uv.push(0,i/SCARF, 1,i/SCARF); if (i < SCARF) { const a = q*n+i*2; idx.push(a,a+1,a+2,a+1,a+3,a+2); } }
   g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n*2*3),3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx);
@@ -2784,12 +2833,14 @@ function buildScarf() {
   const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({map, alphaTest:.5, side:THREE.DoubleSide})); m.castShadow = true; m.frustumCulled = false; scene.add(m); scarf.push(m);
 }
 function moveScarf(s) {
-  skier.group.updateMatrixWorld(); if (!scarf[0].visible) return;
+  skier.group.updateMatrixWorld(); scarf[0].visible = RIDER.scarf === "scarf" && !slope.space; if (!scarf[0].visible) return;
   const speed = s.vel.length(), t = liftTime, back = V(.3,0,.6).applyQuaternion(skier.group.quaternion), P = scarf[0].geometry.attributes.position, wide = V(0,0,0), was = V(0,0,0);
   const wind = s.vel.clone().multiplyScalar(-.12).add(back).add(V(0,-1.3/(1+speed*.08),0));
-  for (let q = 0; q < 2; q++) { const at = skier.parts.head.localToWorld(V(.05+q*.04,-.165,.1)); wide.set(.075,.02,0).applyQuaternion(skier.group.quaternion);
-    for (let i = 0; i <= SCARF; i++) { const j = q*(SCARF+1)*2+i*2, w = Math.sin(t*(7+speed*.12)-i*.55-q*1.7)*(.05+i*.028), dir = was.copy(wind).normalize().add(V(w,Math.cos(t*(6+speed*.1)-i*.5+q)*(.03+i*.025)-q*.12,0)).normalize();
-      const k = i ? 1 : .6; P.setXYZ(j,at.x-wide.x*k,at.y-wide.y*k,at.z-wide.z*k); P.setXYZ(j+1,at.x+wide.x*k,at.y+wide.y*k,at.z+wide.z*k); at.addScaledVector(dir,q ? .055 : .078); } }
+  const body = skier.body, home = V(0,0,1).applyQuaternion(skier.group.quaternion).applyQuaternion(body.getWorldQuaternion(offQ).invert()).setY(0).normalize().add(V(0,0,RIDER.ride === "board" ? .8 : 0)).normalize(), hoodie = RIDER.top === "hoodie";
+  const head = skier.parts.head.position, room = skier.skull.visible ? .186 : .2, clear = (p, gap) => { body.worldToLocal(p); const far = p.distanceTo(head); if (far < room) p.sub(head).multiplyScalar(room/far).add(head); offJacket(p,skier.rings,gap+(hoodie && p.y > skier.knot.y-.36 ? .112 : 0)+(RIDER.top === "puffer" ? .014 : 0)); for (const a of skier.arms) offLimb(p,a.line,gap,0,19); for (const l of skier.legs) offLimb(p,l.line,gap,0,19); return body.localToWorld(p); };
+  const last = V(0,0,0); for (let q = 0; q < 2; q++) { const at = body.localToWorld(skier.knot.clone().addScaledVector(home.addScaledVector(skier.knotUp,(RIDER.ride === "board" ? 0 : .15)-home.dot(skier.knotUp)).normalize(),RIDER.ride === "board" ? .15 : .136)); wide.set(.046,.008,0).applyQuaternion(skier.group.quaternion); at.addScaledVector(wide,q ? 1.12 : -1.12);
+    for (let i = 0; i <= SCARF; i++) { const j = q*(SCARF+1)*2+i*2, w = Math.sin(t*(7+speed*.12)-i*.55-q*1.1)*(.05+i*.022), dir = was.copy(wind).normalize().add(V(w,Math.cos(t*(6+speed*.1)-i*.5+q)*(.03+i*.025)-q*.08,0)).normalize();
+      if (i) { const mid = pt2.copy(at).lerp(last,.5), was2 = offB2.copy(mid); clear(mid,.055); at.addScaledVector(mid.sub(was2),1.5); clear(at,.06); } last.copy(at); const k = i ? 1 : .8; for (const e of [-1,1]) { const p = pt2.copy(at).addScaledVector(wide,e*k); if (i) clear(p,.052); if (i < 2 && RIDER.ride === "board") { skier.parts.head.worldToLocal(p); p.y = Math.min(p.y,i ? -.08 : -.122); skier.parts.head.localToWorld(p); clear(p,i ? .05 : hoodie ? -.03 : .02); } P.setXYZ(j+(e+1)/2,p.x,p.y,p.z); } at.addScaledVector(dir,q ? .055 : .078); } }
   P.needsUpdate = true; scarf[0].geometry.computeVertexNormals();
 }
 

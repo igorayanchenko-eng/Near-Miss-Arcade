@@ -6,11 +6,11 @@
   // do something with the spare body in place of your own
   function wearing(p, fn) { const mine = skier, was = {...RIDER}, tie = scarf[0] && [scarf[0].visible,scarf[0].material.color.getHex()]; skier = rig; Object.assign(RIDER,p.outfit); try { fn(); } finally { skier = mine; Object.assign(RIDER,was); if (tie) { scarf[0].visible = tie[0]; scarf[0].material.color.setHex(tie[1]); } } }
   function makeRig() {
-    const mine = skier; rig = buildSkier(); skier = mine; scene.remove(rig.group); const f = rig.feet;
+    const mine = skier; rig = buildSkier(); rig.plain = true; skier = mine; scene.remove(rig.group); const f = rig.feet;      // plain: without the finest fitting of the clothes, which rings can't show
     tubes = [rig.torso,...rig.arms,...rig.legs,rig.neck]; for (const t of tubes) { t.done = () => {}; t.cols = t.mesh.geometry.attributes.position.count/t.rows-1; }
     // its clothes are painted small: only the colours at the points are needed, and that is a lot quicker
     for (const m of Object.values(rig.m)) if (m.map) { const c = document.createElement("canvas"); c.width = c.height = PIC; c.getContext("2d",{willReadFrequently:true}); m.map.image = c; }
-    anchors = [rig.rig,rig.body,rig.parts.head,rig.hood,rig.pelvis,...rig.hands,...rig.poles,f[0].group,f[1].group,rig.board];
+    anchors = [rig.rig,rig.body,rig.parts.head,rig.hood,rig.pelvis,...rig.hands,...rig.poles,f[0].group,f[1].group,...f[0].shafts,...f[1].shafts,rig.board];
   }
   const ringsBefore = i => tubes.slice(0,i).reduce((n,t) => n+t.rows,anchors.length);
   // a picture's colours, to read off at a point
@@ -28,8 +28,9 @@
     if (!rig) makeRig(); p.outfit = {...RIDER}; for (const o of Object.values(OPTIONS).flat()) if (allowed(o,p.look[o.key])) p.outfit[o.key] = p.look[o.key]; p.s = newSkier(); p.s.board = p.outfit.ride === "board"; p.mind = {up:V(0,1,0), airPose:0, tuck:0, lean:0, grab:[0,0], pose:null, look:1, touch:0, blink:0, heat:0};
     const pieces = [];
     wearing(p,() => { dress(); Object.assign(rig,p.mind,{pose:null}); const q = newSkier(); q.vel.set(0,0,-9); poseSkier(q,V(0,0,0),0); const read = new Map(); let at = null;
-      // a piece of the rider, seen from the bone it hangs on. Pieces never change, so everyone shares them
-      const cut = (o, G, bone, ring) => (o.userData.pieces ||= {})[G.materialIndex] ||= (() => {
+      // a piece of the rider, seen from the bone it hangs on. Everyone shares them. The game moves or stretches a few of them (goggles on a snowman's head), so each fit is a piece of its own
+      const fit = (o, bone) => { let k = ""; for (; o && o !== anchors[bone]; o = o.parent) k += [...o.position,...o.scale].join(); return k; };
+      const cut = (o, G, bone, ring) => (o.userData.pieces ||= {})[G.materialIndex+(ring ? "" : fit(o,bone))] ||= (() => {
         if (!at) bones(at = new Float32Array(ringsBefore(tubes.length)*16)); const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index, end = Math.min(I ? I.count : P.count,G.start+G.count), map = new Map(), pos = [], nor = [], uv = [], bo = [], idx = [], seen = [], local = IN.copy(anchors[ring ? 1 : bone].matrixWorld).invert().multiply(o.matrixWorld).clone(), q = V(0,0,0); NM.getNormalMatrix(local);
         for (let i = G.start; i < end; i++) { const k = I ? I.getX(i) : i; if (!map.has(k)) { map.set(k,bo.length); const b = bone+(ring ? Math.floor(k/ring) : 0);
           if (ring) { const t = (k%ring)/(ring-1)*TURN, c = Math.cos(t), n = Math.sin(t), f = (Math.abs(c)**2.5+Math.abs(n)**2.5)**(-1/2.5); q.set(c*f,0,n*f); nor.push(c,0,n); } else { q.fromBufferAttribute(N,k).applyMatrix3(NM).normalize(); nor.push(q.x,q.y,q.z); q.fromBufferAttribute(P,k).applyMatrix4(local); }
