@@ -16,7 +16,7 @@
   const note = what => { try { Promise.resolve(window.umami?.track(what)).catch(() => {}); } catch {} };
   addEventListener("click", e => { const game = e.target.closest?.("[data-game]"); if (game) note("Pressed play: " + game.dataset.game); }, true);
   let begun = false;
-  setInterval(() => { if (!begun && window.umami && typeof mode !== "undefined" && mode === "run") { begun = true; note("Started " + place); } }, 1000);
+  setInterval(() => { if (!begun && window.umami && (typeof mode !== "undefined" && mode === "run" || typeof M !== "undefined" && M?.demo === false)) { begun = true; note("Started " + place); } }, 1000);
   setInterval(() => { if (!document.hidden && now() - active < EVERY && now() - sent >= EVERY - 1) signal(); }, 10000);
   document.addEventListener("visibilitychange", () => { if (document.hidden && now() - active < EVERY) signal(); });
 }

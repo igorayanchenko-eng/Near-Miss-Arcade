@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Near Miss Arcade: free 3D browser games</title>
-<meta name="description" content="Near Miss Arcade has free 3D games that run in your browser. Ski and snowboard six slopes in Downhill, or surf three places in Down the Line. Nothing to install.">
+<title>Near Miss Arcade: free browser games</title>
+<meta name="description" content="Near Miss Arcade has free games that run in your browser. Ski six slopes in Downhill, surf in Down the Line, or play two player football in Rooftop Rivals. Nothing to install.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#160c30">
+<meta name="theme-color" content="#ffc72e">
 <link rel="icon" href="shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="shared/icon.png">
 <link rel="canonical" href="https://nearmissarcade.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Near Miss Arcade">
-<meta property="og:title" content="Near Miss Arcade: free 3D browser games">
-<meta property="og:description" content="Near Miss Arcade has free 3D games that run in your browser. Ski and snowboard six slopes in Downhill, or surf three places in Down the Line. Nothing to install.">
+<meta property="og:title" content="Near Miss Arcade: free browser games">
+<meta property="og:description" content="Near Miss Arcade has free games that run in your browser. Ski six slopes in Downhill, surf in Down the Line, or play two player football in Rooftop Rivals. Nothing to install.">
 <meta property="og:url" content="https://nearmissarcade.com/">
 <meta property="og:image" content="https://nearmissarcade.com/pictures/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -21,64 +21,94 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Near Miss Arcade","alternateName":["nearmissarcade","nearmissarcade.com"],"url":"https://nearmissarcade.com/"}</script>
 <link rel="stylesheet" href="shared/fonts.css">
 <style>
-:root{color-scheme:dark}
+:root{color-scheme:light;--sun:#ffc72e;--ink:#24104a;--big:"Dela Gothic One","Arial Black",Impact,sans-serif;--gap:clamp(10px,1.5vw,20px);--depth:clamp(7px,.9vw,12px)}
 *{box-sizing:border-box;min-width:0;margin:0}
-body{background:#160c30;color:#fff;font:500 17px/1.5 Figtree,system-ui,sans-serif}
+[hidden]{display:none!important}
+body{background:var(--sun);color:var(--ink);font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
-header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding:12px max(4vw,20px)}
-header a{text-decoration:none;min-height:44px;display:flex;align-items:center}
-header a:hover,footer a:hover{text-decoration:underline}
-h1 a{font-size:26px;font-weight:700;line-height:1.1}
-nav{display:flex;gap:24px;font-weight:700}
-/* people online now (shared/online.js). Hidden until the numbers arrive */
-.name{min-height:46px;display:flex;flex-direction:column;justify-content:center}
-.name:has(.online:not([hidden])) h1 a{min-height:0}
-.online{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
-.online[hidden]{display:none}
-.online::before{content:"";width:8px;height:8px;border-radius:50%;background:#4be38a}
-.play .online{position:absolute;top:20px;left:max(4vw,20px);font-size:16px;padding:8px 14px 8px 12px;border-radius:99px;background:var(--deep)}
-:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+header,main,footer,.how{width:min(1480px,100%);margin-inline:auto;padding-inline:max(2.4vw,12px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:4px 24px;min-height:60px;font-weight:700}
+nav{display:flex;gap:24px;align-items:center}
+nav a{text-decoration:none;min-height:44px;display:flex;align-items:center}nav a:hover{text-decoration:underline}
+.online{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.online::before{content:"";width:9px;height:9px;border-radius:50%;background:#1fae5c}
+:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
 
-/* one column per game: picture on top, controls underneath */
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));grid-auto-flow:row}
-article{display:grid;grid-template-rows:auto 1fr;background:var(--deep)}
-.play{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;height:max(520px,calc(100vh - 68px));height:max(520px,calc(100svh - 68px));padding:32px max(4vw,20px) 40px;overflow:hidden;text-decoration:none;isolation:isolate}
-.play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s ease-out}
-.play::before{content:"";position:absolute;inset:35% 0 0;z-index:-1;background:linear-gradient(transparent,var(--deep))}
-.play:hover img{transform:scale(1.03)}
-h2{font:var(--title);text-wrap:balance}
-.play p{font-size:18px;max-width:27em}
-.go{background:var(--hot);color:var(--ink);font-weight:700;font-size:20px;line-height:1;padding:18px 32px 18px 26px;border-radius:12px;margin-top:6px;display:flex;align-items:center;gap:14px}
-/* the first game is the obvious place to start: it loads fastest */
-.ski .go{font-size:26px;padding:24px 42px 24px 34px}
-.play:hover .go{filter:brightness(1.1)}
-.how{padding:16px max(4vw,20px) 56px}
-h3{font-size:22px;line-height:1.2;margin-bottom:14px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:center}
-dt{display:flex;gap:6px}dd{margin:0}
-kbd{font:700 15px/1 Figtree,system-ui,sans-serif;min-width:36px;height:36px;padding:0 10px;display:grid;place-items:center;border-radius:8px;background:#ffffff29}
-.how p{margin-top:18px;max-width:34em}
-.ski{--deep:#241250;--hot:#ff7a3c;--ink:#1d1140;--title:italic 800 clamp(64px,8vw,124px)/.86 "Barlow Condensed",Impact,sans-serif}
-.surf{--deep:#04303c;--hot:#ffd45c;--ink:#04303c;--title:400 clamp(46px,5.6vw,88px)/.95 Shrikhand,"Arial Black",sans-serif}
-footer{padding-block:28px}
+/* the wall. Every block is a toy brick: --side is the colour of its edge underneath. homepage.py decides how wide each one is */
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(230px,calc((100svh - 60px - var(--gap)*2 - var(--depth)*2)/2),390px);gap:calc(var(--gap) + var(--depth)) var(--gap);padding-bottom:calc(var(--gap)*2 + var(--depth))}
+.block{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border:0;border-radius:clamp(18px,1.9vw,28px);background:var(--deep);color:#fff;text-align:left;text-decoration:none;font:inherit;padding:clamp(12px,1.4vw,22px);box-shadow:0 var(--depth) 0 var(--side);--t:clamp(24px,2.7vw,42px)}
+a.block,button.block{cursor:pointer;transition:transform .16s cubic-bezier(.3,1.6,.6,1),box-shadow .16s cubic-bezier(.3,1.6,.6,1)}
+a.block:hover,button.block:hover,a.block:focus-visible,button.block:focus-visible{transform:translateY(-6px);box-shadow:0 calc(var(--depth) + 6px) 0 var(--side);z-index:1}
+a.block:active,button.block:active{transform:translateY(calc(var(--depth) - 3px));box-shadow:0 3px 0 var(--side);transition-duration:.05s}
+.w2{grid-column:span 2}.big{grid-row:span 2;--t:clamp(56px,7.6vw,118px)}
+.game img,.game video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.game video{opacity:0;transition:opacity .25s}.game video.on{opacity:1}
+.game::after{content:"";position:absolute;inset:30% 0 0;z-index:-1;background:linear-gradient(transparent,var(--deep) 88%)}
+.top{display:flex;gap:8px;flex-wrap:wrap;min-height:30px}
+.tag,.top .online{font-size:15px;line-height:1;font-weight:700;padding:8px 12px;border-radius:99px;background:var(--deep)}
+.tag{background:var(--sun);color:var(--ink)}
+.top .online::before{background:#4be38a}
+.low{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.game strong{font:var(--font);text-wrap:balance}
+.about{font-size:16px;line-height:1.35;max-width:34em}
+.big .about{font-size:18px}
+.go{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--ink);font-weight:700;font-size:17px;line-height:1;padding:12px 20px 12px 16px;border-radius:12px}
+.big .go{background:var(--sun);font-size:24px;padding:20px 34px 20px 26px;border-radius:16px}
+.w1 .about{display:none}
+
+/* the title block, with a tiny dodging game in it */
+.title{background:#ff4b3a;--side:#a8201c;justify-content:flex-start;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.title canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+h1{font:400 clamp(30px,4.5vw,68px)/.98 var(--big);pointer-events:none}
+h1 span{display:block}
+.dodge{position:absolute;left:clamp(12px,1.4vw,22px);right:clamp(12px,1.4vw,22px);bottom:clamp(10px,1vw,16px);font-weight:700;font-size:16px;line-height:1.2;pointer-events:none;display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
+
+/* the last two blocks */
+.extra strong{font:400 clamp(20px,2.2vw,34px)/1.05 var(--big)}
+.extra .low span{font-size:16px}
+.olds{--deep:#7a3cf0;--side:#4a1ba6}
+.fan{position:absolute;z-index:-1;right:-3%;top:9%;width:56%;height:80%}
+.fan img{position:absolute;width:62%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:10px;border:4px solid #fff;transition:transform .25s}
+.fan img:nth-child(1){left:0;top:4%;transform:rotate(-9deg)}.fan img:nth-child(2){left:22%;top:24%;transform:rotate(3deg)}.fan img:nth-child(3){left:38%;top:52%;transform:rotate(-4deg)}
+.olds:hover .fan img:nth-child(1){transform:rotate(-14deg) translate(-6%,-6%)}.olds:hover .fan img:nth-child(3){transform:rotate(3deg) translate(3%,5%)}
+.olds .low{max-width:44%}
+.w1.olds .low{max-width:none}.w1 .fan{width:88%;right:2%;top:7%;height:52%}.w1 .fan img{width:52%}
+.luck{--deep:#fff;--side:#c79a12;color:var(--ink)}
+.dice{position:absolute;z-index:-1;right:7%;top:50%;height:62%;aspect-ratio:1;translate:0 -50%;transition:rotate .5s cubic-bezier(.3,1.5,.6,1)}
+.luck:hover .dice{rotate:180deg}
+.w1 .dice{top:32%;height:42%}
+.w2.luck .low{max-width:56%}
+.wall>.extra{justify-content:flex-end}
+
+.how{padding-block:12px 40px;scroll-margin-top:12px}
+.how>h2{font:400 clamp(26px,3vw,44px)/1.05 var(--big);margin-bottom:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:calc(var(--gap) + var(--depth)) var(--gap)}
+.card{background:var(--deep);color:#fff;border-radius:24px;box-shadow:0 var(--depth) 0 var(--side);padding:24px}
+.card h3{font:var(--font);margin-bottom:18px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center}
+dt{display:flex;gap:5px}dd{margin:0;line-height:1.3}
+kbd{font:700 15px/1 Figtree,system-ui,sans-serif;min-width:32px;height:36px;padding:0 9px;display:grid;place-items:center;border-radius:8px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #0005}
+.card p{margin-top:18px;font-size:16px}
+footer{padding-block:20px 36px;display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-between;font-size:16px}
 
 @media(max-width:759px){
-  main{display:flex;flex-direction:column}
-  article{display:contents}
-  /* both play buttons fit on the first screen, also inside Instagram's browser */
-  header{padding-block:6px}
-  header .old{display:none}
-  .play{height:calc((100vh - 56px)*.44);height:calc((100svh - 56px)*.44);min-height:210px;order:0;padding-block:16px 22px;gap:10px;background:var(--deep)}
-  .ski .play{height:calc((100vh - 56px)*.56);height:calc((100svh - 56px)*.56);min-height:260px}
-  .play p{display:none}
-  .surf h2{font-size:min(46px,11.6vw)}
-  .play img{height:100%;object-position:50% 30%}.surf .play img{object-position:50% 22%}
-  .play::before{inset:45% 0 0}
-  .go{font-size:18px;padding:15px 24px 15px 20px;margin-top:0}
-  .ski .go{font-size:22px;padding:20px 32px 20px 26px}
-  .how{order:1;background:var(--deep);padding-block:32px}
+  header{min-height:50px}
+  /* the title and all of the first games fit on the first screen, also inside Instagram's browser */
+  .wall{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(150px,calc((100svh - 50px - 150px - (var(--gap) + var(--depth))*3)*.42),250px);grid-template-rows:150px clamp(200px,calc((100svh - 50px - 150px - (var(--gap) + var(--depth))*3)*.56),340px)}
+  .wall>*{grid-row:auto;grid-column:span 1}.wall>.p2,.wall>.title{grid-column:span 2}
+  .big{--t:clamp(56px,17vw,92px)}.block{--t:clamp(21px,6.3vw,38px)}.block.big{--t:clamp(56px,17vw,92px)}
+  .about,.w2 .about{display:none}
+  .low{gap:8px}
+  .go{font-size:15px;padding:9px 14px 9px 11px;border-radius:10px}.big .go{font-size:20px;padding:15px 26px 15px 20px}
+  .tag,.top .online{font-size:13px;padding:6px 10px}
+  h1{font-size:clamp(25px,7.5vw,46px)}
+  .dodge{font-size:14px}
+  .p1 .top:has(.online:not([hidden])) .tag{display:none}
+  .extra strong{font-size:clamp(18px,5.2vw,30px)}.extra .low span{font-size:14px;line-height:1.25}
+  .p1.olds .low,.p1.luck .low{max-width:none}.p1 .fan{width:88%;right:2%;top:7%;height:46%}.p1 .fan img{width:46%}.p1 .dice{top:28%;height:38%}
 }
-@media(prefers-reduced-motion:reduce){.play img{transition:none}.play:hover img{transform:none}}
+@media(max-width:400px){header nav a.how-link{display:none}}
+@media(prefers-reduced-motion:reduce){.block,.block *{transition:none!important}}
 </style>
 <script async src="https://cloud.umami.is/script.js" data-website-id="9949be22-52cc-4054-80a1-ab47e5e687a4" data-domains="nearmissarcade.com,www.nearmissarcade.com"></script>
 <script defer src="shared/visits.js" data-place="the homepage"></script>
@@ -87,63 +117,74 @@ footer{padding-block:28px}
 </head>
 <body>
 <header>
-  <div class="name">
-    <h1><a href="./" data-name>Near Miss Arcade</a></h1>
-    <p class="online" data-online="all" hidden><span><b>0</b> online now</span></p>
-  </div>
-  <nav aria-label="More"><a class="old" href="versions/">Old versions</a><a href="#controls">Controls</a></nav>
+  <p><span class="online" data-online="all" hidden><span><b>0</b> online now</span></span></p>
+  <nav aria-label="More"><a class="how-link" href="#controls">Controls</a></nav>
 </header>
 
 <main>
-  <!-- One <article> per game. To add a game, copy a whole article, give it a new class with its own colours above, and change the link, picture and text. -->
-  <article class="ski">
-    <a class="play" href="downhill/?play" data-game="Downhill">
-      <img src="pictures/downhill.jpg" width="1200" height="1200" alt="A skier in the air in front of purple mountains at sunset">
-      <span class="online" data-online="ski" hidden><span><b>0</b> playing now</span></span>
-      <h2>Downhill</h2>
-      <p>Ski or snowboard six slopes, from an open mountain to an alien planet. Flip, spin, grind and outrun an avalanche.</p>
-      <span class="go"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play Downhill</span>
+  <!-- The game blocks come from homepage.py, one entry for each game. build.py puts them in here. -->
+  <div class="wall">
+    <div class="block title w2 p2" id="title">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <h1><span data-name>Near Miss Arcade</span></h1>
+      <p class="dodge" aria-hidden="true"><span id="say">Free games. No installing.</span><span id="best"></span></p>
+    </div>
+    <a class="block game big w2 p2" href="downhill/?play" data-game="Downhill" style="--side:#5b1f73;--deep:#35105a;--font:italic 800 calc(var(--t)*1.35)/.86 &quot;Barlow Condensed&quot;,Impact,sans-serif">
+      <img src="pictures/blocks/downhill.jpg" width="900" height="900" alt="A skier in an orange jacket flying over a snowy forest at sunset">
+      <video data-src="pictures/blocks/downhill.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <span class="top"><span class="online" data-online="ski" hidden><span><b>0</b> playing</span></span></span>
+      <span class="low"><strong>Downhill</strong><span class="about">Ski or snowboard six slopes, from an open mountain to an alien planet. Flip, spin and outrun an avalanche.</span><span class="go"><svg width="14" height="16" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play</span></span>
     </a>
-    <section class="how" id="controls" aria-label="Downhill controls">
-      <h3>Downhill controls</h3>
-      <dl>
-        <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Steer, or spin in the air</dd>
-        <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Flip in the air</dd>
-        <dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Grab your skis or board</dd>
-        <dt><kbd>Space</kbd></dt><dd>Hold, then let go at an edge to jump</dd>
-      </dl>
-      <p>On a phone, hold a side to steer or spin, and swipe up or down in the air to flip.</p>
-      <p><a href="versions/#downhill">Play every old version of Downhill</a></p>
-    </section>
-  </article>
-
-  <article class="surf">
-    <a class="play" href="down-the-line/" data-game="Down the Line">
-      <img src="pictures/down-the-line.jpg" width="1200" height="1200" alt="A surfer riding inside a green barrel wave at sunrise">
-      <span class="online" data-online="surf" hidden><span><b>0</b> playing now</span></span>
-      <h2>Down the Line</h2>
-      <p>Surf a sunrise bay, a glowing night reef and a thunderstorm. Ride barrels, launch big airs and survive a tsunami.</p>
-      <span class="go"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play Down the Line</span>
+    <a class="block game w1 p1" href="rooftop-rivals/" data-game="Rooftop Rivals" style="--side:#0b5a37;--deep:#0a4a30;--font:400 calc(var(--t)*0.86)/1 &quot;Dela Gothic One&quot;,&quot;Arial Black&quot;,sans-serif">
+      <img src="pictures/blocks/rooftop-rivals.jpg" width="900" height="900" alt="A curling shot on a green pitch, with the keeper diving for it">
+      <video data-src="pictures/blocks/rooftop-rivals.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <span class="top"><b class="tag">New</b><span class="online" data-online="football" hidden><span><b>0</b> playing</span></span></span>
+      <span class="low"><strong>Rooftop Rivals</strong><span class="about">Six-a-side football on a roof. Two players on one keyboard, or you against the computer.</span><span class="go"><svg width="14" height="16" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play</span></span>
     </a>
-    <section class="how" aria-label="Down the Line controls">
-      <h3>Down the Line controls</h3>
-      <dl>
-        <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Up or down the wave, or spin in the air</dd>
-        <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Faster or slower, or flip in the air</dd>
-        <dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Grab your board in the air</dd>
-        <dt><kbd>Space</kbd></dt><dd>Hold, then let go at the top to jump</dd>
-      </dl>
-      <p>On a phone, hold left to go up the wave and right to go down, and swipe up or down in the air to flip.</p>
-      <p><a href="versions/#down-the-line">Play every old version of Down the Line</a></p>
-    </section>
-  </article>
+    <a class="block game w1 p1" href="down-the-line/" data-game="Down the Line" style="--side:#064a55;--deep:#04333d;--font:400 calc(var(--t)*0.98)/1 Shrikhand,&quot;Arial Black&quot;,sans-serif">
+      <img src="pictures/blocks/down-the-line.jpg" width="900" height="900" alt="A surfer in a red top crouching inside a green barrel wave">
+      <video data-src="pictures/blocks/down-the-line.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <span class="top"><span class="online" data-online="surf" hidden><span><b>0</b> playing</span></span></span>
+      <span class="low"><strong>Down the Line</strong><span class="about">Surf a sunrise bay, a glowing reef and a thunderstorm. Ride barrels and survive a tsunami.</span><span class="go"><svg width="14" height="16" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play</span></span>
+    </a>
+    <a class="block extra olds w2 p1" href="versions/">
+      <span class="fan" aria-hidden="true"><img src="pictures/versions/downhill-1.jpg" alt="" loading="lazy" width="640" height="360"><img src="pictures/versions/down-the-line-1.jpg" alt="" loading="lazy" width="640" height="360"><img src="pictures/versions/downhill-now.jpg" alt="" loading="lazy" width="640" height="360"></span>
+      <span class="low"><strong>Old versions</strong><span>49 of them, all playable</span></span>
+    </a>
+    <button class="block extra luck w2 p1" id="luck" type="button">
+      <svg class="dice" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(12 50 50)"><rect x="12" y="20" width="76" height="76" rx="18" fill="#a8201c"/><rect x="12" y="10" width="76" height="76" rx="18" fill="#ff4b3a"/><g fill="#fff"><circle cx="32" cy="30" r="8"/><circle cx="68" cy="30" r="8"/><circle cx="50" cy="48" r="8"/><circle cx="32" cy="66" r="8"/><circle cx="68" cy="66" r="8"/></g></g></svg>
+      <span class="low"><strong>Surprise me</strong><span>Starts any game</span></span>
+    </button>
+  </div>
 </main>
 
+<section class="how" id="controls" aria-labelledby="howH">
+  <h2 id="howH">Controls</h2>
+  <div class="cards">
+    <section class="card" style="--side:#5b1f73;--deep:#35105a;--font:italic 800 calc(30px*1.35)/.86 &quot;Barlow Condensed&quot;,Impact,sans-serif">
+      <h3>Downhill</h3>
+      <dl><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Steer, or spin in the air</dd><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Flip in the air</dd><dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Grab your skis or board</dd><dt><kbd>Space</kbd></dt><dd>Hold, then let go at an edge to jump</dd></dl>
+      <p>On a phone, hold a side to steer or spin, and swipe up or down in the air to flip.</p>
+    </section>
+    <section class="card" style="--side:#0b5a37;--deep:#0a4a30;--font:400 calc(30px*0.86)/1 &quot;Dela Gothic One&quot;,&quot;Arial Black&quot;,sans-serif">
+      <h3>Rooftop Rivals</h3>
+      <dl><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Player 1 runs</dd><dt><kbd>F</kbd><kbd>G</kbd><kbd>Space</kbd></dt><dd>Player 1 passes, shoots, sprints</dd><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>Player 2 runs</dd><dt><kbd>K</kbd><kbd>L</kbd><kbd>J</kbd></dt><dd>Player 2 passes, shoots, sprints</dd></dl>
+      <p>Hold shoot for more power. On a phone you play against the computer, with buttons on the screen.</p>
+    </section>
+    <section class="card" style="--side:#064a55;--deep:#04333d;--font:400 calc(30px*0.98)/1 Shrikhand,&quot;Arial Black&quot;,sans-serif">
+      <h3>Down the Line</h3>
+      <dl><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Up or down the wave, or spin in the air</dd><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Faster or slower, or flip in the air</dd><dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Grab your board in the air</dd><dt><kbd>Space</kbd></dt><dd>Hold, then let go at the top to jump</dd></dl>
+      <p>On a phone, hold left to go up the wave and right to go down, and swipe up or down in the air to flip.</p>
+    </section>
+  </div>
+</section>
+
 <footer>
-  <p><b data-name>Near Miss Arcade</b> is the home of free 3D browser games at nearmissarcade.com.</p>
-  <p>Free to play, nothing to install. Scores are saved in your browser, and in your account if you make one.</p>
+  <p><b data-name>Near Miss Arcade</b> is free to play at nearmissarcade.com.</p>
+  <p>Scores are saved in your browser. An account also keeps your Downhill and Down the Line scores.</p>
 </footer>
 <script src="name.js"></script>
+<script src="wall.js"></script>
 <script>
 // Get Downhill ready while people look at this page, so it opens at once. Skipped when someone is saving data.
 addEventListener("load", () => setTimeout(() => {

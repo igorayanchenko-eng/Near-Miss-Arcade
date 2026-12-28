@@ -123,7 +123,7 @@ window.account = (() => {
   const LOOK = {
     ski:{round:"18px", panel:"#1d1140", ink:"#fff", soft:"#d9d0f0", quiet:"#ffffff1f", edge:"#ffffff70", field:"#0004", hot:"#ff7a3c", hotInk:"#2a0d02", ring:"#ffd27a", bad:"#ffb3a0", title:'italic 800 42px/.95 "Barlow Condensed",Impact,sans-serif', font:"Barlow", chip:"#1d1140b8", corner:"10px"},
     surf:{round:"26px", panel:"#fff", ink:"#04303c", soft:"#2f5662", quiet:"#d8f1f0", edge:"#04303c80", field:"#fff", hot:"#ff5b45", hotInk:"#2b0500", ring:"#ff5b45", bad:"#b3200c", title:'400 32px/1.08 Shrikhand,"Arial Black",sans-serif', font:"Figtree", chip:"#04303cc4", corner:"10px"},
-    home:{round:"18px", panel:"#2a1758", ink:"#fff", soft:"#d9d0f0", quiet:"#ffffff1f", edge:"#ffffff70", field:"#0004", hot:"#ff7a3c", hotInk:"#1d1140", ring:"#fff", bad:"#ffb3a0", title:"700 28px/1.15 Figtree,system-ui,sans-serif", font:"Figtree", chip:"none", corner:"10px"}
+    home:{round:"22px", panel:"#24104a", ink:"#fff", soft:"#d9d0f0", quiet:"#ffffff1f", edge:"#ffffff70", field:"#0004", hot:"#ffc72e", hotInk:"#24104a", ring:"#fff", bad:"#ffb3a0", title:"400 26px/1.15 'Dela Gothic One','Arial Black',sans-serif", font:"Figtree", chip:"none", chipInk:"inherit", corner:"10px"}
   }[at];
   const css = document.createElement("style"); css.textContent = `
     #account{${Object.entries(LOOK).map(([k,v]) => `--a-${k}:${v}`).join(";")};box-sizing:border-box;width:min(430px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:26px;overflow:auto;border:0;border-radius:var(--a-round);background:var(--a-panel);color:var(--a-ink);font:500 17px/1.4 var(--a-font),system-ui,sans-serif;text-align:left;text-shadow:none;box-shadow:0 20px 70px #0008;touch-action:auto}
@@ -143,7 +143,7 @@ window.account = (() => {
     #account .bad{font-weight:700;color:var(--a-bad)}#account .bad:empty{display:none}
     #account .code{padding:14px 8px;border-radius:12px;background:var(--a-quiet);text-align:center;font:700 clamp(20px,6.4vw,27px)/1.2 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;user-select:all;-webkit-user-select:all}
     #account :focus-visible{outline:3px solid var(--a-ring);outline-offset:2px}#account h2:focus-visible{outline:none}
-    #accountChip{display:flex;align-items:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 16px;border:0;border-radius:${LOOK.corner};background:${LOOK.chip};color:#fff;font:700 16px/1 ${LOOK.font},system-ui,sans-serif;cursor:pointer;text-shadow:none}
+    #accountChip{display:flex;align-items:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 16px;border:0;border-radius:${LOOK.corner};background:${LOOK.chip};color:${LOOK.chipInk||"#fff"};font:700 16px/1 ${LOOK.font},system-ui,sans-serif;cursor:pointer;text-shadow:none}
     #accountChip[hidden]{display:none}#accountChip:hover span{text-decoration:underline}#accountChip svg{flex:none}#accountChip span{line-height:1.3;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     ${inGame ? `#corner{position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));display:flex;gap:8px}#menu #corner #allGames{position:static}
     @media(max-width:640px){#corner{gap:6px;right:max(14px,env(safe-area-inset-right))}#corner #accountChip{padding:0 12px}#corner #accountChip span{max-width:4.6em}#menu #corner #allGames{padding:0 12px}}
@@ -171,7 +171,7 @@ window.account = (() => {
   const SEE = '<label class="tick"><input type="checkbox" id="see">Show password</label>', BAD = '<p class="bad" role="alert"></p>';
   const nice = code => code.replace(/(.{4})(?=.)/g,"$1-");
   const VIEWS = {
-    gate:() => `<h2 tabindex="-1">Who's ${{ski:"riding",surf:"surfing",home:"playing"}[at]}?</h2><p>An account keeps your scores, gear and outfits on any computer or phone. One account works in both games.</p>
+    gate:() => `<h2 tabindex="-1">Who's ${{ski:"riding",surf:"surfing",home:"playing"}[at]}?</h2><p>An account keeps your scores, gear and outfits on any computer or phone. One account works in Downhill and Down the Line.</p>
       <button class="main" type="button" data-go="signup">Create account</button><button type="button" data-go="login">Log in</button><button type="button" data-do="guest">${verb} as guest</button><p class="small">A guest's scores stay in this browser only.</p>`,
     signup:() => `<h2>Create account</h2>${field("username","Username",NAME,"3 to 16 letters or numbers. Don't use your real name.")}${field("password","Password",PASSWORD+' autocomplete="new-password" minlength="8"',"At least 8 characters. Don't reuse one from another site.")}${SEE}
       ${played() ? "<p>The scores and gear you already have in this browser go into your account.</p>" : ""}${BAD}<button class="main">Create account</button><div class="two"><button type="button" data-go="login">Log in instead</button><button type="button" data-do="guest">${verb} as guest</button></div>
@@ -182,7 +182,7 @@ window.account = (() => {
     code:() => `<h2 tabindex="-1">Save your recovery code</h2><p>If you forget your password, this code is the only way back into your account. Write it down or take a picture of it.</p><p class="code"></p><div class="two"><button type="button" data-do="copy">Copy</button><button class="main" type="button" data-do="kept">I saved it</button></div>`,
     account:() => `<h2 tabindex="-1" id="accountName"></h2><p id="accountSaved"></p>${BAD}<button class="main" type="button" data-do="close">Done</button><button type="button" data-do="logout">Log out</button><div class="two"><button type="button" data-go="change">Change password</button><button type="button" data-go="remove">Delete account</button></div>`,
     change:() => `<h2>Change password</h2><p>You also get a new recovery code, and other computers and phones are logged out.</p>${field("old","Password now",PASSWORD+' autocomplete="current-password"')}${field("password","New password",PASSWORD+' autocomplete="new-password" minlength="8"',"At least 8 characters")}${SEE}${BAD}<button class="main">Save new password</button><button type="button" data-go="account">Back</button>`,
-    remove:() => `<h2>Delete account?</h2><p>This deletes your username and everything saved in your account, in both games. It can't be undone.</p>${field("password","Password",PASSWORD+' autocomplete="current-password"')}${SEE}${BAD}<button class="main">Delete for good</button><button type="button" data-go="account">Keep my account</button>`
+    remove:() => `<h2>Delete account?</h2><p>This deletes your username and everything saved in your account, in every game. It can't be undone.</p>${field("password","Password",PASSWORD+' autocomplete="current-password"')}${SEE}${BAD}<button class="main">Delete for good</button><button type="button" data-go="account">Keep my account</button>`
   };
   let view = "", secret = "";
   function show(v) {

@@ -11,8 +11,8 @@ Anything starting with "~" is passed on to the other player as it is.
 To a player (JSON):     room, full, none, left, start, go, bye
 
 How many people are online, on a connection of its own (shared/online.js):
-From a page:            {"t":"on","at":"ski" | "surf" | "home"}    this visitor is looking at this page now
-To a page:              {"t":"online","all":5,"ski":2,"surf":1}   once, and to "home" again whenever a number changes
+From a page:            {"t":"on","at":"ski" | "surf" | "football" | "home"}    this visitor is looking at this page now
+To a page:              {"t":"online","all":5,"ski":2,"surf":1,"football":1}   once, and to "home" again whenever a number changes
 
 Everyone on the same slope or wave (a "crowd"), on a connection of its own:
 From a player:          {"t":"here","place":"ski-1","look":{...}}   and {"t":"away"}
@@ -32,7 +32,7 @@ ORIGINS = os.environ.get("ORIGINS", "https://nearmissarcade.com,https://www.near
 GAMES = ("ski", "surf")
 LETTERS = "BCDFGHJKLMNPQRSTVWXZ"      # no vowels, so a code is never a word
 MOST_PLAYERS, MOST_PER_ADDRESS = 2000, int(os.environ.get("PER_ADDRESS", 120))      # connections. Someone playing has two or three. A phone network or a school can share one address
-PAGES = ("home", "ski", "surf")
+PAGES = ("home", "ski", "surf", "football")
 MOST_PER_SECOND, LONGEST = 60, 2000   # messages from one player, and characters in one message
 LONGEST_SAVE = 16000                  # characters in a message with everything an account keeps
 ALONE = 30 * 60                       # seconds someone may wait by themselves
@@ -193,7 +193,7 @@ async def come_here(player, ask):
 
 
 def count():
-    return {"t": "online", "all": sum(map(len, online.values())), "ski": len(online["ski"]), "surf": len(online["surf"])}
+    return {"t": "online", "all": sum(map(len, online.values())), "ski": len(online["ski"]), "surf": len(online["surf"]), "football": len(online["football"])}
 
 
 async def look_at(player, page):
