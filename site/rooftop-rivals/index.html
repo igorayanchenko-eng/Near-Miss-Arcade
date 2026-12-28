@@ -143,6 +143,7 @@ const TUNE = {
   aimSpeed: 3.5,     // metres a second that the target moves while you hold a direction key during a shot
   aimMove: 1.1,      // the most it can move from where it was locked, in metres (the goal is 7.4 wide)
   curl: 4.2,         // the most a computer player's shot bends, in metres
+  overBar: .06,      // how many of the shots that miss go over the bar. the rest go wide
   offPost: .07, offPostCorner: .26, offBar: .13,   // how many good shots go in off the post (anywhere / aimed at a corner) and in off the crossbar
   gravity: 17,
   bounce: .58
@@ -242,7 +243,7 @@ function shoot(p, power, aimZ, free, late, S) {  // S = a shot a person aimed, s
       const corner = Math.abs(aimZ) > GW*.5, luck = Math.random(); tz = clamp(tz+rnd(-1,1)*(S ? lerp(.7,.12,a) : lerp(1.1,.25,a)),-GW+.4,GW-.4);
       if (luck < (corner ? TUNE.offPostCorner : TUNE.offPost)) { kiss = "post"; tz = Math.sign(tz || 1)*(GW-.17); } else if (pw > .25 && luck > 1-TUNE.offBar) { kiss = "bar"; up = GH-.12; }
     }
-    else if (Math.random() < .35) up = GH+rnd(.45,1.9);                                                              // over the bar
+    else if (Math.random() < TUNE.overBar) up = GH+rnd(.45,1.9);                                                              // over the bar
     else { const s = Math.abs(tz) > .4 ? Math.sign(tz) : Math.random() < .5 ? -1 : 1; tz = s*(GW+(Math.random() < .3 ? rnd(-.05,.25) : rnd(.4,lerp(3.4,1.6,a)))); }   // off the post or wide
   }
   // curl: the ball sets off towards (sx,sz) and is pulled sideways until it arrives at (tx,tz)
