@@ -92,7 +92,7 @@ try { if (matchMedia("(pointer:coarse)").matches && !matchMedia("(any-pointer:fi
   <button id="how">Controls and sound</button>
 </div></div>
 <div class="sheet" id="info" hidden><div class="card wide"><h2 id="infoH">Controls</h2><div id="keys"></div><p id="tips"></p>
-  <label id="volL">Sound<input type="range" id="vol" min="0" max="1" step=".05"></label><div class="two"><button id="quit">Leave match</button><button class="go" id="ok">Play</button></div></div></div>
+  <div class="two"><label id="volL">Sound<input type="range" id="vol" min="0" max="1" step=".05"></label><label id="musL">Music<input type="range" id="mus" min="0" max="1" step=".05"></label></div><div class="two"><button id="quit">Leave match</button><button class="go" id="ok">Play</button></div></div></div>
 <div id="draft" hidden><header><div><h2 id="turn"></h2><p id="rule"></p></div><button id="dBack">Back</button><button id="dAuto">Pick for me</button><button class="go" id="dGo" hidden>Kick off</button></header>
   <div id="cols"><aside id="sq0"></aside><div id="pool"></div><aside id="sq1"></aside></div></div>
 <div class="sheet" id="over" hidden><div class="card"><h2 id="who"></h2><div id="final"></div><div id="stats"></div><div class="two"><button id="toMenu">Menu</button><button id="redraft">New draft</button></div><button class="go" id="again">Rematch</button></div></div>
@@ -116,10 +116,11 @@ const TUNE = {
   tired: .17,        // how fast sprinting uses up energy
   rest: .13,         // how fast energy comes back
   reach: 1,          // how close you must be to take a loose ball
-  dive: .95,         // Diving: how fast they fly to the side (times the dive speed of the difficulty)
-  stretch: 1.4,      // how far a diving keeper reaches
-  diveSave: .9,      // Diving: chance that a full-stretch dive gets there in time
-  safe: .92,         // Catching: chance to stop a shot they get to, on Normal
+  dive: 1.6,         // Diving: how fast they fly to the side (times the dive speed of the difficulty)
+  stretch: 2,        // how far a diving keeper reaches
+  keeperPace: 1.4, // keepers step across their goal this much faster than others run
+  diveSave: .95,      // Diving: chance that a full-stretch dive gets there in time
+  safe: .95,         // Catching: chance to stop a shot they get to, on Normal
   hands: 21,         // Catching: the hardest shot they can hold on to instead of pushing it away
   recover: .42,      // Recovery: seconds on the ground after a dive
   slide: 9,          // Defending: speed of a slide tackle
@@ -140,8 +141,8 @@ const TUNE = {
   danger: 17,        // how close to goal the ball must be before a second defender comes to help
   roam: 6.5,         // how many metres players wander from the middle of their own area to get open
   passCone: 28,      // how many degrees off a teammate you can face and still pass straight to them
-  aimSpeed: 3.5,     // metres a second that the target moves while you hold a direction key during a shot
-  aimMove: 1.1,      // the most it can move from where it was locked, in metres (the goal is 7.4 wide)
+  aimSpeed: 7,       // metres a second that the target moves while you hold a direction key during a shot
+  aimMove: 3.2,      // the most the end can move from where it was locked, in metres (the goal is 13.2 wide)
   curl: 4.2,         // the most a computer player's shot bends, in metres
   overBar: .06,      // how many of the shots that miss go over the bar. the rest go wide
   offPost: .07, offPostCorner: .26, offBar: .13,   // how many good shots go in off the post (anywhere / aimed at a corner) and in off the crossbar
@@ -149,7 +150,7 @@ const TUNE = {
   bounce: .58
 };
 // the pitch, in metres: half length, half width, half goal width, goal height, goal depth, ball size
-const L = 30, W = 18, GW = 3.7, GH = 2.5, GD = 2, R = .27;
+const L = 30, W = 18, GW = 6.6, GH = 2.5, GD = 2, R = .27;
 
 // how clever the computer is
 const LEVEL = {
@@ -167,7 +168,7 @@ const TEAMS = [
   {name:"Pink Panthers",a:"#ff4f9a", b:"#26101c", s:"#26101c", k:"#ffe14d"}
 ];
 const KEY = "rooftop-rivals-1";
-let save = {mode:"two", level:"normal", teams:[0,1], map:"roof", mins:5, sound:.8, seen:{}, won:0};
+let save = {mode:"two", level:"normal", teams:[0,1], map:"roof", mins:5, sound:.8, music:.6, seen:{}, won:0};
 try { save = {...save, ...JSON.parse(localStorage.getItem(KEY)||"{}")}; } catch {}
 if (![3,5,8].includes(save.mins)) save.mins = 5;
 const store = () => { try { localStorage.setItem(KEY,JSON.stringify(save)); } catch {} };
@@ -249,7 +250,7 @@ function shoot(p, power, aimZ, free, late, S) {  // S = a shot a person aimed, s
   // curl: the ball sets off towards (sx,sz) and is pulled sideways until it arrives at (tx,tz)
   let sx = tx, sz = tz; if (S) { sx = S.sx; sz = S.sz+(free ? 0 : (tz-aimZ)*.7); }          // a person's shot bends the way they aimed it. a miss drifts off without a wild swerve
   else if (!free) { const l = hyp(tx-ball.x,tz-ball.z), side = Math.abs(tz) > .5 ? Math.sign(tz) : -Math.sign(ball.z) || 1; sz += Math.min(TUNE.curl,l*.24)*clamp(.35+.4*Math.abs(tz)/GW+.4*Math.abs(ball.z)/W+(side*ball.z < -2 ? .2 : 0),0,1.2)*(big ? .55 : 1)*side; }
-  const l = hyp(sx-ball.x,sz-ball.z) || 1, t = l/v; ball.bend = {x:2*(tx-sx)/t/t, z:2*(tz-sz)/t/t, t:t*1.02, id:ball.id};
+  const l = hyp(sx-ball.x,sz-ball.z) || 1, t = l/v; ball.bend = {x:2*(tx-sx)/t/t, z:2*(tz-sz)/t/t, t:t*1.02, id:ball.id, late:S ? 3/t : 0, age:0};   // late = hardly bends at first, and hooks at the end
   ball.vx = (sx-ball.x)/l*v; ball.vz = (sz-ball.z)/l*v; ball.vy = clamp((up-ball.y+.5*TUNE.gravity*t*t)/t,-2,11);
   ball.kiss = kiss ? {what:kiss, id:ball.id} : null; ball.shot = 1.9; ball.flash = big ? 1.4 : pw > .7 ? .5 : 0; ball.big = big; ball.pw = pw; p.lk = null;
   if (!free) M.stats[p.t].shots++;
@@ -296,7 +297,7 @@ function go(p, ax, az, fast, dt, face) {
   const l = hyp(ax,az); if (l > 1) { ax /= l; az /= l; }
   fast = fast && p.sta > .04 && l > .3 && !p.tiredOut; p.sta = clamp(p.sta+(fast ? -TUNE.tired : TUNE.rest)*dt,0,1); if (p.sta < .05) p.tiredOut = true; else if (p.sta > .25) p.tiredOut = false;
   const own = ball.own === p, human = p.h || M.humans.some(h => h && h.t === p.t);
-  const v = (fast ? TUNE.sprint : TUNE.run)*pace(p)*(own ? TUNE.withBall : 1)*(p.charge >= 0 ? .72 : 1)*(human ? 1 : brainOf(p).speed)*(!p.gk && ball.own && ball.own.t !== p.t ? chaseUp(p) : 1);
+  const v = (fast ? TUNE.sprint : TUNE.run)*pace(p)*(own ? TUNE.withBall : 1)*(p.charge >= 0 ? .72 : 1)*(p.gk && !own ? TUNE.keeperPace : 1)*(human ? 1 : brainOf(p).speed)*(!p.gk && ball.own && ball.own.t !== p.t ? chaseUp(p) : 1);
   const k = own ? 6 : 7.5; p.vx = ease(p.vx,ax*v,k,dt); p.vz = ease(p.vz,az*v,k,dt); p.fast = fast;
   const to = face !== undefined ? face : l > .15 ? Math.atan2(az,ax) : p.face;
   p.face = wrap(p.face+wrap(to-p.face)*(1-Math.exp(-(own?13:16)*dt)));
@@ -346,8 +347,8 @@ function steerAim(p, pad, dt) {                  // an arrow that was already do
 function planShot(p) {
   const k = p.lk, d = dirOf(p.t), c = Math.cos(k.a), s = Math.sin(k.a), b = k.bend;
   if (k.free === undefined) { const gx = d*L-ball.x; k.free = Math.abs(wrap(k.a-Math.atan2(-ball.z,gx))) > 1.25; k.spot = clamp(c*d > .15 ? ball.z+s/c*gx : Math.sign(s)*99,-GW*.8,GW*.8); }
-  if (k.free) { const x = ball.x+c*16, z = ball.z+s*16; return {free:true, sx:x+s*b, sz:z-c*b, ex:x-s*b, ez:z+c*b}; }
-  return {free:false, sx:d*L, sz:k.spot-b, ex:d*L, ez:k.spot+b};      // sets off a little to the other side, so that you can see it curve
+  if (k.free) { const x = ball.x+c*16, z = ball.z+s*16; return {free:true, sx:x, sz:z, ex:x-s*b, ez:z+c*b}; }
+  return {free:false, sx:d*L, sz:k.spot, ex:d*L, ez:k.spot+b};      // sets off at the locked spot, only the end of the path bends away
 }
 function aim(p, pad, power, late) { if (!p.lk) lockAim(p,pad); const S = planShot(p); p.lk = null; shoot(p,power,S.ez,S.free,late,S); }
 function swap(h) {
@@ -438,10 +439,10 @@ function keeper(p, dt) {
   }
   const t = ball.vx*d < -4 && !ball.own ? (gx+d*.7-ball.x)/ball.vx : 9;
   if (t > 0 && t < 1.3) {
-    const pz = ball.z+ball.vz*t+(ball.bend ? ball.bend.z*t*t*.4 : 0); p.react += dt;
+    const pz = ball.z+ball.vz*t+(ball.bend ? ball.bend.z*(ball.bend.late ? ball.bend.late*(ball.bend.age*t*t/2+t*t*t/6) : t*t/2)*.85 : 0); p.react += dt;
     if (Math.abs(pz) < GW+.7 && p.react > B.react) {
       const need = pz-p.z;
-      if (Math.abs(need) > .75 && t < .5 && p.cool <= 0) { p.dive = .55; p.diveS = Math.sign(need); p.diveV = clamp((Math.abs(need)-.55)/Math.max(t,.08),2,B.dive*TUNE.dive*times(p,"diving")); p.face = d > 0 ? 0 : Math.PI; tell("dive",p); return; }
+      if (Math.abs(need) > .75 && t < .6 && p.cool <= 0) { p.dive = .6; p.diveS = Math.sign(need); p.diveV = clamp((Math.abs(need)-.55)/Math.max(t,.08),2,B.dive*TUNE.dive*times(p,"diving")); p.face = d > 0 ? 0 : Math.PI; tell("dive",p); return; }
       return go(p,0,clamp(need*2.5,-1,1),true,dt,Math.atan2(ball.z-p.z,ball.x-p.x));
     }
   } else p.react = 0;
@@ -521,7 +522,7 @@ function moveBall(dt) {
     ball.vx = o.vx; ball.vz = o.vz; ball.vy = 0; ball.mx = ball.x-px; ball.mz = ball.z-pz; if (o.gk) return; return inGoal();
   }
   const px = ball.x, pz = ball.z; ball.glide = Math.max(0,ball.glide-dt);
-  const b = ball.bend; if (b) { if (b.id !== ball.id || ball.shot <= 0 || M.in || (b.t -= dt) <= 0) ball.bend = null; else { ball.vx += b.x*dt; ball.vz += b.z*dt; } }
+  const b = ball.bend; if (b) { if (b.id !== ball.id || ball.shot <= 0 || M.in || (b.t -= dt) <= 0) ball.bend = null; else { const k = b.late ? b.late*b.age : 1; b.age += dt; ball.vx += b.x*k*dt; ball.vz += b.z*k*dt; } }
   ball.vy -= TUNE.gravity*dt; ball.x += ball.vx*dt; ball.y += ball.vy*dt; ball.z += ball.vz*dt;
   if (ball.y < R) { ball.y = R; if (ball.vy < -1.6) { tell("bounce",-ball.vy); ball.vy *= -TUNE.bounce; ball.vx *= .93; ball.vz *= .93; } else ball.vy = 0; }
   if (ball.y <= R+.01) { const v = hyp(ball.vx,ball.vz), s = Math.max(0,v-(ball.glide > 0 ? SLOW : 1+.5*v)*dt)/(v || 1); ball.vx *= s; ball.vz *= s; }
@@ -643,8 +644,8 @@ function paintStands({c,block,m}) {
 }
 function paintLines({c,m}) {
   const all = w => { c.lineWidth = w; c.strokeStyle = m.line; c.strokeRect(-L+.09,-W+.09,2*L-.18,2*W-.18); oval(c,0,0,4.6); c.stroke(); c.strokeStyle = m.mid || m.line; c.beginPath(); c.moveTo(0,-W); c.lineTo(0,W); c.stroke(); c.strokeStyle = m.line;
-    for (const d of [-1,1]) { c.save(); c.beginPath(); c.rect(-L,-W,2*L,2*W); c.clip(); oval(c,d*L,0,8.6); c.stroke(); c.restore(); } };
-  if (m.glow) { c.globalAlpha = .16; all(.9); c.globalAlpha = .3; all(.45); c.globalAlpha = 1; } all(.16); c.fillStyle = m.line; oval(c,0,0,.24); c.fill(); for (const d of [-1,1]) { oval(c,d*(L-9.6),0,.19); c.fill(); }
+    for (const d of [-1,1]) { c.save(); c.beginPath(); c.rect(-L,-W,2*L,2*W); c.clip(); oval(c,d*L,0,10.8); c.stroke(); c.restore(); } };
+  if (m.glow) { c.globalAlpha = .16; all(.9); c.globalAlpha = .3; all(.45); c.globalAlpha = 1; } all(.16); c.fillStyle = m.line; oval(c,0,0,.24); c.fill(); for (const d of [-1,1]) { oval(c,d*(L-11.8),0,.19); c.fill(); }
 }
 function paintRoof({c,r,box,block}) {
   let sky = c.createLinearGradient(0,-BH/2,0,-17);
@@ -1003,7 +1004,7 @@ const GRADE = {star:"#ffbe1a",normal:"#2f7bff",weak:"#aeb2bd"}; // the ring show
 function drawRings(t) { eachPerson((p,c) => { g.save(); g.translate(p.x,at(p.z)); g.scale(1,TILT); const r = .78+Math.sin(t*5)*.03; g.strokeStyle = INK; g.lineWidth = .32; oval(g,0,0,r); g.stroke(); g.strokeStyle = GRADE[p.c.tier]; g.lineWidth = .2; g.stroke(); g.rotate(p.face); g.fillStyle = c; g.strokeStyle = INK; g.lineWidth = .08; g.beginPath(); g.moveTo(1.45,0); g.lineTo(1.04,-.33); g.lineTo(1.04,.33); g.closePath(); g.fill(); g.stroke(); g.restore();
   if (ball.own === p) { const q = passTarget(p,Math.cos(p.face),Math.sin(p.face)); if (q) { g.save(); g.translate(q.x,at(q.z)); g.scale(1,TILT); g.setLineDash([.42,.3]); g.lineDashOffset = -t*1.2; g.strokeStyle = c; g.lineWidth = .14; oval(g,0,0,.8); g.stroke(); g.restore(); } } }); }
 // while you hold shoot: a dotted line that shows how the shot will bend, and a target where it ends
-function drawAim(t) { eachPerson((p,c) => { if (p.charge < 0 || !p.lk || ball.own !== p) return; const S = planShot(p), P = u => [ball.x+(S.sx-ball.x)*u+(S.ex-S.sx)*u*u, ball.z+(S.sz-ball.z)*u+(S.ez-S.sz)*u*u], n = S.free ? 14 : clamp(Math.round(hyp(S.ex-ball.x,S.ez-ball.z)/1.1),8,34);
+function drawAim(t) { eachPerson((p,c) => { if (p.charge < 0 || !p.lk || ball.own !== p) return; const S = planShot(p), P = u => [ball.x+(S.sx-ball.x)*u+(S.ex-S.sx)*u*u*u, ball.z+(S.sz-ball.z)*u+(S.ez-S.sz)*u*u*u], n = S.free ? 14 : clamp(Math.round(hyp(S.ex-ball.x,S.ez-ball.z)/1.1),8,34);
   g.strokeStyle = INK; g.lineWidth = .1; g.fillStyle = c; for (let i = 0; i < n; i++) { const u = (i+part1(t*2.2))/n, q = P(u); if (u < .03) continue; g.globalAlpha = Math.min(1,u*5)*(S.free ? 1-u : 1); oval(g,q[0],at(q[1]),.17,.17*TILT+.02); g.stroke(); g.fill(); } g.globalAlpha = 1; if (S.free) return;
   const y = at(S.ez,.9), r = .5+Math.sin(t*8)*.05; for (const [w,k] of [[.3,INK],[.15,c]]) { g.strokeStyle = k; g.lineWidth = w; oval(g,S.ex,y,r); g.stroke(); g.beginPath(); for (const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) { g.moveTo(S.ex+a*r*.7,y+b*r*.7); g.lineTo(S.ex+a*r*1.45,y+b*r*1.45); } g.stroke(); } }); }
 function drawBars(t) { eachPerson((p,c,k) => {
@@ -1019,13 +1020,71 @@ function drawBits(dt) { for (const b of bits.at) if (b.l > 0) { b.l -= dt; const
 const scars = []; function drawScars(dt) { for (const p of M.ps) if (p.slide > 0) scars.push([p.x,p.z,3]); if (scars.length > 220) scars.splice(0,scars.length-220); for (const s of scars) { s[2] -= dt; if (s[2] <= 0) continue; g.fillStyle = `${MAP.turf[0]}${Math.round(Math.min(.3,s[2]*.15)*255).toString(16).padStart(2,"0")}`; oval(g,s[0],at(s[1]),.36,.26); g.fill(); } }
 </script>
 <script>
+// ---------- the music: every map has its own tune, played note by note, no sound files ----------
+// chords and tunes are steps of the scale. in a tune one sign is an eighth note: a number = a step (7 = one octave up), a = one step below the root, - = hold, . = rest
+const MAJ = [0,2,4,5,7,9,11], MIN = [0,2,3,5,7,8,10], FIRE = [0,1,4,5,7,8,10];
+const SONGS = {
+  roof:  {vol:0.88, bpm:112, root:60, sc:MAJ, lead:"brass", arp:"pluck", pad:.6, swing:.1, A:[0,4,5,3], a:"4-42.024 4-421-.. 2.20.570 5-35--..", B:[3,4,2,5], b:"5-757-5. 6-468-6. 6-4.2-4. 5--.0245", bass:"0..0..4.0..0.47.", k:"x..x..x...x.....", s:"....x.......x..x", h:"x.xxx.xxx.xxx.xx", echo:.16},
+  space: {vol:0.94, bpm:100, root:57, sc:MIN, lead:"soft", arp:"glass", pad:1, A:[0,5,2,6], a:"4---2-4- 5---2-0- 4---6-4- 3-----1-", B:[3,5,0,4], b:"7---5-3- 7---9-7- 7-4-2--- 6-4-1---", bass:"0...0...0.....7.", k:"x.......x.x.....", s:"....x.......x...", h:"..x...x...x...x.", echo:.42},
+  ice:   {vol:1.22, bpm:96, root:62, sc:MAJ, lead:"bell", arp:"glass", pad:.9, A:[0,2,3,4], a:"4.7.9.7. 6.4.2.4. 5.3.0.3. 4.6.8---", B:[5,3,0,4], b:"9.7.5.7. 7.5.3.5. 4.2.0.2. 1---4---", bass:"0.....0.4.......", k:"x.........x.....", s:"........x.......", h:"x...x.x.x...x.x.", echo:.36},
+  lava:  {vol:0.73, bpm:124, root:57, sc:FIRE, lead:"brass", arp:"pluck", pad:.7, A:[0,1,0,6], a:"0.012-1. 3-1.1-.. 4.432-1. 1-a.a-..", B:[3,1,0,1], b:"7-5.3-5. 5-3.1-3. 4-2.0-2. 1--.3-1.", bass:"0.00..0.0.00..4.", k:"x..x..x.x..x..x.", s:"....x.......x.xx", h:"..x...x...x...x.", drum:1, echo:.14},
+  reef:  {vol:1.07, bpm:100, root:60, sc:MAJ, lead:"steel", arp:"wood", pad:.5, swing:.14, A:[0,3,0,4], a:"42.4-7.4 5-35-3.. 42.0-2.4 1-4-6-4-", B:[3,0,4,0], b:"7-5-3-5- 4-2-0-2- 6-4-1-4- 2--0----", bass:"0.....0.4...7.4.", k:"x.......x.......", s:"......x.......x.", h:"x.xxx.xxx.xxx.xx", echo:.24},
+  garden:{vol:1.48, bpm:92, root:62, sc:MIN, lead:"koto", arp:"wood", pad:.8, A:[0,5,3,0], a:"4-5-4-2- 0---2-1- 5-4-0-1- 0-----..", B:[5,6,0,0], b:"7-5-7-9- 8---8-7- 7-5-4-5- 4-2-0---", bass:"0.......4.......", k:"x.....x.........", s:"........x.......", h:"....x.......x.x.", echo:.32},
+  cloud: {vol:1.05, bpm:88, root:65, sc:MAJ, lead:"flute", arp:"koto", pad:1, A:[0,5,3,4], a:"2---4-7- 9---7-5- 7-5-3-5- 4---1---", B:[3,4,2,5], b:"5---7-9- 8---6-4- 6---4-2- 5-----0-", bass:"0.......4...0...", k:"x.......x.......", s:"........x.......", h:"x...x...x...x...", echo:.34},
+  neon:  {vol:0.88, bpm:116, root:57, sc:MIN, lead:"saw", arp:"glass", pad:.9, A:[5,6,0,0], a:"7-7.5-4. 6-6.8-6. 7---4-2- 4-2-0-..", B:[3,4,5,6], b:"7-5-3-5- 8-6-4-6- 9-7-5-7- 8---6---", bass:"0.0.0.0.0.0.0.7.", k:"x...x...x...x...", s:"....x.......x...", h:"..x...x...x...x.", echo:.28}
+};
+// parts of a song, four bars each: which chords, tune on, broken chords on, drums on
+const FORM = [["A",0,1,1],["A",1,0,1],["A",1,1,1],["B",1,0,1],["A",1,1,1],["B",1,1,1],["A",0,1,0]];
+const hz = m => 440*2**((m-69)/12), stepOf = (s, n) => s.root+s.sc[((n%7)+7)%7]+12*Math.floor(n/7);
+function startSong(c, out, id) { // one bus for each song, so that the old one can fade while the new one starts
+  const s = SONGS[id] || SONGS.roof, bus = c.createGain(), dry = c.createGain(), drums = c.createGain(), echo = c.createDelay(1), back = c.createGain(), dark = c.createBiquadFilter();
+  bus.gain.value = s.vol; bus.connect(out); dry.connect(bus); drums.connect(bus); echo.delayTime.value = 45/s.bpm; back.gain.value = .34; dark.type = "lowpass"; dark.frequency.value = 2400;
+  const send = c.createGain(); send.gain.value = s.echo; send.connect(echo); echo.connect(dark); dark.connect(back); back.connect(echo); dark.connect(bus);
+  const n = c.createBuffer(1,c.sampleRate,c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1;
+  return {c, s, id, bus, dry, drums, send, noise:n, step:0, next:c.currentTime+.08};
+}
+function note(P, t, m, len, vol, kind, wet=true) {
+  const c = P.c, g = c.createGain(), f = hz(m), osc = (type,fr,v,det=0) => { const o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.value = fr; o.detune.value = det; a.gain.value = v; o.connect(a); o.start(t); o.stop(end); a.connect(lp); return o; };
+  const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6000; lp.connect(g); g.connect(P.dry); if (wet) g.connect(P.send);
+  const plucked = {pluck:.22, glass:.5, bell:1.1, steel:.55, wood:.2, koto:.8}[kind], end = t+(plucked ? plucked*1.3 : len+.16);
+  g.gain.setValueAtTime(0,t);
+  if (plucked) { g.gain.linearRampToValueAtTime(vol,t+.004); g.gain.exponentialRampToValueAtTime(.0004,end); }
+  else { const up = {pad:.25, flute:.06, soft:.05}[kind] || .015; g.gain.linearRampToValueAtTime(vol,t+Math.min(up,len*.5)); g.gain.setValueAtTime(vol*.85,t+len*.8); g.gain.linearRampToValueAtTime(0,end); }
+  if (kind === "pluck") { osc("square",f,.4); osc("triangle",f,.6); lp.frequency.setValueAtTime(3200,t); lp.frequency.exponentialRampToValueAtTime(500,end); }
+  else if (kind === "glass") { osc("triangle",f,.7); osc("sine",f*2,.3); }
+  else if (kind === "bell") { osc("sine",f,.7); osc("sine",f*2.76,.12); osc("sine",f*2,.22); }
+  else if (kind === "steel") { osc("sine",f,.7); osc("sine",f*2,.35,4); osc("sine",f*3,.12); }
+  else if (kind === "wood") { osc("sine",f,.85); osc("sine",f*4,.15); }
+  else if (kind === "koto") { osc("sawtooth",f,.5); osc("triangle",f,.5); lp.frequency.setValueAtTime(4200,t); lp.frequency.exponentialRampToValueAtTime(600,end); }
+  else if (kind === "brass") { osc("sawtooth",f,.45,-6); osc("sawtooth",f,.45,6); lp.frequency.setValueAtTime(700,t); lp.frequency.linearRampToValueAtTime(2300,t+.05); lp.frequency.linearRampToValueAtTime(1200,end); }
+  else if (kind === "saw") { osc("sawtooth",f,.4,-9); osc("sawtooth",f,.4,9); osc("square",f/2,.15); lp.frequency.value = 2200; }
+  else if (kind === "flute" || kind === "soft") { const o = osc("triangle",f,.8), l = c.createOscillator(), v = c.createGain(); osc("sine",f*2,.15); l.frequency.value = 5; v.gain.value = f*.006; l.connect(v); v.connect(o.frequency); l.start(t+.1); l.stop(end); }
+  else if (kind === "bass") { osc("triangle",f,.8); osc("sawtooth",f,.25); lp.frequency.value = 650; }
+  else { osc("sawtooth",f,.35,-7); osc("sawtooth",f,.35,7); lp.frequency.value = 850; }   // pad
+}
+function hit(P, t, kind, vol) {
+  const c = P.c, g = c.createGain(); g.connect(P.drums); g.gain.setValueAtTime(vol,t);
+  if (kind === "kick" || kind === "tom") { const o = c.createOscillator(), lo = kind === "tom" ? 62 : 44, len = kind === "tom" ? .4 : .2; o.frequency.setValueAtTime(lo*2.9,t); o.frequency.exponentialRampToValueAtTime(lo,t+.09); g.gain.exponentialRampToValueAtTime(.0005,t+len); o.connect(g); o.start(t); o.stop(t+len); return; }
+  const n = c.createBufferSource(), f = c.createBiquadFilter(), len = kind === "hat" ? .045 : .15; n.buffer = P.noise; f.type = kind === "hat" ? "highpass" : "bandpass"; f.frequency.value = kind === "hat" ? 7500 : 1900; f.Q.value = .7;
+  g.gain.exponentialRampToValueAtTime(.0005,t+len); n.connect(f); f.connect(g); n.start(t,Math.random()*.7); n.stop(t+len);
+}
+function playStep(P, n, t0) { // one sixteenth note
+  const s = P.s, six = 15/s.bpm, bar = Math.floor(n/16), i = n%16, [part,tune,arp,beat] = FORM[Math.floor(bar/4)%FORM.length], root = s[part][bar%4], t = t0+(i%2 ? s.swing||0 : 0)*six;
+  if (i === 0) for (const k of [0,2,4]) { let m = stepOf(s,root+k); while (m > 68) m -= 12; while (m < 56) m += 12; note(P,t,m,six*15.5,.05*s.pad,"pad",false); }
+  const b = s.bass[i]; if (b !== "." && (beat || i === 0)) { let m = stepOf(s,root); while (m > 47) m -= 12; note(P,t,m+(b === "7" ? 12 : b === "4" ? stepOf(s,root+4)-stepOf(s,root) : 0),six*1.7,.2,"bass",false); }
+  if (tune && i%2 === 0) { const line = (part === "A" ? s.a : s.b).split(" ").join(""), at = bar%4*8+i/2, ch = line[at]; if (ch !== "." && ch !== "-") { let len = 1; while (at+len < 32 && line[at+len] === "-") len++; const k = ch === "a" ? -1 : +ch; note(P,t,stepOf(s,k)+(s.root < 60 ? 12 : 0),six*2*len*.92,{bell:.15, steel:.14, koto:.15, flute:.14, soft:.14, saw:.075, brass:.085}[s.lead],s.lead); } }
+  if (arp && i%2 === 0) note(P,t,stepOf(s,root+[0,2,4,7,4,2,4,2][i/2])+(s.root < 60 ? 12 : 0),six*1.5,tune ? .032 : .06,s.arp);
+  if (beat) { const fill = bar%4 === 3 && i >= 12; if (s.k[i] === "x") hit(P,t,s.drum ? "tom" : "kick",.34); if (s.s[i] === "x" || fill && i%2 === 0) hit(P,t,"snare",i%8 === 4 || i === 8 ? .16 : .07); if (s.h[i] === "x") hit(P,t,"hat",i%4 ? .03 : .05); }
+}
+function runMusic(P, ahead) { while (P.next < P.c.currentTime+ahead) { playStep(P,P.step++,P.next); P.next += 15/P.s.bpm; } }
+</script>
+<script>
 // ---------- every sound is made here, no sound files ----------
 const S = {c:null};
 function wake() { if (S.c) { if (S.c.state === "suspended") S.c.resume(); return; } try {
   const c = S.c = new (window.AudioContext||window.webkitAudioContext)(), lim = c.createDynamicsCompressor(); S.out = c.createGain(); S.out.gain.value = save.sound*.9; S.out.connect(lim); lim.connect(c.destination);
   const n = S.noise = c.createBuffer(1,c.sampleRate*3,c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1;
-  S.crowd = c.createGain(); S.crowd.gain.value = 0; S.crowd.connect(S.out);                  // the murmur of the crowd never stops
-  for (const [f,q,g] of [[420,.8,.5],[950,1.1,.3],[1900,1.4,.1]]) { const s = c.createBufferSource(); s.buffer = n; s.loop = true; s.playbackRate.value = rnd(.8,1.1); const b = c.createBiquadFilter(); b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; const v = c.createGain(); v.gain.value = g; const lo = c.createOscillator(), lg = c.createGain(); lo.frequency.value = rnd(.15,.5); lg.gain.value = g*.35; lo.connect(lg); lg.connect(v.gain); lo.start(); s.connect(b); b.connect(v); v.connect(S.crowd); s.start(); }
+  S.music = c.createGain(); S.music.gain.value = 0; S.music.connect(lim);
 } catch { S.c = null; } }
 function tone(f0, f1, len, vol, type="sine", at=0) { if (!S.c) return; const c = S.c, t = c.currentTime+at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+len); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.004); g.gain.exponentialRampToValueAtTime(.0005,t+len); o.connect(g); g.connect(S.out); o.start(t); o.stop(t+len+.02); }
 function hiss(f, q, len, vol, type="bandpass", at=0, rise=.003) { if (!S.c) return; const c = S.c, t = c.currentTime+at, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = S.noise; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol,t+rise); g.gain.exponentialRampToValueAtTime(.0005,t+len); s.connect(b); b.connect(g); g.connect(S.out); s.start(t,rnd(1.5)); s.stop(t+len+.02); }
@@ -1042,9 +1101,12 @@ const snd = {
   ooh: () => { hiss(480,1.6,1,.5,"bandpass",.05,.16); tone(330,210,.8,.05,"sawtooth",.08); tone(290,190,.8,.05,"sawtooth",.1); },
   horn: () => { for (const f of [233,294,349]) tone(f,f,1,.09,"sawtooth"); }, tick: () => tone(700,900,.05,.12,"triangle"), pop: () => tone(520,1040,.12,.16,"triangle")
 };
-let clapT = 0;
-function murmur(dt, on) { if (!S.c) return; S.out.gain.value = save.sound*.9; const near = clamp((Math.abs(ball.x)-6)/14,0,1); S.crowd.gain.value = ease(S.crowd.gain.value,on ? .2+near*.26 : .07,2,dt);
-  if (on && M.state === "play") { clapT += dt; if (clapT > 9) { clapT = rnd(-6,0); for (const b of [0,.5,1,1.25,1.5,2,2.5,3,3.25,3.5]) { hiss(1700,1.2,.07,.1,"bandpass",b*.62); tone(95,60,.12,.12,"sine",b*.62); } } } }
+function background(dt, on) { // the music. quieter in menus and on pause, and it steps back a moment for a goal
+  if (!S.c) return; const c = S.c; S.out.gain.value = save.sound*.9; S.music.gain.value = ease(S.music.gain.value,save.music*(!on ? .6 : M.state === "goal" ? .55 : 1),4,dt);
+  if (c.state !== "running") return; if (S.song && S.song.id !== MAP.id) { const old = S.song; old.bus.gain.setTargetAtTime(0,c.currentTime,.15); setTimeout(() => old.bus.disconnect(),1500); S.song = null; }
+  if (!S.song) S.song = startSong(c,S.music,MAP.id); if (S.song.next < c.currentTime) S.song.next = c.currentTime+.05;     // after a hidden tab: go on from here
+  runMusic(S.song,.3);
+}
 </script>
 <script>
 // ---------- keys, menu, scoreboard, camera and the main loop ----------
@@ -1135,17 +1197,17 @@ function draftKey(e) {                           // the player whose turn it is 
 // ---------- controls and pause screen ----------
 let first = false;
 function openInfo(title, isStart=false) {
-  first = isStart; sheet = "info"; paused = !M.demo; down.clear(); touch.x = touch.z = 0; touch.shoot = touch.sprint = false; $("infoH").textContent = title; $("info").hidden = false; $("quit").hidden = M.demo; $("ok").textContent = isStart ? "Pick players" : M.demo ? "Done" : "Keep playing"; $("vol").value = save.sound;
+  first = isStart; sheet = "info"; paused = !M.demo; down.clear(); touch.x = touch.z = 0; touch.shoot = touch.sprint = false; $("infoH").textContent = title; $("info").hidden = false; $("quit").hidden = M.demo; $("ok").textContent = isStart ? "Pick players" : M.demo ? "Done" : "Keep playing"; $("vol").value = save.sound; $("mus").value = save.music;
   const ai = save.mode === "ai", k = (...a) => a.map(x => `<kbd>${x}</kbd>`).join(""), box = (n,c,mv,p,s,r) => `<div class="ks" style="--c:var(--${c})"><h3>${n}</h3><div><span>${mv}</span><p>Run</p></div><div><span>${r}</span><p>Sprint</p></div><div><span>${p}</span><p>Pass, hold for a harder pass. Without the ball: change player</p></div><div><span>${s}</span><p>Hold for power, bend it a little with your direction keys, let go to shoot. Without the ball: slide tackle</p></div></div>`;
   const arrows = k("&#8592;","&#8593;","&#8595;","&#8594;");
   $("keys").innerHTML = ai ? (touch.on ? `<div class="ks" style="--c:var(--p1)"><h3>On this screen</h3><p style="grid-column:1/-1">Run with the stick on the left. Pass, Shoot and Sprint are on the right. Hold Shoot or Pass for more power. Without the ball, Pass changes player and Shoot is a slide tackle.</p></div>` : box("You","p1",k("W","A","S","D")+"<br>or "+arrows,k("K")+" or "+k("F"),k("L")+" or "+k("G"),k("J")+" or "+k("Space")).replace("ks","ks solo")) : box("Player 1","p1",k("W","A","S","D"),k("F"),k("G"),k("Space"))+box("Player 2","p2",arrows,k("K"),k("L"),k("J"));
-  $("tips").textContent = "Passes go the way your player faces. The teammate with the dashed ring gets the ball. Your circle is gold for an all-star, blue for normal, gray for lackluster. To shoot, hold the button: your direction locks. So face the part of the goal you want first. While you hold, your direction keys bend the shot a little to that side. Let go to shoot. Harder shots miss more often, and a better Accuracy helps. Fill the bar and let go within 2 seconds for a power shot. Hold longer and it goes off weakly. "+(ai ? "You attack to the right." : "Player 1 attacks to the right, player 2 to the left.");
+  $("tips").textContent = "Passes go the way your player faces. The teammate with the dashed ring gets the ball. Your circle is gold for an all-star, blue for normal, gray for lackluster. To shoot, hold the button: your direction locks. So face the part of the goal you want first. While you hold, your direction keys curve the end of the shot to that side. Let go to shoot. Harder shots miss more often, and a better Accuracy helps. Fill the bar and let go within 2 seconds for a power shot. Hold longer and it goes off weakly. "+(ai ? "You attack to the right." : "Player 1 attacks to the right, player 2 to the left.");
   $("ok").focus({preventScroll:true});
 }
 function closeInfo() { $("info").hidden = true; sheet = null; paused = false; down.clear(); hits.clear(); if (first) { first = false; openDraft(); } }
 $("how").onclick = () => { wake(); openInfo("Controls"); }; $("ok").onclick = () => { wake(); closeInfo(); }; $("quit").onclick = toMenu; $("toMenu").onclick = toMenu; $("again").onclick = () => { snd.pop(); start(M.squads); };
 $("redraft").onclick = () => { snd.pop(); openDraft(); };
-$("pauseB").onclick = () => { if (playing()) openInfo("Paused"); }; $("vol").oninput = e => { save.sound = +e.target.value; store(); wake(); snd.tick(); };
+$("pauseB").onclick = () => { if (playing()) openInfo("Paused"); }; $("vol").oninput = e => { save.sound = +e.target.value; store(); wake(); snd.tick(); }; $("mus").oninput = e => { save.music = +e.target.value; store(); wake(); };
 
 // ---------- touch screen ----------
 touch.on = matchMedia("(pointer:coarse)").matches && !matchMedia("(any-pointer:fine)").matches;
@@ -1216,7 +1278,7 @@ function frame(dt) {
     if (M.state === "end" && !M.demo && sheet !== "over") { endT += dt; if (endT > 2.4) showEnd(); } else endT = 0;
   }
   const gdt = run ? dt*M.slow : 0; if (run) { for (const o of bodies) pose(o,gdt,clockT); moveBallLook(gdt); for (const d of [-1,1]) goals[d].b = ease(goals[d].b,0,5,dt); camera(dt,clockT); draw(gdt,clockT); }
-  hud(); murmur(dt,!M.demo && run);
+  hud(); background(dt,!M.demo && run);
 }
 function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05,(t-lastT)/1000); lastT = t; if (dt > 0) frame(dt); }
 size(); toMenu(); thumbs(); camera(0,0,true); $("load").hidden = true; if (!window.TEST) requestAnimationFrame(t => { lastT = t; loop(t); });
