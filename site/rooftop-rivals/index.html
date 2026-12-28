@@ -116,11 +116,11 @@ const TUNE = {
   tired: .17,        // how fast sprinting uses up energy
   rest: .13,         // how fast energy comes back
   reach: 1,          // how close you must be to take a loose ball
-  dive: 1.6,         // Diving: how fast they fly to the side (times the dive speed of the difficulty)
-  stretch: 2,        // how far a diving keeper reaches
-  keeperPace: 1.4, // keepers step across their goal this much faster than others run
-  diveSave: .95,      // Diving: chance that a full-stretch dive gets there in time
-  safe: .95,         // Catching: chance to stop a shot they get to, on Normal
+  dive: 1,           // Diving: how fast they fly to the side (times the dive speed of the difficulty)
+  stretch: 1.3,      // how far a diving keeper reaches
+  keeperPace: 1.05, // keepers step across their goal this much faster than others run
+  diveSave: .9,      // Diving: chance that a full-stretch dive gets there in time
+  safe: .92,         // Catching: chance to stop a shot they get to, on Normal
   hands: 21,         // Catching: the hardest shot they can hold on to instead of pushing it away
   recover: .42,      // Recovery: seconds on the ground after a dive
   slide: 9,          // Defending: speed of a slide tackle
@@ -141,8 +141,8 @@ const TUNE = {
   danger: 17,        // how close to goal the ball must be before a second defender comes to help
   roam: 6.5,         // how many metres players wander from the middle of their own area to get open
   passCone: 28,      // how many degrees off a teammate you can face and still pass straight to them
-  aimSpeed: 7,       // metres a second that the target moves while you hold a direction key during a shot
-  aimMove: 3.2,      // the most the end can move from where it was locked, in metres (the goal is 13.2 wide)
+  aimSpeed: 5,       // metres a second that the target moves while you hold a direction key during a shot
+  aimMove: 2,        // the most the end can move from where it was locked, in metres (the goal is 6.6 wide)
   curl: 4.2,         // the most a computer player's shot bends, in metres
   overBar: .06,      // how many of the shots that miss go over the bar. the rest go wide
   offPost: .07, offPostCorner: .26, offBar: .13,   // how many good shots go in off the post (anywhere / aimed at a corner) and in off the crossbar
@@ -150,7 +150,7 @@ const TUNE = {
   bounce: .58
 };
 // the pitch, in metres: half length, half width, half goal width, goal height, goal depth, ball size
-const L = 30, W = 18, GW = 6.6, GH = 2.5, GD = 2, R = .27;
+const L = 30, W = 18, GW = 3.3, GH = 2.5, GD = 2, R = .27;
 
 // how clever the computer is
 const LEVEL = {
@@ -644,8 +644,8 @@ function paintStands({c,block,m}) {
 }
 function paintLines({c,m}) {
   const all = w => { c.lineWidth = w; c.strokeStyle = m.line; c.strokeRect(-L+.09,-W+.09,2*L-.18,2*W-.18); oval(c,0,0,4.6); c.stroke(); c.strokeStyle = m.mid || m.line; c.beginPath(); c.moveTo(0,-W); c.lineTo(0,W); c.stroke(); c.strokeStyle = m.line;
-    for (const d of [-1,1]) { c.save(); c.beginPath(); c.rect(-L,-W,2*L,2*W); c.clip(); oval(c,d*L,0,10.8); c.stroke(); c.restore(); } };
-  if (m.glow) { c.globalAlpha = .16; all(.9); c.globalAlpha = .3; all(.45); c.globalAlpha = 1; } all(.16); c.fillStyle = m.line; oval(c,0,0,.24); c.fill(); for (const d of [-1,1]) { oval(c,d*(L-11.8),0,.19); c.fill(); }
+    for (const d of [-1,1]) { c.save(); c.beginPath(); c.rect(-L,-W,2*L,2*W); c.clip(); oval(c,d*L,0,8.6); c.stroke(); c.restore(); } };
+  if (m.glow) { c.globalAlpha = .16; all(.9); c.globalAlpha = .3; all(.45); c.globalAlpha = 1; } all(.16); c.fillStyle = m.line; oval(c,0,0,.24); c.fill(); for (const d of [-1,1]) { oval(c,d*(L-9.6),0,.19); c.fill(); }
 }
 function paintRoof({c,r,box,block}) {
   let sky = c.createLinearGradient(0,-BH/2,0,-17);
