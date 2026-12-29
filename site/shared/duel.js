@@ -44,6 +44,7 @@
     #chatNew{display:grid;gap:4px;max-width:100%;pointer-events:none}#chat:not(.play) #chatNew{justify-items:end}#chatNew p{background:#160729e6;border-radius:10px;padding:6px 11px;width:max-content;max-width:100%}.chatOn #menu{padding-bottom:70px}
     /* during the match it stays small, so that you still see the game */
     .play #chatQ{display:none}.play #chatBox{padding:8px;background:#160729d9}.play #chatLog{height:58px}.play #chatMute{min-height:24px;padding:0 4px}
+    @media(min-width:901px){#menu #luck{top:72px;bottom:auto}}@media(max-width:900px){#menu #luck{margin-bottom:64px}}
     @media(pointer:coarse){#chatB i{display:none}}#chatB i{font-style:normal;font-weight:500;opacity:.75}
     @media(max-width:640px){#chat.play{top:64px}}
     @media(max-width:420px){#mode button{font-size:16px!important}}

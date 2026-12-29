@@ -21,6 +21,8 @@ button{font:700 16px/1.15 var(--txt);color:inherit;border:0;min-height:44px;padd
 .row{display:grid;grid-template-columns:112px 1fr;align-items:center;gap:10px;font-weight:700}
 #teams{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}#teams>b{align-self:center;font:400 18px var(--big)}.team{background:var(--pane);border-radius:14px;padding:8px;display:grid;grid-template-columns:44px 1fr 44px;gap:4px;align-items:center;text-align:center}.team small{grid-column:1/-1;font-weight:700;font-size:14px;color:var(--soft)}.team button{padding:0;font-size:20px}.team svg{display:block;margin:auto;height:58px;max-width:100%}.team b{grid-column:1/-1;font-weight:800;font-size:17px;line-height:1.1}
 #mapR p{margin:0 0 6px;font-weight:700}#mapR b{font-weight:800;color:var(--sun)}#maps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#maps button{padding:0;min-height:0;aspect-ratio:2/1;overflow:hidden;border:3px solid #ffffff2e;background:var(--tile)}#maps button:hover{border-color:#ffffffa0}#maps .on,#maps .on:hover{border-color:var(--sun)}#maps canvas{display:block;width:100%;height:100%;border-radius:7px}
+#luck{background:#2e0f63;border:3px solid #c98bff;border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;box-shadow:0 0 16px #b46bff80}#luck>b{font:400 18px/1 var(--big);color:#ead6ff}#luck label{grid-column:1/-1;font-weight:700}#luck small{grid-column:1/-1;font-size:14px;color:#ead6ff}#luck input{accent-color:#c98bff;display:block}#luck strong{font-size:19px;font-variant-numeric:tabular-nums}#luck button{min-height:36px;padding:4px 12px;background:#5b23ad}
+@media(min-width:901px){#luck{position:fixed;right:20px;bottom:20px;width:340px}}
 #hud{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #board{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;border-radius:12px;overflow:hidden;box-shadow:0 6px 24px #1b083066;font-weight:800;white-space:nowrap}#board>div{display:flex;align-items:center;gap:10px;padding:6px 14px;background:var(--pane)}#board i{width:12px;align-self:stretch;margin:-6px 0}#board .n{font:400 32px/1 var(--big);background:#fff;color:#2a0f3d;min-width:52px;justify-content:center}#clock{font:400 22px/1 var(--big);background:#2a0f3d!important;min-width:92px;justify-content:center;font-variant-numeric:tabular-nums}#clock.hot{background:var(--hot)!important}#board small{font-size:13px;padding:1px 7px;border-radius:6px;color:#1b0b2a;background:var(--p1)}#board .r small{background:var(--p2)}#board small:empty{display:none}
 #pauseB{position:absolute;top:12px;right:12px;pointer-events:auto;background:var(--pane);width:46px;padding:0;display:grid;place-items:center}
@@ -50,6 +52,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--sun)}
 #pool .pc{position:relative;background:#2f4a80;padding:12px 10px;border-radius:14px;display:grid;gap:5px;justify-items:center;text-align:center;align-content:start;animation:dl .42s calc(var(--n)*.09s) both}@keyframes dl{from{transform:translateY(40px) rotateY(90deg);opacity:0}}#pool .pc.star{background:linear-gradient(#8a5a10,#4d2f0a)}#pool .pc.weak{background:#45424f}#pool .pc:hover{filter:brightness(1.12)}.pc canvas{width:clamp(66px,13vh,96px);height:auto}.pc b{font-weight:800;font-size:17px;line-height:1.1;min-height:2.2em;display:grid;place-items:center}.pc .rt{position:absolute;left:10px;top:9px;font:400 25px/1 var(--big)}.sts{width:100%;display:grid;gap:5px;margin-top:4px}
 @property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes tn{to{--turn:360deg}}
 #pool .pc.rare,#pool .pc.rare.at{--bow:conic-gradient(from var(--turn),#ff8f9c,#ffd27a,#f6ff9a,#8ff5b0,#86dcff,#b9a0ff,#ff9be8,#ff8f9c);border-color:transparent;background:linear-gradient(#8a5a10,#4d2f0a) padding-box,var(--bow) border-box;box-shadow:0 0 14px #ffffff40;animation:dl .42s calc(var(--n)*.09s) both,tn 7s linear infinite}#pool .pc.rare.at{outline:3px solid var(--now);outline-offset:2px}.tok.rare b{border:2px solid transparent;padding:1px 4px;background:linear-gradient(#ffcb3d,#ffcb3d) padding-box,linear-gradient(90deg,#ff8f9c,#f6ff9a,#8ff5b0,#86dcff,#b9a0ff,#ff9be8) border-box}
+#pool .pc.myth{background:linear-gradient(#7a35d6,#2e0f63);border-color:#c98bff;box-shadow:0 0 16px #b46bff80}#pool .pc.myth.at{border-color:#c98bff;outline:3px solid var(--now);outline-offset:2px}.myth .st em{background:#d9a6ff}.tok.myth b{background:#7a35d6;color:#fff}.tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.tags i{font-style:normal;font-size:13px;font-weight:700;padding:2px 7px;border-radius:6px;background:#1d0842;color:#ead6ff}
 .pos{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:#fff;color:#1b0830}.pos.GK{background:#ffb45c}.pos.DF{background:#8fc4ff}.pos.MF{background:#9df0b4}.pos.FW{background:#ff9bb0}
 .st{display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:1px 5px;align-items:center;font-style:normal;font-size:14px;line-height:1.1;font-weight:500;text-align:left}.st u{text-decoration:none}.st u:last-child{font-weight:800;text-align:right;grid-area:1/2}.st s{grid-column:1/-1;height:6px;border-radius:4px;background:#00000059;overflow:hidden}.st em{display:block;height:100%;background:var(--sun);border-radius:4px}
 .vs{display:flex;gap:clamp(14px,4vw,50px);justify-content:center;align-items:center;text-align:center}.vs h3{margin:0;font:400 22px/1 var(--big);color:var(--c)}.vs b{font:400 clamp(60px,10vw,120px)/1.1 var(--big)}.vs p{color:var(--soft)}.vs i{font:400 26px var(--big)}
@@ -100,6 +103,7 @@ try { if (matchMedia("(pointer:coarse)").matches && !matchMedia("(any-pointer:fi
   <div class="row" id="lvR"><span>Computer</span><div class="seg" id="level"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div></div>
   <div class="row"><span>Match</span><div class="seg" id="mins"><button data-v="3">3 min</button><button data-v="5">5 min</button><button data-v="8">8 min</button></div></div>
   <div id="mapR"><p>Map: <b id="mapN"></b></p><div id="maps"></div></div>
+  <div id="luck" hidden><b>Secret luck</b><button id="luckX">Turn off</button><label>Your odds are <strong id="luckN"></strong> better<input type="range" id="luckV" min="1" max="1000" step="1"></label><small id="luckW"></small></div>
   <button class="go" id="play">Build teams</button>
   <button id="how">Controls and sound</button>
 </div></div>
@@ -571,7 +575,7 @@ function inGoal() {
 function finish() { M.state = "end"; M.endT = 0; ball.own = null; for (const p of M.ps) p.charge = -1; tell("end"); }
 </script>
 <script>
-// ---------- the 450 players: 50 all-stars, 200 normal, 200 lackluster ----------
+// ---------- the 454 players: 50 all-stars, 200 normal, 200 lackluster, and 4 mythical ones at the end ----------
 // one line each: name, then power, accuracy, speed, defending (keepers: diving, catching, recovery), then skin 0-4, hair 0-4 and hair style 0-3
 // every stat goes from 48 (poor) to 99 (superb), and 100 would be twice as good as 50
 const TABLE = {
@@ -1033,13 +1037,16 @@ const POOL = Object.entries(TABLE).flatMap(([tier,by]) => Object.entries(by).fla
   (k === 3 ? ["diving","catching","recovery"] : ["power","accuracy","speed","defending"]).forEach((s,i) => c[s] = n[i]); [c.skin,c.hair,c.style] = n.slice(k); return c; })));
 // one number for how good somebody is in their own position
 const rating = c => Math.round(c.pos === "GK" ? (c.diving+c.catching+c.recovery)/3 : c.pos === "DF" ? c.power*.12+c.accuracy*.18+c.speed*.3+c.defending*.4 : c.pos === "MF" ? c.power*.2+c.accuracy*.32+c.speed*.28+c.defending*.2 : c.power*.32+c.accuracy*.28+c.speed*.35+c.defending*.05);
+// the mythical players: one for each position, rated 99, on a purple card. they come out of all-star packs. keep them last
+for (const [name,pos,v,skin,hair,style] of [["Phantom Halo","GK",[99,99,99],3,4,2],["Colossus Rune","DF",[98,97,99,99],4,3,0],["Aurora Vex","MF",[98,99,99,98],1,2,1],["Zephyr Nyx","FW",[99,99,99,92],2,4,3]])
+  POOL.push({name, tier:"star", pos, ...Object.fromEntries((pos === "GK" ? ["diving","catching","recovery"] : ["power","accuracy","speed","defending"]).map((s,i) => [s,v[i]])), skin, hair, style});
 // all-stars rated 93 or more are super all-stars: a rainbow card, and they turn up in packs less often
-for (const c of POOL) c.rare = rating(c) >= 93;
+for (const c of POOL) { const r = rating(c); c.myth = r >= 99; c.rare = r >= 93 && !c.myth; }
 </script>
 <script>
 // ---------- the draft: pick a formation, then open packs and choose 1 of the 5 players in each ----------
 const TIERS = [{id:"star",name:"All-stars",one:"All-star",take:2},{id:"normal",name:"Normal",one:"Normal",take:2},{id:"weak",name:"Lackluster",one:"Lackluster",take:2}];     // take = packs of this kind for each team
-const POS = {GK:"Keeper",DF:"Defender",MF:"Midfielder",FW:"Forward"}, PACK = 5, RARE = .35;     // RARE = how often a super all-star turns up, compared with any other all-star
+const POS = {GK:"Keeper",DF:"Defender",MF:"Midfielder",FW:"Forward"}, PACK = 5, RARE = .35, MYTH = .1;     // how often a super all-star and a mythical player turn up, compared with any other all-star
 const LUCKY = .1, ABOVE = {normal:"star",weak:"normal"};    // LUCKY = chance that 1 of the 5 players in a normal or lackluster pack is one kind better
 const FORMS = [                                  // defenders - midfielders - forwards, always 5 together, and at least one of each
   {id:"2-1-2",name:"Classic"}, {id:"2-2-1",name:"The Box"}, {id:"1-2-2",name:"Front Foot"},
@@ -1052,12 +1059,13 @@ const turnOf = D => D.step === "done" ? -1 : D.t;
 const squadOf = (D,t) => D.spots[t].filter(s => s.c).map(s => s.c), openSpots = (D,t) => D.spots[t].filter(s => !s.c);
 function chooseForm(D, f) { if (D.step !== "form") return false; const t = D.t; D.form[t] = f; D.spots[t] = spotsOf(f).map(pos => ({pos,c:null})); D.t = 1-t; if (D.form[D.t]) D.step = "pack"; return true; }
 // everybody in a pack fits a free place in your team, so you can never get stuck. first one player for each position you still need, then random ones
-function openPack(D, i) {
+// m = how many times better the odds are
+function openPack(D, i, m=1) {
   const t = D.t, tier = D.packs[t][i]; if (D.step !== "pack" || !tier) return false;
   const taken = [...squadOf(D,0),...squadOf(D,1)], need = openSpots(D,t).map(s => s.pos), kinds = [...new Set(need)], out = [];
-  const draw = (pos,kind=tier) => { const a = POOL.filter(c => c.tier === kind && c.pos === pos && !taken.includes(c) && !out.includes(c)); let r = Math.random()*a.reduce((n,c) => n+(c.rare ? RARE : 1),0); out.push(a.find(c => (r -= c.rare ? RARE : 1) < 0) || a[0]); };
+  const draw = (pos,kind=tier) => { const a = POOL.filter(c => c.tier === kind && c.pos === pos && !taken.includes(c) && !out.includes(c)); const w = c => c.myth ? MYTH*m : c.rare ? RARE*m : 1; let r = Math.random()*a.reduce((n,c) => n+w(c),0); out.push(a.find(c => (r -= w(c)) < 0) || a[0]); };
   for (const k of kinds) draw(k); while (out.length < PACK) draw(kinds.length > 1 && out.filter(c => c.pos === "GK").length ? need.filter(k => k !== "GK")[Math.floor(Math.random()*(need.length-1))] : need[Math.floor(Math.random()*need.length)]);
-  if (ABOVE[tier] && Math.random() < LUCKY) { const k = Math.floor(Math.random()*PACK), old = out[k]; draw(old.pos,ABOVE[tier]); out[k] = out.pop(); }
+  if (ABOVE[tier] && Math.random() < LUCKY*m) { const k = Math.floor(Math.random()*PACK), old = out[k]; draw(old.pos,ABOVE[tier]); out[k] = out.pop(); }
   for (let k = out.length-1; k > 0; k--) { const j = Math.floor(Math.random()*(k+1)); [out[k],out[j]] = [out[j],out[k]]; }
   D.cards = out; D.pack = i; D.step = "open"; return true;
 }
@@ -1468,7 +1476,7 @@ function drawBall() {
 const PC = ["#ffe14d","#4df0ff"];
 function eachPerson(f) { if (!M.demo && M.state !== "menu") M.humans.forEach((h,k) => h && h.p && f(h.p,PC[k],k)); }
 const GRADE = {star:"#ffbe1a",normal:"#2f7bff",weak:"#aeb2bd"}; // the ring shows how good the player is; arrow and name tag show whose it is
-function drawRings(t) { eachPerson((p,c) => { g.save(); g.translate(p.x,at(p.z)); g.scale(1,TILT); const r = .78+Math.sin(t*5)*.03; g.strokeStyle = INK; g.lineWidth = .32; oval(g,0,0,r); g.stroke(); g.strokeStyle = GRADE[p.c.tier]; g.lineWidth = .2; g.stroke(); g.rotate(p.face); g.fillStyle = c; g.strokeStyle = INK; g.lineWidth = .08; g.beginPath(); g.moveTo(1.45,0); g.lineTo(1.04,-.33); g.lineTo(1.04,.33); g.closePath(); g.fill(); g.stroke(); g.restore();
+function drawRings(t) { eachPerson((p,c) => { g.save(); g.translate(p.x,at(p.z)); g.scale(1,TILT); const r = .78+Math.sin(t*5)*.03; g.strokeStyle = INK; g.lineWidth = .32; oval(g,0,0,r); g.stroke(); g.strokeStyle = p.c.myth ? "#a64bff" : GRADE[p.c.tier]; g.lineWidth = .2; g.stroke(); g.rotate(p.face); g.fillStyle = c; g.strokeStyle = INK; g.lineWidth = .08; g.beginPath(); g.moveTo(1.45,0); g.lineTo(1.04,-.33); g.lineTo(1.04,.33); g.closePath(); g.fill(); g.stroke(); g.restore();
   if (ball.own === p) { const q = passTarget(p,Math.cos(p.face),Math.sin(p.face)); if (q) { g.save(); g.translate(q.x,at(q.z)); g.scale(1,TILT); g.setLineDash([.42,.3]); g.lineDashOffset = -t*1.2; g.strokeStyle = c; g.lineWidth = .14; oval(g,0,0,.8); g.stroke(); g.restore(); } } }); }
 // while you hold shoot: a dotted line that shows how the shot will bend, and a target where it ends
 function drawAim(t) { eachPerson((p,c,k) => { if (NET.on && k !== NET.seat || p.charge < 0 || !p.lk || ball.own !== p) return; const S = planShot(p), P = u => [ball.x+(S.sx-ball.x)*u+(S.ex-S.sx)*u*u*u, ball.z+(S.sz-ball.z)*u+(S.ez-S.sz)*u*u*u], n = S.free ? 14 : clamp(Math.round(hyp(S.ex-ball.x,S.ez-ball.z)/1.1),8,34);
@@ -1616,9 +1624,21 @@ function readPads() {
 const shirt = t => `<svg viewBox="0 0 60 56"><path d="M19 3 5 12l5 14 7-3v30h26V23l7 3 5-14L41 3c-3 6-19 6-22 0z" fill="${t.a}" stroke="#160729" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 27h26v9H17z" fill="${t.b}"/></svg>`;
 function drawMenu() {
   for (const [id,k] of [["mode","mode"],["level","level"],["mins","mins"]]) for (const b of $(id).children) { const on = String(cfg()[k]) === b.dataset.v; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); }
-  $("lvR").hidden = NET.on || save.mode !== "ai"; $("mode").hidden = NET.on; drawMapPick();
+  $("lvR").hidden = NET.on || save.mode !== "ai"; $("mode").hidden = NET.on; drawMapPick(); drawLuck();
   $("teams").innerHTML = [0,1].map(t => `<div class="team"><small>${drafter(t)}</small><button data-t="${t}" data-d="-1" aria-label="Previous team">&#9664;</button>${shirt(T(t))}<button data-t="${t}" data-d="1" aria-label="Next team">&#9654;</button><b>${T(t).name}</b></div>`).join("<b>vs</b>");
 }
+// ---------- a secret: type the right word in the menu and your own packs get better. only a fingerprint of the word is kept here ----------
+let luckPct = 0, typed = "";
+// against the computer it helps you, on a shared computer player 1, and online only you, and only against a friend
+const luckOf = t => luckPct && (NET.on ? NET.friend && t === NET.seat : t === 0) ? 1+luckPct/100 : 1;
+const inMenu = () => !sheet && !$("menu").hidden;
+function drawLuck() { $("luck").hidden = !luckPct; $("luckV").value = luckPct || 100; $("luckN").textContent = luckPct+"%"; $("luckW").textContent = NET.on ? (NET.friend ? "Works on your own packs." : "Doesn't work against strangers online.") : save.mode === "ai" ? "Works on your own packs." : "Works on player 1's packs."; }
+addEventListener("keydown",e => {
+  if (!inMenu() || e.ctrlKey || e.metaKey || e.altKey || !/^[a-z]$/i.test(e.key) || e.target.closest && e.target.closest("input:not([type=range]),textarea")) return;
+  typed = (typed+e.key.toLowerCase()).slice(-9); let h = 2166136261; for (const c of typed) h = Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+  if (h === 4282942029) { typed = ""; luckPct = luckPct || 100; wake(); snd.rip(true); drawLuck(); $("luck").scrollIntoView({block:"nearest"}); }
+});
+$("luckV").oninput = e => { luckPct = +e.target.value; drawLuck(); }; $("luckX").onclick = () => { luckPct = 0; snd.pop(); drawLuck(); };
 // ---------- choosing a map: small pictures of the real maps, and the one you pick shows behind the menu ----------
 $("maps").innerHTML = MAPS.map((m,i) => `<button data-i="${i}" aria-label="${m.name}" title="${m.name}"><canvas width="220" height="110"></canvas></button>`).join("");
 function drawMapPick() { $("mapN").textContent = MAP.name; for (const b of $("maps").children) { const on = MAPS[b.dataset.i] === MAP; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); } }
@@ -1640,7 +1660,7 @@ let D = null, spot = 0, wait4 = 0, busy = false;
 const bars = c => (c.pos === "GK" ? [["Diving",c.diving],["Catching",c.catching],["Recovery",c.recovery]] : [["Power",c.power],["Accuracy",c.accuracy],["Speed",c.speed],["Defending",c.defending]]).map(([n,v]) => `<i class="st"><u>${n}</u><s><em style="width:${v}%"></em></s><u>${v}</u></i>`).join("");
 const drafter = t => NET.on ? (t === NET.seat ? "You" : "Rival") : save.mode === "ai" ? (t ? "Computer" : "You") : "Player "+(t+1), one = id => TIERS.find(T => T.id === id).one;
 const ROWS = {FW:15,MF:39,DF:63,GK:87};          // how far down the little pitch each position stands, in percent
-function pitch(spots, small) { return `<div class="fld${small ? " small" : ""}"><i class="mid"></i>`+spots.map((s,i) => { const same = spots.filter(q => q.pos === s.pos), k = same.indexOf(s), m = same.length, x = m === 1 ? 50 : m === 2 ? 28+44*k : 18+32*k; return `<div class="tok ${s.pos}${s.c ? " in "+s.c.tier+(s.c.rare ? " rare" : "") : ""}${s === D.last ? " new" : ""}" data-s="${i}" style="left:${x}%;top:${ROWS[s.pos]}%">${small ? "" : s.c ? `<canvas></canvas><b>${s.c.name.split(" ").pop()}</b><em>${rating(s.c)}</em>` : `<span>${s.pos === "MF" ? "Midfield" : POS[s.pos]}</span>`}</div>`; }).join("")+"</div>"; }
+function pitch(spots, small) { return `<div class="fld${small ? " small" : ""}"><i class="mid"></i>`+spots.map((s,i) => { const same = spots.filter(q => q.pos === s.pos), k = same.indexOf(s), m = same.length, x = m === 1 ? 50 : m === 2 ? 28+44*k : 18+32*k; return `<div class="tok ${s.pos}${s.c ? " in "+s.c.tier+(s.c.myth ? " myth" : s.c.rare ? " rare" : "") : ""}${s === D.last ? " new" : ""}" data-s="${i}" style="left:${x}%;top:${ROWS[s.pos]}%">${small ? "" : s.c ? `<canvas></canvas><b>${s.c.name.split(" ").pop()}</b><em>${rating(s.c)}</em>` : `<span>${s.pos === "MF" ? "Midfield" : POS[s.pos]}</span>`}</div>`; }).join("")+"</div>"; }
 function openDraft() { D = newDraft(); spot = 0; busy = false; clearTimeout(wait4); if (!M.demo) demo(); sheet = "draft"; paused = false; $("over").hidden = $("info").hidden = $("menu").hidden = $("hud").hidden = $("touch").hidden = true; $("draft").hidden = false; $("draft").scrollTop = 0; showDraft(); }
 const myTurn = () => { const t = turnOf(D); return t >= 0 && (NET.on ? t === NET.seat : !(save.mode === "ai" && t === 1)); }, opts = () => [...$("pool").querySelectorAll("button:not(:disabled)")];
 function showDraft() {
@@ -1651,7 +1671,7 @@ function showDraft() {
   const P = $("pool"); P.className = s; if (done) P.innerHTML = `<div class="vs">${[0,1].map(q => { const S = squadOf(D,q); return `<div style="--c:${PC[q]}"><h3>${drafter(q)}</h3><b>${Math.round(S.reduce((a,c) => a+rating(c),0)/S.length)}</b><p>team rating</p><p>${D.form[q].id} ${D.form[q].name}</p></div>`; }).join("<i>vs</i>")}</div>`;
   else if (s === "form") P.innerHTML = FORMS.map((f,i) => `<button data-i="${i}">${pitch(spotsOf(f).map(pos => ({pos})),true)}<b>${f.id}</b><span>${f.name}</span></button>`).join("");
   else if (s === "pack") P.innerHTML = D.packs[t].map((k,i) => k ? `<button data-i="${i}" class="pk ${k}"><i class="top"></i><svg viewBox="0 0 60 60" aria-hidden="true"><path d="${{star:"M30 4l8 17 19 2-14 13 4 19-17-10-17 10 4-19L3 23l19-2z",normal:"M30 4l24 9v18c0 13-10 21-24 26C16 52 6 44 6 31V13z",weak:"M30 6a24 24 0 100 48 24 24 0 000-48zm0 12l11 8-4 13H23l-4-13z"}[k]}"/></svg><b>${one(k)}</b><span>5 players</span></button>` : `<div class="pk gone">Opened</div>`).join("");
-  else P.innerHTML = D.cards.map((c,i) => `<button data-i="${i}" class="pc ${c.tier}${c.rare ? " rare" : ""}" style="--n:${i}"><em class="rt">${rating(c)}</em><canvas></canvas><b>${c.name}</b><span class="pos ${c.pos}">${POS[c.pos]}</span><div class="sts">${bars(c)}</div></button>`).join("");
+  else P.innerHTML = D.cards.map((c,i) => `<button data-i="${i}" class="pc ${c.tier}${c.myth ? " myth" : c.rare ? " rare" : ""}" style="--n:${i}"><em class="rt">${rating(c)}</em><canvas></canvas><b>${c.name}</b><span class="tags">${c.myth ? "<i>Mythical</i>" : ""}<span class="pos ${c.pos}">${POS[c.pos]}</span></span><div class="sts">${bars(c)}</div></button>`).join("");
   if (s === "open") [...P.children].forEach((b,i) => portrait(b.querySelector("canvas"),D.cards[i],T(t))); for (const b of P.querySelectorAll("button")) b.setAttribute("aria-disabled",ai);
   for (const q of [0,1]) { const S = D.spots[q], left = D.packs[q].filter(k => k); $("sq"+q).className = "sq s"+q+(t === q ? " on" : ""); $("sq"+q).innerHTML = `<h3>${drafter(q)}</h3><p>${T(q).name}${D.form[q] ? ", "+D.form[q].id : ""}</p>${pitch(S)}<div class="lft">${left.length ? left.map(k => `<i class="${k}"></i>`).join("")+`<span>${left.length === 1 ? "1 pack" : left.length+" packs"} left</span>` : "<span>All packs opened</span>"}</div>`; $("sq"+q).querySelectorAll(".tok.in").forEach(e => portrait(e.firstChild,S[e.dataset.s].c,T(q))); }
   const o = opts(); if (spot >= o.length) spot = 0; mark(); clearTimeout(wait4);
@@ -1665,7 +1685,7 @@ function act(i) {
   if (s === "form") { if (chooseForm(D,FORMS[i])) { snd.pop(); if (NET.on) NET.did("form",i); } spot = 0; return showDraft(); }
   if (s === "open") { if (!takeCard(D,i)) return; if (NET.on) NET.did("take",i); snd.pop(); spot = 0; if (D.step === "done") snd.roar(.5); showDraft(); D.last = null; if (D.step === "done") $("dGo").focus({preventScroll:true}); return; }
   const k = D.packs[D.t][i], b = $("pool").querySelector(`[data-i="${i}"]`); if (!k || !b) return; busy = true; b.classList.add("rip"); snd.rip(k === "star");        // the pack shakes, then it bursts open
-  wait4 = setTimeout(() => { busy = false; if (sheet !== "draft") return; openPack(D,i); if (NET.on) NET.did("open",i,D.cards.map(c => POOL.indexOf(c))); spot = 0; showDraft(); $("draft").scrollTop = 0; },window.TEST ? 0 : 520);
+  wait4 = setTimeout(() => { busy = false; if (sheet !== "draft") return; openPack(D,i,luckOf(D.t)); if (NET.on) NET.did("open",i,D.cards.map(c => POOL.indexOf(c))); spot = 0; showDraft(); $("draft").scrollTop = 0; },window.TEST ? 0 : 520);
 }
 $("pool").onclick = e => { const b = e.target.closest("button"); if (!b || !myTurn()) return; wake(); act(+b.dataset.i); };
 $("pool").onmouseover = e => { const b = e.target.closest("button"); if (!b || !myTurn() || busy) return; const n = opts().indexOf(b); if (n >= 0 && n !== spot) { spot = n; mark(); } };
@@ -1687,7 +1707,7 @@ function openInfo(title, isStart=false) {
   const ai = alone(), k = (...a) => a.map(x => `<kbd>${x}</kbd>`).join(""), box = (n,c,mv,p,s,r) => `<div class="ks" style="--c:var(--${c})"><h3>${n}</h3><div><span>${mv}</span><p>Run</p></div><div><span>${r}</span><p>Sprint</p></div><div><span>${p}</span><p>Pass, hold for a harder pass. Without the ball: change player</p></div><div><span>${s}</span><p>Hold for power, bend it a little with your direction keys, let go to shoot. Without the ball: slide tackle</p></div></div>`;
   const arrows = k("&#8592;","&#8593;","&#8595;","&#8594;");
   $("keys").innerHTML = ai ? (touch.on ? `<div class="ks" style="--c:var(--p1)"><h3>On this screen</h3><p style="grid-column:1/-1">Run with the stick on the left. Pass, Shoot and Sprint are on the right. Hold Shoot or Pass for more power. Without the ball, Pass changes player and Shoot is a slide tackle.</p></div>` : box("You","p1",k("W","A","S","D")+"<br>or "+arrows,k("K")+" or "+k("F"),k("L")+" or "+k("G"),k("J")+" or "+k("Space")).replace("ks","ks solo")) : box("Player 1","p1",k("W","A","S","D"),k("F"),k("G"),k("Space"))+box("Player 2","p2",arrows,k("K"),k("L"),k("J"));
-  $("tips").textContent = "Passes go the way your player faces. The teammate with the dashed ring gets the ball. Your circle is gold for an all-star, blue for normal, gray for lackluster. To shoot, hold the button: your direction locks. So face the part of the goal you want first. While you hold, your direction keys curve the end of the shot to that side. The farther you are from the goal, the more it curves. Let go to shoot. Harder shots miss more often, and a better Accuracy helps. Fill the bar and let go within 2 seconds for a power shot. Hold longer and it goes off weakly. "+(ai ? "You attack to the "+(NET.on && NET.seat ? "left." : "right.") : "Player 1 attacks to the right, player 2 to the left.");
+  $("tips").textContent = "Passes go the way your player faces. The teammate with the dashed ring gets the ball. Your circle is purple for a mythical player, gold for an all-star, blue for normal, gray for lackluster. To shoot, hold the button: your direction locks. So face the part of the goal you want first. While you hold, your direction keys curve the end of the shot to that side. The farther you are from the goal, the more it curves. Let go to shoot. Harder shots miss more often, and a better Accuracy helps. Fill the bar and let go within 2 seconds for a power shot. Hold longer and it goes off weakly. "+(ai ? "You attack to the "+(NET.on && NET.seat ? "left." : "right.") : "Player 1 attacks to the right, player 2 to the left.");
   $("ok").focus({preventScroll:true});
 }
 function closeInfo() { $("info").hidden = true; sheet = null; paused = false; down.clear(); hits.clear(); if (first) { first = false; openDraft(); } }
