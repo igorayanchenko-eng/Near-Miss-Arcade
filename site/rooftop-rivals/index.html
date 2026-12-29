@@ -48,6 +48,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--sun)}
 .pk .top{position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,#0000003a 0 4px,#ffffff30 4px 8px)}.pk svg{width:clamp(54px,11vh,84px);fill:currentColor;opacity:.85}.pk b{font:400 19px/1.05 var(--big)}.pk.normal b,.pk.normal span{text-shadow:0 1px 3px #0b1f4c}.pk span{font-size:14px}.pk.gone{border:2px dashed #ffffff38;color:#ffffff8f;font-size:14px}
 #pool button.pk:not(.rip):hover{transform:translateY(-4px)}.pk.rip{animation:rp .52s both;z-index:3}@keyframes rp{0%,60%{filter:none;opacity:1}10%{transform:rotate(-4deg)}25%{transform:rotate(5deg)}40%{transform:rotate(-6deg) scale(1.05)}55%{transform:rotate(6deg) scale(1.1)}75%{transform:scale(1.2);filter:brightness(2.4)}100%{transform:scale(1.7);filter:brightness(4);opacity:0}}
 #pool .pc{position:relative;background:#2f4a80;padding:12px 10px;border-radius:14px;display:grid;gap:5px;justify-items:center;text-align:center;align-content:start;animation:dl .42s calc(var(--n)*.09s) both}@keyframes dl{from{transform:translateY(40px) rotateY(90deg);opacity:0}}#pool .pc.star{background:linear-gradient(#8a5a10,#4d2f0a)}#pool .pc.weak{background:#45424f}#pool .pc:hover{filter:brightness(1.12)}.pc canvas{width:clamp(66px,13vh,96px);height:auto}.pc b{font-weight:800;font-size:17px;line-height:1.1;min-height:2.2em;display:grid;place-items:center}.pc .rt{position:absolute;left:10px;top:9px;font:400 25px/1 var(--big)}.sts{width:100%;display:grid;gap:5px;margin-top:4px}
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes tn{to{--turn:360deg}}
+#pool .pc.rare,#pool .pc.rare.at{--bow:conic-gradient(from var(--turn),#ff8f9c,#ffd27a,#f6ff9a,#8ff5b0,#86dcff,#b9a0ff,#ff9be8,#ff8f9c);border-color:transparent;background:linear-gradient(#8a5a10,#4d2f0a) padding-box,var(--bow) border-box;box-shadow:0 0 14px #ffffff40;animation:dl .42s calc(var(--n)*.09s) both,tn 7s linear infinite}#pool .pc.rare.at{outline:3px solid var(--now);outline-offset:2px}.tok.rare b{border:2px solid transparent;padding:1px 4px;background:linear-gradient(#ffcb3d,#ffcb3d) padding-box,linear-gradient(90deg,#ff8f9c,#f6ff9a,#8ff5b0,#86dcff,#b9a0ff,#ff9be8) border-box}
 .pos{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:#fff;color:#1b0830}.pos.GK{background:#ffb45c}.pos.DF{background:#8fc4ff}.pos.MF{background:#9df0b4}.pos.FW{background:#ff9bb0}
 .st{display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:1px 5px;align-items:center;font-style:normal;font-size:14px;line-height:1.1;font-weight:500;text-align:left}.st u{text-decoration:none}.st u:last-child{font-weight:800;text-align:right;grid-area:1/2}.st s{grid-column:1/-1;height:6px;border-radius:4px;background:#00000059;overflow:hidden}.st em{display:block;height:100%;background:var(--sun);border-radius:4px}
 .vs{display:flex;gap:clamp(14px,4vw,50px);justify-content:center;align-items:center;text-align:center}.vs h3{margin:0;font:400 22px/1 var(--big);color:var(--c)}.vs b{font:400 clamp(60px,10vw,120px)/1.1 var(--big)}.vs p{color:var(--soft)}.vs i{font:400 26px var(--big)}
@@ -58,7 +60,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--sun)}
 @media(max-width:640px){#board .nm{display:none}#menu{background:#2a0f3daa}.row{grid-template-columns:96px 1fr}.seg button{padding:8px 4px}}
 @media(max-height:760px){#menu h1{font-size:clamp(34px,8.4vh,60px)}#menu .in{gap:8px}#maps{grid-template-columns:repeat(8,1fr);gap:4px}#maps button{aspect-ratio:auto;height:44px;border-width:2px}.team svg{height:44px}}
 @media(max-height:560px){#mode button,.seg button{min-height:40px}.team svg{height:40px}.go{min-height:50px}}
-@media(prefers-reduced-motion:reduce){#pool .pc,.pk.rip,.tok.new,.tok.fit span{animation:none}#shout.on,#pop.on{animation-timing-function:step-end}}
+@media(prefers-reduced-motion:reduce){#pool .pc,#pool .pc.rare,.pk.rip,.tok.new,.tok.fit span{animation:none}#shout.on,#pop.on{animation-timing-function:step-end}}
 #menu #allGames{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));width:auto;min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:10px;color:#fff;text-decoration:none;background:#23103fee;font:700 16px/1 Rubik,system-ui,sans-serif}#menu #allGames:hover{text-decoration:underline}@media(max-height:480px){#menu #allGames{padding:0 11px;font-size:15px;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}}
 /* small phones: the menu starts below the All games link */
 @media(max-width:480px) and (max-height:700px){#menu{padding-top:62px}}
@@ -152,7 +154,9 @@ const TUNE = {
   roam: 6.5,         // how many metres players wander from the middle of their own area to get open
   passCone: 28,      // how many degrees off a teammate you can face and still pass straight to them
   aimSpeed: 5,       // metres a second that the target moves while you hold a direction key during a shot
-  aimMove: 2,        // the most the end can move from where it was locked, in metres (the goal is 6.6 wide)
+  aimMove: [1.4,6],  // the most the end can move from where it was locked, in metres: from close by, and from far away. it always stays inside the goal (6.6 wide)
+  aimFar: [7,27],    // what counts as close by and as far away, in metres from the goal
+  swing: .8,         // from far away a curved shot also sets off this much to the other side first, so that it bends in a bigger bow
   curl: 4.2,         // the most a computer player's shot bends, in metres
   overBar: .06,      // how many of the shots that miss go over the bar. the rest go wide
   offPost: .07, offPostCorner: .26, offBar: .13,   // how many good shots go in off the post (anywhere / aimed at a corner) and in off the crossbar
@@ -350,15 +354,15 @@ function lockAim(p, pad, received) {
 }
 function steerAim(p, pad, dt) {                  // an arrow that was already down when you started only counts after you let go of it
   const k = p.lk; if (Math.abs(pad.x-k.x0) > .35) k.nx = true; if (Math.abs(pad.z-k.z0) > .35) k.nz = true;
-  const x = k.nx ? pad.x : 0, z = k.nz ? pad.z : 0, S = planShot(p); k.bend += (S.free ? z*Math.cos(k.a)-x*Math.sin(k.a) : z)*TUNE.aimSpeed*dt;
-  k.bend = clamp(k.bend,-TUNE.aimMove,TUNE.aimMove); if (!S.free) k.bend = clamp(k.bend,-GW+.35-k.spot,GW-.35-k.spot);
+  const x = k.nx ? pad.x : 0, z = k.nz ? pad.z : 0, S = planShot(p); k.bend += (S.free ? z*Math.cos(k.a)-x*Math.sin(k.a) : z)*TUNE.aimSpeed*k.max/2*dt;
+  k.bend = clamp(k.bend,-k.max,k.max); if (!S.free) k.bend = clamp(k.bend,-GW+.5-k.spot,GW-.5-k.spot);
 }
 // s = the point the ball sets off towards, e = where it ends up after bending. the spot in the goal is fixed the moment you start holding, also when the player runs on
 function planShot(p) {
   const k = p.lk, d = dirOf(p.t), c = Math.cos(k.a), s = Math.sin(k.a), b = k.bend;
-  if (k.free === undefined) { const gx = d*L-ball.x; k.free = Math.abs(wrap(k.a-Math.atan2(-ball.z,gx))) > 1.25; k.spot = clamp(c*d > .15 ? ball.z+s/c*gx : Math.sign(s)*99,-GW*.8,GW*.8); }
+  if (k.free === undefined) { const u = k.far = clamp((hyp(d*L-ball.x,ball.z)-TUNE.aimFar[0])/(TUNE.aimFar[1]-TUNE.aimFar[0]),0,1); k.max = lerp(...TUNE.aimMove,u); const gx = d*L-ball.x; k.free = Math.abs(wrap(k.a-Math.atan2(-ball.z,gx))) > 1.25; k.spot = clamp(c*d > .15 ? ball.z+s/c*gx : Math.sign(s)*99,-GW*.8,GW*.8); if (k.free) k.max = 2; }
   if (k.free) { const x = ball.x+c*16, z = ball.z+s*16; return {free:true, sx:x, sz:z, ex:x-s*b, ez:z+c*b}; }
-  return {free:false, sx:d*L, sz:k.spot, ex:d*L, ez:k.spot+b};      // sets off at the locked spot, only the end of the path bends away
+  return {free:false, sx:d*L, sz:k.spot-b*k.far*TUNE.swing, ex:d*L, ez:k.spot+b};      // sets off at the locked spot, only the end of the path bends away. from far away it swings out a bit first
 }
 function aim(p, pad, power, late) { if (!p.lk) lockAim(p,pad); const S = planShot(p); p.lk = null; shoot(p,power,S.ez,S.free,late,S); }
 function swap(h) {
@@ -566,18 +570,18 @@ function finish() { M.state = "end"; M.endT = 0; ball.own = null; for (const p o
 <script>
 // ---------- the 450 players: 50 all-stars, 200 normal, 200 lackluster ----------
 // one line each: name, then power, accuracy, speed, defending (keepers: diving, catching, recovery), then skin 0-4, hair 0-4 and hair style 0-3
-// every stat goes from 48 (poor) to 98 (superb), and 100 would be twice as good as 50
+// every stat goes from 48 (poor) to 99 (superb), and 100 would be twice as good as 50
 const TABLE = {
 star:{
- GK:`Vera Wall,95,90,88,3,1,1
+ GK:`Vera Wall,98,94,95,3,1,1
 Leo Safehands,88,79,82,0,1,2
 Iris Falcon,83,91,89,0,4,1
 Boris Vault,82,85,81,1,3,3
 Zara Panther,85,93,90,2,4,1
 Gideon Shield,81,88,87,4,3,2
 Koda Reflex,81,81,88,1,0,0
-Saint Moretti,85,94,88,3,2,1`,
- DF:`Tank Odell,93,78,80,97,2,3,0
+Saint Moretti,94,99,96,3,2,1`,
+ DF:`Tank Odell,97,88,93,99,2,3,0
 Magnus Stone,80,77,86,90,4,4,3
 Brick Lawson,94,77,80,91,4,4,3
 Titan Okoro,84,79,78,90,3,2,1
@@ -588,11 +592,11 @@ Duchess Knox,78,78,90,93,0,3,0
 Hugo Fortress,85,76,77,91,4,3,2
 Odin Barrett,80,79,84,97,0,3,2
 Storm Adeyo,73,72,83,88,3,3,3
-Goliath Pike,82,78,78,98,0,1,3
+Goliath Pike,91,90,96,98,0,1,3
 Raven Steele,80,76,79,98,1,4,3`,
- MF:`Nova Quinn,84,97,85,74,0,4,1
+ MF:`Nova Quinn,91,99,95,88,0,4,1
 Orion Vale,86,93,80,72,3,4,2
-Maestro Lopo,74,94,85,72,1,1,0
+Maestro Lopo,94,98,92,90,1,1,0
 Sage Winters,77,92,83,70,0,2,3
 Indigo Reyes,82,96,88,71,2,3,3
 Felix Marvel,80,94,91,75,4,0,0
@@ -604,10 +608,10 @@ Pixie Morales,80,84,82,75,2,4,1
 Atlas Rivera,79,90,90,66,0,4,2
 Echo Santoro,86,87,93,76,3,4,3
 Remy Duchamp,75,94,85,67,0,2,1`,
- FW:`Rico Blaze,96,83,86,58,1,3,2
+ FW:`Rico Blaze,99,94,96,68,1,3,2
 Kai Comet,79,86,98,62,4,2,3
 Ziggy Thunder,91,80,82,54,2,4,2
-Luna Strike,96,89,91,66,2,0,3
+Luna Strike,93,96,99,66,2,0,3
 Dash Valentino,92,85,86,61,1,2,1
 Apollo Finch,87,95,91,58,4,4,2
 Bolt Ramirez,90,82,83,60,2,2,1
@@ -1026,11 +1030,13 @@ const POOL = Object.entries(TABLE).flatMap(([tier,by]) => Object.entries(by).fla
   (k === 3 ? ["diving","catching","recovery"] : ["power","accuracy","speed","defending"]).forEach((s,i) => c[s] = n[i]); [c.skin,c.hair,c.style] = n.slice(k); return c; })));
 // one number for how good somebody is in their own position
 const rating = c => Math.round(c.pos === "GK" ? (c.diving+c.catching+c.recovery)/3 : c.pos === "DF" ? c.power*.12+c.accuracy*.18+c.speed*.3+c.defending*.4 : c.pos === "MF" ? c.power*.2+c.accuracy*.32+c.speed*.28+c.defending*.2 : c.power*.32+c.accuracy*.28+c.speed*.35+c.defending*.05);
+// all-stars rated 93 or more are super all-stars: a rainbow card, and they turn up in packs less often
+for (const c of POOL) c.rare = rating(c) >= 93;
 </script>
 <script>
 // ---------- the draft: pick a formation, then open packs and choose 1 of the 5 players in each ----------
 const TIERS = [{id:"star",name:"All-stars",one:"All-star",take:2},{id:"normal",name:"Normal",one:"Normal",take:2},{id:"weak",name:"Lackluster",one:"Lackluster",take:2}];     // take = packs of this kind for each team
-const POS = {GK:"Keeper",DF:"Defender",MF:"Midfielder",FW:"Forward"}, PACK = 5;
+const POS = {GK:"Keeper",DF:"Defender",MF:"Midfielder",FW:"Forward"}, PACK = 5, RARE = .35;     // RARE = how often a super all-star turns up, compared with any other all-star
 const FORMS = [                                  // defenders - midfielders - forwards, always 5 together, and at least one of each
   {id:"2-1-2",name:"Classic"}, {id:"2-2-1",name:"The Box"}, {id:"1-2-2",name:"Front Foot"},
   {id:"3-1-1",name:"The Wall"}, {id:"1-3-1",name:"Diamond"}, {id:"1-1-3",name:"All Out Attack"}
@@ -1045,7 +1051,7 @@ function chooseForm(D, f) { if (D.step !== "form") return false; const t = D.t; 
 function openPack(D, i) {
   const t = D.t, tier = D.packs[t][i]; if (D.step !== "pack" || !tier) return false;
   const taken = [...squadOf(D,0),...squadOf(D,1)], need = openSpots(D,t).map(s => s.pos), kinds = [...new Set(need)], out = [];
-  const draw = pos => { const a = POOL.filter(c => c.tier === tier && c.pos === pos && !taken.includes(c) && !out.includes(c)); out.push(a[Math.floor(Math.random()*a.length)]); };
+  const draw = pos => { const a = POOL.filter(c => c.tier === tier && c.pos === pos && !taken.includes(c) && !out.includes(c)); let r = Math.random()*a.reduce((n,c) => n+(c.rare ? RARE : 1),0); out.push(a.find(c => (r -= c.rare ? RARE : 1) < 0) || a[0]); };
   for (const k of kinds) draw(k); while (out.length < PACK) draw(kinds.length > 1 && out.filter(c => c.pos === "GK").length ? need.filter(k => k !== "GK")[Math.floor(Math.random()*(need.length-1))] : need[Math.floor(Math.random()*need.length)]);
   for (let k = out.length-1; k > 0; k--) { const j = Math.floor(Math.random()*(k+1)); [out[k],out[j]] = [out[j],out[k]]; }
   D.cards = out; D.pack = i; D.step = "open"; return true;
@@ -1629,7 +1635,7 @@ let D = null, spot = 0, wait4 = 0, busy = false;
 const bars = c => (c.pos === "GK" ? [["Diving",c.diving],["Catching",c.catching],["Recovery",c.recovery]] : [["Power",c.power],["Accuracy",c.accuracy],["Speed",c.speed],["Defending",c.defending]]).map(([n,v]) => `<i class="st"><u>${n}</u><s><em style="width:${v}%"></em></s><u>${v}</u></i>`).join("");
 const drafter = t => save.mode === "ai" ? (t ? "Computer" : "You") : "Player "+(t+1), one = id => TIERS.find(T => T.id === id).one;
 const ROWS = {FW:15,MF:39,DF:63,GK:87};          // how far down the little pitch each position stands, in percent
-function pitch(spots, small) { return `<div class="fld${small ? " small" : ""}"><i class="mid"></i>`+spots.map((s,i) => { const same = spots.filter(q => q.pos === s.pos), k = same.indexOf(s), m = same.length, x = m === 1 ? 50 : m === 2 ? 28+44*k : 18+32*k; return `<div class="tok ${s.pos}${s.c ? " in "+s.c.tier : ""}${s === D.last ? " new" : ""}" data-s="${i}" style="left:${x}%;top:${ROWS[s.pos]}%">${small ? "" : s.c ? `<canvas></canvas><b>${s.c.name.split(" ").pop()}</b><em>${rating(s.c)}</em>` : `<span>${s.pos === "MF" ? "Midfield" : POS[s.pos]}</span>`}</div>`; }).join("")+"</div>"; }
+function pitch(spots, small) { return `<div class="fld${small ? " small" : ""}"><i class="mid"></i>`+spots.map((s,i) => { const same = spots.filter(q => q.pos === s.pos), k = same.indexOf(s), m = same.length, x = m === 1 ? 50 : m === 2 ? 28+44*k : 18+32*k; return `<div class="tok ${s.pos}${s.c ? " in "+s.c.tier+(s.c.rare ? " rare" : "") : ""}${s === D.last ? " new" : ""}" data-s="${i}" style="left:${x}%;top:${ROWS[s.pos]}%">${small ? "" : s.c ? `<canvas></canvas><b>${s.c.name.split(" ").pop()}</b><em>${rating(s.c)}</em>` : `<span>${s.pos === "MF" ? "Midfield" : POS[s.pos]}</span>`}</div>`; }).join("")+"</div>"; }
 function openDraft() { D = newDraft(); spot = 0; busy = false; clearTimeout(wait4); if (!M.demo) demo(); sheet = "draft"; paused = false; $("over").hidden = $("info").hidden = $("menu").hidden = $("hud").hidden = $("touch").hidden = true; $("draft").hidden = false; $("draft").scrollTop = 0; showDraft(); }
 const myTurn = () => { const t = turnOf(D); return t >= 0 && !(save.mode === "ai" && t === 1); }, opts = () => [...$("pool").querySelectorAll("button:not(:disabled)")];
 function showDraft() {
@@ -1640,7 +1646,7 @@ function showDraft() {
   const P = $("pool"); P.className = s; if (done) P.innerHTML = `<div class="vs">${[0,1].map(q => { const S = squadOf(D,q); return `<div style="--c:${PC[q]}"><h3>${drafter(q)}</h3><b>${Math.round(S.reduce((a,c) => a+rating(c),0)/S.length)}</b><p>team rating</p><p>${D.form[q].id} ${D.form[q].name}</p></div>`; }).join("<i>vs</i>")}</div>`;
   else if (s === "form") P.innerHTML = FORMS.map((f,i) => `<button data-i="${i}">${pitch(spotsOf(f).map(pos => ({pos})),true)}<b>${f.id}</b><span>${f.name}</span></button>`).join("");
   else if (s === "pack") P.innerHTML = D.packs[t].map((k,i) => k ? `<button data-i="${i}" class="pk ${k}"><i class="top"></i><svg viewBox="0 0 60 60" aria-hidden="true"><path d="${{star:"M30 4l8 17 19 2-14 13 4 19-17-10-17 10 4-19L3 23l19-2z",normal:"M30 4l24 9v18c0 13-10 21-24 26C16 52 6 44 6 31V13z",weak:"M30 6a24 24 0 100 48 24 24 0 000-48zm0 12l11 8-4 13H23l-4-13z"}[k]}"/></svg><b>${one(k)}</b><span>5 players</span></button>` : `<div class="pk gone">Opened</div>`).join("");
-  else P.innerHTML = D.cards.map((c,i) => `<button data-i="${i}" class="pc ${c.tier}" style="--n:${i}"><em class="rt">${rating(c)}</em><canvas></canvas><b>${c.name}</b><span class="pos ${c.pos}">${POS[c.pos]}</span><div class="sts">${bars(c)}</div></button>`).join("");
+  else P.innerHTML = D.cards.map((c,i) => `<button data-i="${i}" class="pc ${c.tier}${c.rare ? " rare" : ""}" style="--n:${i}"><em class="rt">${rating(c)}</em><canvas></canvas><b>${c.name}</b><span class="pos ${c.pos}">${POS[c.pos]}</span><div class="sts">${bars(c)}</div></button>`).join("");
   if (s === "open") [...P.children].forEach((b,i) => portrait(b.querySelector("canvas"),D.cards[i],T(t))); for (const b of P.querySelectorAll("button")) b.setAttribute("aria-disabled",ai);
   for (const q of [0,1]) { const S = D.spots[q], left = D.packs[q].filter(k => k); $("sq"+q).className = "sq s"+q+(t === q ? " on" : ""); $("sq"+q).innerHTML = `<h3>${drafter(q)}</h3><p>${T(q).name}${D.form[q] ? ", "+D.form[q].id : ""}</p>${pitch(S)}<div class="lft">${left.length ? left.map(k => `<i class="${k}"></i>`).join("")+`<span>${left.length === 1 ? "1 pack" : left.length+" packs"} left</span>` : "<span>All packs opened</span>"}</div>`; $("sq"+q).querySelectorAll(".tok.in").forEach(e => portrait(e.firstChild,S[e.dataset.s].c,T(q))); }
   const o = opts(); if (spot >= o.length) spot = 0; mark(); clearTimeout(wait4);
@@ -1676,7 +1682,7 @@ function openInfo(title, isStart=false) {
   const ai = save.mode === "ai", k = (...a) => a.map(x => `<kbd>${x}</kbd>`).join(""), box = (n,c,mv,p,s,r) => `<div class="ks" style="--c:var(--${c})"><h3>${n}</h3><div><span>${mv}</span><p>Run</p></div><div><span>${r}</span><p>Sprint</p></div><div><span>${p}</span><p>Pass, hold for a harder pass. Without the ball: change player</p></div><div><span>${s}</span><p>Hold for power, bend it a little with your direction keys, let go to shoot. Without the ball: slide tackle</p></div></div>`;
   const arrows = k("&#8592;","&#8593;","&#8595;","&#8594;");
   $("keys").innerHTML = ai ? (touch.on ? `<div class="ks" style="--c:var(--p1)"><h3>On this screen</h3><p style="grid-column:1/-1">Run with the stick on the left. Pass, Shoot and Sprint are on the right. Hold Shoot or Pass for more power. Without the ball, Pass changes player and Shoot is a slide tackle.</p></div>` : box("You","p1",k("W","A","S","D")+"<br>or "+arrows,k("K")+" or "+k("F"),k("L")+" or "+k("G"),k("J")+" or "+k("Space")).replace("ks","ks solo")) : box("Player 1","p1",k("W","A","S","D"),k("F"),k("G"),k("Space"))+box("Player 2","p2",arrows,k("K"),k("L"),k("J"));
-  $("tips").textContent = "Passes go the way your player faces. The teammate with the dashed ring gets the ball. Your circle is gold for an all-star, blue for normal, gray for lackluster. To shoot, hold the button: your direction locks. So face the part of the goal you want first. While you hold, your direction keys curve the end of the shot to that side. Let go to shoot. Harder shots miss more often, and a better Accuracy helps. Fill the bar and let go within 2 seconds for a power shot. Hold longer and it goes off weakly. "+(ai ? "You attack to the right." : "Player 1 attacks to the right, player 2 to the left.");
+  $("tips").textContent = "Passes go the way your player faces. The teammate with the dashed ring gets the ball. Your circle is gold for an all-star, blue for normal, gray for lackluster. To shoot, hold the button: your direction locks. So face the part of the goal you want first. While you hold, your direction keys curve the end of the shot to that side. The farther you are from the goal, the more it curves. Let go to shoot. Harder shots miss more often, and a better Accuracy helps. Fill the bar and let go within 2 seconds for a power shot. Hold longer and it goes off weakly. "+(ai ? "You attack to the right." : "Player 1 attacks to the right, player 2 to the left.");
   $("ok").focus({preventScroll:true});
 }
 function closeInfo() { $("info").hidden = true; sheet = null; paused = false; down.clear(); hits.clear(); if (first) { first = false; openDraft(); } }
