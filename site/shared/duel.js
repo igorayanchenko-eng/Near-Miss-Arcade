@@ -248,6 +248,9 @@
     const pad = stop || !panel.hidden ? none() : readPads()[0]; if (stop) hits.clear(); if (host()) runHost(dt,pad,stop); else runGuest(dt,pad,stop);
   };
 
+  // when nothing comes back, my messages may be piling up on the way. the server throws out who sends a big pile at once, so send only a few until it works again
+  const pace = t => t-heard > QUIET ? 400 : EVERY-4;
+
   // player 1: the real match, with the keys that arrived from player 2
   function theirKeys(list) {
     for (const [k,,x,z,f,c] of list) { if (!(k > got)) continue; got = k; const p = rivalPad; p.x = clamp(x/100 || 0,-1,1); p.z = clamp(z/100 || 0,-1,1); p.sprint = !!(f&1); if (f&2) p.pass = true; p.passHeld = !!(f&4); if (f&8) p.down = true; p.held = !!(f&16); if (c >= 0) claim = c/1000; else if (f&8) claim = -1; }
@@ -259,7 +262,7 @@
       steps(dt*M.slow,[pad,rivalPad],() => { if (claim < 0 || rivalPad.held) return; const p = M.humans[1].p; if (p.charge >= 0 && ball.own === p && Math.abs(p.charge-claim) < .5 && (football || p.act === "shoot")) { if (football) p.charge = Math.min(p.charge < 1 ? .999 : 1,claim) === claim ? claim : claim >= 1 ? 1 : claim; else p.at = claim*TUNE.meter; } claim = -1; });
       if (M.state === "end" && !sentEnd) { sentEnd = true; toRival({stats:M.stats, each:football ? 0 : M.ps.map(p => [p.pts,p.reb,p.stl,p.blk])}); }
     }
-    const t = now(); if (t-lastSent < EVERY-4 || !ws || ws.bufferedAmount > 6000) return; lastSent = t;
+    const t = now(); if (t-lastSent < pace(t) || !ws || ws.bufferedAmount > 6000) return; lastSent = t;
     const m = packAll(); if (out.length) m.e = out.splice(0,12); if (JSON.stringify(m).length > 1980) { toRival({e:m.e}); delete m.e; } toRival(m);
   }
 
@@ -282,13 +285,13 @@
     const q = {dt, pad:{...pad}}, flags = +!!pad.sprint | (pad.pass ? 2 : 0) | (pad.passHeld ? 4 : 0) | (pad.down ? 8 : 0) | (pad.held ? 16 : 0); q.n = ++n; pend.push(q); if (pend.length > 900) pend.shift(); unsent.push([q.n,Math.round(dt*1000),r2(pad.x),r2(pad.z),flags,c]); if (unsent.length > 50) unsent.splice(0,unsent.length-50);
     // send at once when a key changed, otherwise 30 times a second
     const t = now(), key = flags+","+Math.round(pad.x*4)+","+Math.round(pad.z*4); budget = Math.min(6,budget+dt*45);
-    if (ws && ws.bufferedAmount < 6000 && budget >= 1 && (key !== wasKey || t-lastSent >= EVERY-4)) { wasKey = key; lastSent = t; budget--; toRival({i:unsent}); unsent = []; }
+    if (ws && ws.bufferedAmount < 6000 && budget >= 1 && (key !== wasKey && t-heard < QUIET || t-lastSent >= pace(t))) { wasKey = key; lastSent = t; budget--; toRival({i:unsent}); unsent = []; }
     const soon = list => { let s = 0; return list.filter(p => (s += p.dt) <= AHEAD); }, few = soon(pend); if (!stop && few[few.length-1] === q) ahead([q]);
     if (news) {
       const was = spots(), before = M.state; setAll(news); pend = pend.filter(p => p.n > news.s[0]); news = null; stuck = false; if (theStats) { M.stats = theStats.stats; if (theStats.each) theStats.each.forEach((a,i) => [M.ps[i].pts,M.ps[i].reb,M.ps[i].stl,M.ps[i].blk] = a); theStats = null; }
       const E = events; events = []; for (const [what,...a] of E) if (say[what]) say[what](...a.map(unpack));
       ahead(soon(pend)); const is = spots(), jump = M.state === "ready" && before !== "ready";
-      off = off.map((o,i) => { const v = o.map((e,k) => e+was[i][k]-is[i][k]); return jump || hyp(...v) > (!football && i === M.ps.length ? 14 : 6) ? [0,0,0] : v; });
+      off = off.map((o,i) => { const v = o.map((e,k) => e+was[i][k]-is[i][k]); return jump || !(hyp(...v) <= (!football && i === M.ps.length ? 14 : 6)) ? [0,0,0] : v; });
     }
     const k = Math.exp(-11*dt); for (const o of off) for (let i = 0; i < 3; i++) o[i] *= k; shift(1);
   }

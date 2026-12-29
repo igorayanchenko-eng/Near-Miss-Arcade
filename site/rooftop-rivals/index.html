@@ -1612,7 +1612,7 @@ function readPads() {
     const sets = solo ? KEYS : [KEYS[k]], is = n => sets.some(s => down.has(s[n])), hit = n => sets.some(s => hits.has(s[n]));
     const o = {x:is("right")-is("left"), z:is("down")-is("up"), sprint:is("sprint"), pass:hit("pass"), passHeld:is("pass"), down:hit("shoot"), held:is("shoot")};
     const pad = !solo && gp.length === 1 ? (k === 1 ? gp[0] : null) : gp[k];                  // one controller and two people: player 2 gets it
-    if (pad) { const b = i => pad.buttons[i] && pad.buttons[i].pressed, was = padWas[k], gx = Math.abs(pad.axes[0]) > .25 ? pad.axes[0] : b(15)-b(14), gz = Math.abs(pad.axes[1]) > .25 ? pad.axes[1] : b(13)-b(12); if (gx || gz) { o.x = gx; o.z = gz; }
+    if (pad) { const b = i => !!(pad.buttons[i] && pad.buttons[i].pressed), was = padWas[k], ax = i => Math.abs(pad.axes[i]) > .25 ? clamp(pad.axes[i],-1,1) : 0, gx = ax(0) || b(15)-b(14), gz = ax(1) || b(13)-b(12); if (gx || gz) { o.x = gx; o.z = gz; }      // simple controllers miss some buttons: those count as not pressed
       const ps = b(0), sh = b(2)||b(1), st = b(9); if (ps && !was.ps) o.pass = true; if (sh && !was.sh) o.down = true; o.held = o.held||sh; o.passHeld = o.passHeld||ps; o.sprint = o.sprint||b(7)||b(5); if (st && !was.st) setTimeout(() => openInfo("Paused")); padWas[k] = {ps,sh,st}; }
     if (solo && touch.on) { if (touch.x || touch.z) { o.x = touch.x; o.z = touch.z; } o.sprint = o.sprint||touch.sprint; o.held = o.held||touch.shoot; if (touch.hit) o.down = true; if (touch.pass) o.pass = true; o.passHeld = o.passHeld||touch.passHeld; touch.hit = touch.pass = false; }
     const l = hyp(o.x,o.z); if (l > 1) { o.x /= l; o.z /= l; } if (o.down && !o.held) o.tap = true; out.push(o);
@@ -1788,7 +1788,19 @@ function frame(dt) {
   const gdt = run ? dt*M.slow : 0; if (run) { for (const o of bodies) pose(o,gdt,clockT); moveBallLook(gdt); for (const d of [-1,1]) goals[d].b = ease(goals[d].b,0,5,dt); camera(dt,clockT); draw(gdt,clockT); }
   hud(); background(dt,!M.demo && run);
 }
-function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05,(t-lastT)/1000); lastT = t; if (dt > 0) frame(dt); }
+// if something breaks, the game goes on and shows a short code, so that a player can tell us what happened
+let oopsAt = -1e9; function oops(e) {
+  console.error(e); const t = performance.now(); if (t-oopsAt < 8000) return; oopsAt = t; let b = $("oops"); if (!b) { b = document.createElement("p"); b.id = "oops"; b.setAttribute("role","status"); b.style.cssText = "position:fixed;z-index:20;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));padding:10px 14px;border-radius:12px;background:#fff;color:#2a0f3d;font-weight:700;line-height:1.3;overflow-wrap:anywhere;pointer-events:none"; document.body.append(b); }
+  const at = (String(e && e.stack).match(/:(\d+:\d+)/) || [])[1] || ""; b.textContent = "Something went wrong in the game. Code: "+String(e && e.message || e).slice(0,90)+(at ? " @"+at : ""); b.hidden = false; clearTimeout(b.t); b.t = setTimeout(() => b.hidden = true,12000);
+}
+// a player or ball that lost its place goes back to where it last was
+const placed = new WeakMap(); function mend() {
+  if (!M.ps) return; let bad = 0; for (const o of [...M.ps,ball]) { let last = placed.get(o); if (!last) placed.set(o,last = {x:0,z:0}); if (Number.isFinite(o.x+o.z+(o.y || 0)+o.vx+o.vz+(o.vy || 0)+(o.face || 0)+(o.sta || 0))) { last.x = o.x; last.z = o.z; continue; }
+    bad++; o.x = last.x; o.z = last.z; for (const k of ["y","vx","vz","vy","face"]) if (k in o && !Number.isFinite(o[k])) o[k] = 0; if ("sta" in o && !Number.isFinite(o.sta)) o.sta = 1; }
+  if (Object.values(eye).some(v => !Number.isFinite(v))) { for (const k in eye) eye[k] = 0; camera(0,0,true); } if (bad) oops("lost place x"+bad);
+}
+function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05,(t-lastT)/1000); lastT = t; if (!(dt > 0)) return; try { frame(dt); } catch (e) { oops(e); } mend(); }
+view.addEventListener("contextrestored",() => { size(); buildTeams(); });      // the graphics card started again: paint everything anew
 size(); toMenu(); thumbs(); camera(0,0,true); $("load").hidden = true; if (!window.TEST) requestAnimationFrame(t => { lastT = t; loop(t); });
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone",paintStill);      // the adverts use the big font too
 </script>
