@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Rim Rivals: free 2 player basketball game | Near Miss Arcade</title>
-<meta name="description" content="Play Rim Rivals free on Near Miss Arcade. Street basketball with dunks, 3 on 3 or 5 on 5, for two players on one keyboard or against the computer. Nothing to install.">
+<meta name="description" content="Play Rim Rivals free on Near Miss Arcade. Street basketball with dunks, 3 on 3 or 5 on 5, for two players online or on one keyboard, or against the computer. Nothing to install.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="../shared/fonts.css">
@@ -61,7 +61,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--sun)}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Near Miss Arcade">
 <meta property="og:title" content="Rim Rivals: free 2 player basketball game | Near Miss Arcade">
-<meta property="og:description" content="Play Rim Rivals free on Near Miss Arcade. Street basketball with dunks, 3 on 3 or 5 on 5, for two players on one keyboard or against the computer. Nothing to install.">
+<meta property="og:description" content="Play Rim Rivals free on Near Miss Arcade. Street basketball with dunks, 3 on 3 or 5 on 5, for two players online or on one keyboard, or against the computer. Nothing to install.">
 <meta property="og:url" content="https://nearmissarcade.com/rim-rivals/">
 <meta property="og:image" content="https://nearmissarcade.com/pictures/share-rim-rivals.jpg">
 <meta property="og:image:width" content="1200">
@@ -160,6 +160,9 @@ const KEY = "rim-rivals-1";
 let save = {mode:"two", level:"normal", teams:[0,1], map:"arena", mins:3, size:3, sound:.8, music:.6, seen:{}, won:0};
 try { save = {...save, ...JSON.parse(localStorage.getItem(KEY)||"{}")}; } catch {}
 if (![2,3,5].includes(save.mins)) save.mins = 3; if (![3,5].includes(save.size)) save.size = 3;
+// playing on two computers (only on nearmissarcade.com, see shared/duel.js there). here it is always off
+const NET = {on:false, seat:0, set:null, run:null, tell:null, did:null, quit:null, want:null};
+const cfg = () => NET.on ? NET.set : save, keep = () => NET.on ? NET.did("set") : store(), alone = () => NET.on || save.mode === "ai";     // alone = one person at this computer
 const store = () => { try { localStorage.setItem(KEY,JSON.stringify(save)); } catch {} };
 </script>
 <script>
@@ -167,7 +170,7 @@ const store = () => { try { localStorage.setItem(KEY,JSON.stringify(save)); } ca
 const ball = {x:0,y:R,z:0,vx:0,vy:0,vz:0, own:null, last:null, to:null, sh:null, spin:null, id:0, hot:0, dead:false};
 const M = {state:"menu", ps:[], score:[0,0], clock:180, time:0, wait:0, sc:20, golden:false, demo:true, humans:[null,null], stats:null, slow:1, level:["normal","normal"], squads:null, mins:3};
 const say = {};                                      // the screen and sound files put their reactions in here
-const tell = (what,...a) => say[what] && say[what](...a);
+const tell = (what,...a) => { if (NET.tell && NET.tell(what,a)) return; if (say[what]) say[what](...a); };
 const dirOf = t => t ? -1 : 1;                       // team 0 attacks to the right, team 1 to the left
 const dist = (a,b) => hyp(a.x-b.x,a.z-b.z);
 const times = (p,k) => p.c[k]/TUNE.statFor;          // how many times better or worse than a stat of 75. 100 is twice 50
@@ -978,11 +981,11 @@ const GRADE = {star:"#ffbe1a",normal:"#2f7bff",weak:"#aeb2bd"}; // the ring show
 function drawRings(t) { eachPerson((p,c) => { g.save(); g.translate(p.x,at(p.z)); g.scale(1,TILT); const r = 1.2+Math.sin(t*5)*.04; g.strokeStyle = INK; g.lineWidth = .42; oval(g,0,0,r); g.stroke(); g.strokeStyle = GRADE[p.c.tier]; g.lineWidth = .26; g.stroke(); g.rotate(p.face); g.fillStyle = c; g.strokeStyle = INK; g.lineWidth = .1; g.beginPath(); g.moveTo(2.2,0); g.lineTo(1.6,-.48); g.lineTo(1.6,.48); g.closePath(); g.fill(); g.stroke(); g.restore();
   if (ball.own === p && !BUSY[p.act]) { const q = passTarget(p,Math.cos(p.face),Math.sin(p.face)); if (q) { g.save(); g.translate(q.x,at(q.z)); g.scale(1,TILT); g.setLineDash([.55,.4]); g.lineDashOffset = -t*1.6; g.strokeStyle = INK; g.lineWidth = .34; oval(g,0,0,1.2); g.stroke(); g.strokeStyle = c; g.lineWidth = .2; g.stroke(); g.restore(); } } }); }
 // while you hold shoot: a dotted line to the rim. it turns green while the bar is in the green part
-function drawAim(t) { eachPerson((p,c) => { if (p.act !== "shoot" || ball.own !== p) return; const a = handOf(p), d = toRim(p), T = arcTime(d), q = rimOf(p.t), up = (H-a.y)/T+.5*TUNE.gravity*T, on = Math.abs(p.charge-TUNE.best) <= greenHalf(p), n = 16;
+function drawAim(t) { eachPerson((p,c,k) => { if (NET.on && k !== NET.seat || p.act !== "shoot" || ball.own !== p) return; const a = handOf(p), d = toRim(p), T = arcTime(d), q = rimOf(p.t), up = (H-a.y)/T+.5*TUNE.gravity*T, on = Math.abs(p.charge-TUNE.best) <= greenHalf(p), n = 16;
   g.lineWidth = .1; g.strokeStyle = INK; g.fillStyle = on ? "#5dff8f" : c; for (let i = 1; i < n; i++) { const u = (i+part1(t*2.2))/n; if (u > 1) continue; const s = u*T; g.globalAlpha = Math.min(1,u*5); oval(g,lerp(a.x,q.x,u),at(lerp(a.z,0,u),a.y+up*s-.5*TUNE.gravity*s*s),.17); g.stroke(); g.fill(); } g.globalAlpha = 1; }); }
 function drawBars(t) { eachPerson((p,c,k) => {
-  const y = at(p.z,p.y)-1.72*SIZE*p.tall; g.fillStyle = c; g.strokeStyle = INK; g.font = '.95px "Dela Gothic One","Arial Black",sans-serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = .3; g.lineJoin = "round"; const tag = save.mode === "ai" ? "You" : "P"+(k+1);
-  if (p.act === "shoot" && ball.own === p) {         // the shot bar, standing up beside the player: let go in the green part
+  const y = at(p.z,p.y)-1.72*SIZE*p.tall; g.fillStyle = c; g.strokeStyle = INK; g.font = '.95px "Dela Gothic One","Arial Black",sans-serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = .3; g.lineJoin = "round"; const tag = NET.on ? (k === NET.seat ? "You" : "Rival") : save.mode === "ai" ? "You" : "P"+(k+1);
+  if (p.act === "shoot" && ball.own === p && !(NET.on && k !== NET.seat)) {         // the shot bar, standing up beside the player: let go in the green part
     const s = Math.cos(p.face) < 0 ? 1 : -1, x = p.x+s*1.9, h = 4.2, top = at(p.z)-4.7, w = greenHalf(p), Y = v => top+h*(1-Math.min(1.12,v)/1.12); g.fillStyle = INK; g.beginPath(); g.roundRect(x-.52,top-.14,1.04,h+.28,.3); g.fill(); g.fillStyle = "#ffffff30"; g.fillRect(x-.36,top,.72,h); const on = Math.abs(p.charge-TUNE.best) <= w; g.fillStyle = on ? "#ffffff" : p.charge > TUNE.best ? "#ff6a4d" : c; g.fillRect(x-.36,Y(p.charge),.72,top+h-Y(p.charge)); g.fillStyle = on ? "#1fe06a" : "#35d673c8"; g.fillRect(x-.36,Y(TUNE.best+w),.72,Y(TUNE.best-w)-Y(TUNE.best+w)); g.strokeStyle = "#fff"; g.lineWidth = .13; g.beginPath(); g.moveTo(x-.5,Y(p.charge)); g.lineTo(x+.5,Y(p.charge)); g.stroke();
   } else { g.strokeText(tag,p.x,y); g.fillText(tag,p.x,y); }
   if (p.sta < .98) { const yy = at(p.z)+1.05; g.fillStyle = INK; g.beginPath(); g.roundRect(p.x-1.17,yy-.09,2.34,.42,.1); g.fill(); g.fillStyle = p.tiredOut ? "#ff8a80" : "#ffffff"; g.fillRect(p.x-1.08,yy,2.16*p.sta,.24); } }); }
@@ -1085,7 +1088,7 @@ function background(dt, on) { // the music. quieter in menus and on pause, and i
 </script>
 <script>
 // ---------- keys, menu, scoreboard, camera and the main loop ----------
-const teamOf = t => save.teams[t], T = t => TEAMS[teamOf(t)];
+const teamOf = t => cfg().teams[t], T = t => TEAMS[teamOf(t)];
 let paused = false, sheet = null;
 
 // which key does what. codes are places on the keyboard, so it works on any keyboard language
@@ -1102,11 +1105,11 @@ addEventListener("keydown",e => {
   if (playing()) { if (/^(Arrow|Space|Key)/.test(e.code)) e.preventDefault(); if (!e.repeat) { down.add(e.code); hits.add(e.code); } }
 });
 addEventListener("keyup",e => down.delete(e.code));
-addEventListener("blur",() => { down.clear(); if (playing()) openInfo("Paused"); });
-document.addEventListener("visibilitychange",() => { if (document.hidden && playing()) openInfo("Paused"); });
+addEventListener("blur",() => { down.clear(); if (playing() && !NET.on) openInfo("Paused"); });
+document.addEventListener("visibilitychange",() => { if (document.hidden && playing() && !NET.on) openInfo("Paused"); });
 function gamepads() { try { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(g => g && g.connected && g.buttons.length > 7); } catch { return []; } }
 function readPads() {
-  const solo = save.mode === "ai", gp = gamepads(), out = [];
+  const solo = alone(), gp = gamepads(), out = [];
   for (let k = 0; k < (solo ? 1 : 2); k++) {
     const sets = solo ? KEYS : [KEYS[k]], is = n => sets.some(s => down.has(s[n])), hit = n => sets.some(s => hits.has(s[n]));
     const o = {x:is("right")-is("left"), z:is("down")-is("up"), sprint:is("sprint"), pass:hit("pass"), passHeld:is("pass"), down:hit("shoot"), held:is("shoot")};
@@ -1122,47 +1125,47 @@ function readPads() {
 // ---------- menu ----------
 const shirt = t => `<svg viewBox="0 0 60 56"><path d="M17 3c1 8-2 13-6 16v34h38V19c-4-3-7-8-6-16h-6c-1 8-13 8-14 0z" fill="${t.a}" stroke="${t.b}" stroke-width="4" stroke-linejoin="round"/><path d="M15.500 2c1 8-2 13-6 16v36.500h41V18c-4-3-7-8-6-16" fill="none" stroke="#160729" stroke-width="1.500"/><circle cx="30" cy="34" r="8.500" fill="#f07a24" stroke="#160729" stroke-width="1.500"/><path d="M21.500 34h17M30 25.500v17" stroke="#160729" stroke-width="1.300"/></svg>`;
 function drawMenu() {
-  for (const [id,k] of [["mode","mode"],["level","level"],["mins","mins"],["size","size"]]) for (const b of $(id).children) { const on = String(save[k]) === b.dataset.v; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); }
-  $("lvR").hidden = save.mode !== "ai"; drawMapPick();
-  $("teams").innerHTML = [0,1].map(t => `<div class="team"><small>${t ? (save.mode === "ai" ? "Computer" : "Player 2") : (save.mode === "ai" ? "You" : "Player 1")}</small><button data-t="${t}" data-d="-1" aria-label="Previous team">&#9664;</button>${shirt(T(t))}<button data-t="${t}" data-d="1" aria-label="Next team">&#9654;</button><b>${T(t).name}</b></div>`).join("<b>vs</b>");
+  for (const [id,k] of [["mode","mode"],["level","level"],["mins","mins"],["size","size"]]) for (const b of $(id).children) { const on = String(cfg()[k]) === b.dataset.v; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); }
+  $("lvR").hidden = NET.on || save.mode !== "ai"; $("mode").hidden = NET.on; drawMapPick();
+  $("teams").innerHTML = [0,1].map(t => `<div class="team"><small>${drafter(t)}</small><button data-t="${t}" data-d="-1" aria-label="Previous team">&#9664;</button>${shirt(T(t))}<button data-t="${t}" data-d="1" aria-label="Next team">&#9654;</button><b>${T(t).name}</b></div>`).join("<b>vs</b>");
 }
 // ---------- choosing a map: small pictures of the real maps, and the one you pick shows behind the menu ----------
 $("maps").innerHTML = MAPS.map((m,i) => `<button data-i="${i}" aria-label="${m.name}" title="${m.name}"><canvas width="220" height="110"></canvas></button>`).join("");
 function drawMapPick() { $("mapN").textContent = MAP.name; for (const b of $("maps").children) { const on = MAPS[b.dataset.i] === MAP; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); } }
 function thumbs(i=0) { if (i >= MAPS.length) return; const q = document.createElement("canvas"), D = 5; paintMap(MAPS[i],q,D); $("maps").children[i].firstChild.getContext("2d").drawImage(q,(BW/2-35)*D,(BH/2-20)*D,70*D,35*D,0,0,220,110); setTimeout(() => thumbs(i+1),30); }
-$("maps").onclick = e => { const b = e.target.closest("button"); if (!b) return; wake(); snd.pop(); MAP = MAPS[b.dataset.i]; save.map = MAP.id; store(); size(); buildTeams(); drawMapPick(); };
-for (const id of ["mode","level","mins","size"]) $(id).onclick = e => { const v = e.target.dataset.v; if (!v) return; wake(); snd.tick(); save[id] = id === "mins" || id === "size" ? +v : v; store(); drawMenu(); if (id === "size") demo(); };
-$("teams").onclick = e => { const b = e.target.closest("button"); if (!b) return; wake(); snd.tick(); const t = +b.dataset.t, d = +b.dataset.d, n = TEAMS.length; do save.teams[t] = (save.teams[t]+d+n)%n; while (save.teams[t] === save.teams[1-t]); store(); drawMenu(); buildTeams(); $("teams").querySelector(`[data-t="${t}"][data-d="${d}"]`).focus({preventScroll:true}); };
-function demo() { newMatch({demo:true,mins:99,size:save.size}); buildTeams(); }
+$("maps").onclick = e => { const b = e.target.closest("button"); if (!b) return; wake(); snd.pop(); MAP = MAPS[b.dataset.i]; cfg().map = MAP.id; keep(); size(); buildTeams(); drawMapPick(); };
+for (const id of ["mode","level","mins","size"]) $(id).onclick = e => { const v = e.target.dataset.v; if (!v) return; wake(); snd.tick(); cfg()[id] = id === "mins" || id === "size" ? +v : v; keep(); drawMenu(); if (id === "size") demo(); };
+$("teams").onclick = e => { const b = e.target.closest("button"); if (!b) return; wake(); snd.tick(); const t = +b.dataset.t, d = +b.dataset.d, n = TEAMS.length; const c = cfg().teams; do c[t] = (c[t]+d+n)%n; while (c[t] === c[1-t]); keep(); drawMenu(); buildTeams(); $("teams").querySelector(`[data-t="${t}"][data-d="${d}"]`).focus({preventScroll:true}); };
+function demo() { newMatch({demo:true,mins:99,size:cfg().size}); buildTeams(); }
 function toMenu() { sheet = null; paused = false; $("draft").hidden = $("over").hidden = $("info").hidden = $("hud").hidden = $("touch").hidden = true; $("menu").hidden = false; drawMenu(); demo(); }
-$("play").onclick = () => { wake(); snd.pop(); if (!save.seen[save.mode]) { save.seen[save.mode] = 1; store(); openInfo("How to play",true); } else openDraft(); };
+$("play").onclick = () => { wake(); snd.pop(); if (NET.on) return NET.want("draft"); if (!save.seen[save.mode]) { save.seen[save.mode] = 1; store(); openInfo("How to play",true); } else openDraft(); };
 function start(squads) {
-  const ai = save.mode === "ai"; $("draft").hidden = $("menu").hidden = $("over").hidden = $("info").hidden = true; $("hud").hidden = false; $("touch").hidden = !(ai && touch.on); sheet = null; paused = false; down.clear(); hits.clear();
-  for (const t of [0,1]) { $("c"+t).style.background = T(t).a; $("n"+t).textContent = T(t).name; $("t"+t).textContent = ai ? (t ? "" : "You") : "P"+(t+1); }
-  newMatch({squads,size:save.size,mins:save.mins,humans:[0,ai ? null : 1],level:["normal",ai ? save.level : "normal"]}); buildTeams(); document.activeElement && document.activeElement.blur(); shownScore = "";
+  const ai = !NET.on && save.mode === "ai"; $("draft").hidden = $("menu").hidden = $("over").hidden = $("info").hidden = true; $("hud").hidden = false; $("touch").hidden = !(alone() && touch.on); sheet = null; paused = false; down.clear(); hits.clear();
+  for (const t of [0,1]) { $("c"+t).style.background = T(t).a; $("n"+t).textContent = T(t).name; $("t"+t).textContent = NET.on ? drafter(t) : ai ? (t ? "" : "You") : "P"+(t+1); }
+  newMatch({squads,size:cfg().size,mins:cfg().mins,humans:[0,ai ? null : 1],level:["normal",ai ? save.level : "normal"]}); buildTeams(); document.activeElement && document.activeElement.blur(); shownScore = "";
 }
 
 // ---------- the draft: take turns to pick from all-stars, normal and lackluster players ----------
 let D = null, spot = 0, wait4 = 0;
 const bars = c => [["Shooting",c.shooting],["Dunking",c.dunking],["Speed",c.speed],["Defending",c.defending]].map(([n,v]) => `<i class="st"><u>${n}</u><s><em style="width:${v}%"></em></s><u>${v}</u></i>`).join("");
-const drafter = t => save.mode === "ai" ? (t ? "Computer" : "You") : "Player "+(t+1);
-function openDraft() { D = newDraft(save.size); spot = 0; clearTimeout(wait4); if (!M.demo) demo(); sheet = "draft"; paused = false; $("over").hidden = $("info").hidden = $("menu").hidden = $("hud").hidden = $("touch").hidden = true; $("draft").hidden = false; $("draft").scrollTop = 0; showDraft(true); }
+const drafter = t => NET.on ? (t === NET.seat ? "You" : "Rival") : save.mode === "ai" ? (t ? "Computer" : "You") : "Player "+(t+1);
+function openDraft() { D = newDraft(cfg().size); spot = 0; clearTimeout(wait4); if (!M.demo) demo(); sheet = "draft"; paused = false; $("over").hidden = $("info").hidden = $("menu").hidden = $("hud").hidden = $("touch").hidden = true; $("draft").hidden = false; $("draft").scrollTop = 0; showDraft(true); }
 function showDraft(fresh) {
-  const t = turnOf(D), done = t < 0, ai = save.mode === "ai" && t === 1; $("draft").style.setProperty("--now",done ? "#fff" : PC[t]);
-  $("turn").textContent = done ? "Teams are ready" : ai ? "Computer is picking" : save.mode === "ai" ? "Your pick" : drafter(t)+" picks"; $("rule").textContent = done ? "Have a look at the teams, then tip off." : "Each team takes "+TIERS.map(T => { const n = TAKE[D.size][T.id]; return n+" "+(n > 1 ? T.many : T.one.toLowerCase()); }).join(", ").replace(/, ([^,]*)$/," and $1")+".";
+  const t = turnOf(D), done = t < 0, ai = t >= 0 && !myTurn(); $("draft").style.setProperty("--now",done ? "#fff" : PC[t]);
+  $("turn").textContent = done ? "Teams are ready" : ai ? (NET.on ? "Your rival is picking" : "Computer is picking") : alone() ? "Your pick" : drafter(t)+" picks"; $("rule").textContent = done ? "Have a look at the teams, then tip off." : "Each team takes "+TIERS.map(T => { const n = TAKE[D.size][T.id]; return n+" "+(n > 1 ? T.many : T.one.toLowerCase()); }).join(", ").replace(/, ([^,]*)$/," and $1")+".";
   $("dGo").hidden = !done; $("dAuto").hidden = done; $("dAuto").disabled = ai;
   if (fresh) { $("pool").innerHTML = TIERS.map(T => `<section><h3>${T.name}</h3><div class="cards ${T.id}">${POOL.map((c,i) => c.tier === T.id ? `<button class="pc" data-i="${i}"><canvas></canvas><div><b>${c.name}</b><span class="pos ${c.pos}">${POS[c.pos]}</span></div><div class="sts">${bars(c)}</div><strong></strong></button>` : "").join("")}</div></section>`).join(""); }
   for (const b of $("pool").querySelectorAll(".pc")) { const c = POOL[b.dataset.i], own = D.teams[0].includes(c) ? 0 : D.teams[1].includes(c) ? 1 : -1, why = own >= 0 ? drafter(own) : done ? "" : whyNot(D,c); b.className = "pc"+(own >= 0 ? " got g"+own : why || done ? " no" : "")+(!done && +b.dataset.i === spot ? " at" : ""); b.lastChild.textContent = why; b.setAttribute("aria-disabled",own >= 0 || !!why || ai || done); const k = own >= 0 ? own : t < 0 ? 0 : t; if (b.dataset.k !== String(k)) { b.dataset.k = k; portrait(b.firstChild,c,T(k)); } }
   for (const q of [0,1]) { const team = D.teams[q]; $("sq"+q).className = "sq s"+q+(t === q ? " on" : ""); $("sq"+q).innerHTML = `<h3>${drafter(q)}</h3><p>${T(q).name}</p>`+TIERS.flatMap(Z => { const mine = team.filter(c => c.tier === Z.id); return Array.from({length:TAKE[D.size][Z.id]},(_,i) => mine[i] ? `<div class="slot"><b>${mine[i].name}</b><span>${POS[mine[i].pos]}</span></div>` : `<div class="slot empty">${Z.one}</div>`); }).join(""); }
-  if (ai) { clearTimeout(wait4); wait4 = setTimeout(() => { if (sheet === "draft" && turnOf(D) === 1) choose(bestPick(D,5)); },window.TEST ? 0 : 900); }
+  if (ai && !NET.on) { clearTimeout(wait4); wait4 = setTimeout(() => { if (sheet === "draft" && turnOf(D) === 1) choose(bestPick(D,5)); },window.TEST ? 0 : 900); }
 }
-function choose(c) { if (!pick(D,c)) { snd.touch(); return; } snd.pop(); if (turnOf(D) < 0) snd.roar(.5); const t = turnOf(D); if (t >= 0 && whyNot(D,POOL[spot])) { const n = POOL.findIndex(q => !whyNot(D,q)); if (n >= 0) spot = n; } showDraft(); if (t < 0) $("dGo").focus({preventScroll:true}); }
-const myTurn = () => { const t = turnOf(D); return t >= 0 && !(save.mode === "ai" && t === 1); };
+function choose(c) { if (!pick(D,c)) { snd.touch(); return; } if (NET.on) NET.did("pick",POOL.indexOf(c)); snd.pop(); if (turnOf(D) < 0) snd.roar(.5); const t = turnOf(D); if (t >= 0 && whyNot(D,POOL[spot])) { const n = POOL.findIndex(q => !whyNot(D,q)); if (n >= 0) spot = n; } showDraft(); if (t < 0) $("dGo").focus({preventScroll:true}); }
+const myTurn = () => { const t = turnOf(D); return t >= 0 && (NET.on ? t === NET.seat : !(save.mode === "ai" && t === 1)); };
 $("pool").onclick = e => { const b = e.target.closest(".pc"); if (!b || !myTurn()) return; wake(); spot = +b.dataset.i; choose(POOL[spot]); if (turnOf(D) >= 0) showDraft(); };
-$("dAuto").onclick = () => { wake(); if (myTurn()) { choose(bestPick(D,4)); } }; $("dBack").onclick = () => { clearTimeout(wait4); toMenu(); }; $("dGo").onclick = () => { wake(); if (turnOf(D) < 0) { store(); start(D.teams); } };
+$("dAuto").onclick = () => { wake(); if (myTurn()) { choose(bestPick(D,4)); } }; $("dBack").onclick = () => { clearTimeout(wait4); if (NET.on) { return NET.quit(); } toMenu(); }; $("dGo").onclick = () => { wake(); if (NET.on) return NET.want("match"); if (turnOf(D) < 0) { store(); start(D.teams); } };
 function draftKey(e) {                           // the player whose turn it is can use their own keys
   if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === "Escape") return $("dBack").click(); const t = turnOf(D); if (!myTurn()) return;
-  const sets = save.mode === "ai" ? KEYS : [KEYS[t]], is = n => sets.some(s => s[n] === e.code), cards = [...$("pool").querySelectorAll(".pc")];
+  const sets = alone() ? KEYS : [KEYS[t]], is = n => sets.some(s => s[n] === e.code), cards = [...$("pool").querySelectorAll(".pc")];
   if ((is("pass") || is("shoot")) && !e.repeat) { e.preventDefault(); wake(); return choose(POOL[spot]); }
   const dx = is("right")-is("left"), dy = is("down")-is("up"); if (!dx && !dy) return; e.preventDefault(); const at0 = cards.find(b => +b.dataset.i === spot).getBoundingClientRect(), mid = r => [r.left+r.width/2,r.top+r.height/2], [x,y] = mid(at0); let best = null, bs = 1e9;
   for (const b of cards) { const [bx,by] = mid(b.getBoundingClientRect()), ax = bx-x, ay = by-y, go = ax*dx+ay*dy, off = Math.abs(ax*dy)+Math.abs(ay*dx); if (go > 8 && go+off*3 < bs) { bs = go+off*3; best = b; } }
@@ -1172,16 +1175,16 @@ function draftKey(e) {                           // the player whose turn it is 
 // ---------- controls and pause screen ----------
 let first = false;
 function openInfo(title, isStart=false) {
-  first = isStart; sheet = "info"; paused = !M.demo; down.clear(); touch.x = touch.z = 0; touch.shoot = touch.sprint = false; $("infoH").textContent = title; $("info").hidden = false; $("quit").hidden = M.demo; $("ok").textContent = isStart ? "Pick players" : M.demo ? "Done" : "Keep playing"; $("vol").value = save.sound; $("mus").value = save.music;
-  const ai = save.mode === "ai", k = (...a) => a.map(x => `<kbd>${x}</kbd>`).join(""), box = (n,c,mv,p,s,r) => `<div class="ks" style="--c:var(--${c})"><h3>${n}</h3><div><span>${mv}</span><p>Run</p></div><div><span>${r}</span><p>Sprint</p></div><div><span>${s}</span><p><b>Your ball:</b> hold to shoot, let go in the green. Run at the basket to dunk or lay up. Quick tap to fake<br><b>Their ball:</b> steal, or jump if it's in the air</p></div><div><span>${p}</span><p><b>Your ball:</b> pass<br><b>Their ball:</b> change player</p></div></div>`;
+  first = isStart; sheet = "info"; paused = !M.demo && !NET.on; if (NET.on && !M.demo) title = title === "Paused" ? "Controls" : title; down.clear(); touch.x = touch.z = 0; touch.shoot = touch.sprint = false; $("infoH").textContent = title; $("info").hidden = false; $("quit").hidden = M.demo; $("ok").textContent = isStart ? "Pick players" : M.demo ? "Done" : "Keep playing"; $("vol").value = save.sound; $("mus").value = save.music;
+  const ai = alone(), k = (...a) => a.map(x => `<kbd>${x}</kbd>`).join(""), box = (n,c,mv,p,s,r) => `<div class="ks" style="--c:var(--${c})"><h3>${n}</h3><div><span>${mv}</span><p>Run</p></div><div><span>${r}</span><p>Sprint</p></div><div><span>${s}</span><p><b>Your ball:</b> hold to shoot, let go in the green. Run at the basket to dunk or lay up. Quick tap to fake<br><b>Their ball:</b> steal, or jump if it's in the air</p></div><div><span>${p}</span><p><b>Your ball:</b> pass<br><b>Their ball:</b> change player</p></div></div>`;
   const arrows = k("&#8592;","&#8593;","&#8595;","&#8594;");
   $("keys").innerHTML = ai ? (touch.on ? `<div class="ks" style="--c:var(--p1)"><h3>On this screen</h3><p style="grid-column:1/-1">Run with the stick on the left. Hold Shoot and let go in the green part of the bar. Run at the basket and press Shoot for a dunk or layup. Without the ball, Shoot is a steal or a jump and Pass changes player.</p></div>` : box("You","p1",k("W","A","S","D")+"<br>or "+arrows,k("K")+" or "+k("F"),k("L")+" or "+k("G"),k("J")+" or "+k("Space")).replace("ks","ks solo")) : box("Player 1","p1",k("W","A","S","D"),k("F"),k("G"),k("Space"))+box("Player 2","p2",arrows,k("K"),k("L"),k("J"));
-  $("tips").textContent = "A better Shooting stat makes the green part wider. Passes go the way you face, to the dashed ring. Press shoot while a pass flies to you near the basket for an alley-oop. Three baskets in a row and that player is on fire. You have "+TUNE.shotClock+" seconds to shoot. "+(ai ? "You attack to the right." : "Player 1 attacks to the right, player 2 to the left.");
+  $("tips").textContent = "A better Shooting stat makes the green part wider. Passes go the way you face, to the dashed ring. Press shoot while a pass flies to you near the basket for an alley-oop. Three baskets in a row and that player is on fire. You have "+TUNE.shotClock+" seconds to shoot. "+(ai ? "You attack to the "+(NET.on && NET.seat ? "left." : "right.") : "Player 1 attacks to the right, player 2 to the left.");
   $("ok").focus({preventScroll:true});
 }
 function closeInfo() { $("info").hidden = true; sheet = null; paused = false; down.clear(); hits.clear(); if (first) { first = false; openDraft(); } }
-$("how").onclick = () => { wake(); openInfo("Controls"); }; $("ok").onclick = () => { wake(); closeInfo(); }; $("quit").onclick = toMenu; $("toMenu").onclick = toMenu; $("again").onclick = () => { snd.pop(); start(M.squads); };
-$("redraft").onclick = () => { snd.pop(); openDraft(); };
+$("how").onclick = () => { wake(); openInfo("Controls"); }; $("ok").onclick = () => { wake(); closeInfo(); }; $("quit").onclick = $("toMenu").onclick = () => NET.on ? NET.quit() : toMenu(); $("again").onclick = () => { snd.pop(); if (NET.on) return NET.want("again"); start(M.squads); };
+$("redraft").onclick = () => { snd.pop(); if (NET.on) return NET.want("draft"); openDraft(); };
 $("pauseB").onclick = () => { if (playing()) openInfo("Paused"); }; $("vol").oninput = e => { save.sound = +e.target.value; store(); wake(); snd.tick(); }; $("mus").oninput = e => { save.music = +e.target.value; store(); wake(); };
 
 // ---------- touch screen ----------
@@ -1209,8 +1212,8 @@ Object.assign(say,{
   golden:quiet(() => snd.whistle(2)), end:() => { if (M.demo) return demo(); snd.horn(); const w = M.score[0] === M.score[1] ? -1 : M.score[0] > M.score[1] ? 0 : 1; if (w >= 0) { cheer(w,1); snd.roar(.8); const c = T(w); spray(170,0,7,0,[c.a,c.b,"#ffcf3f","#ffffff"],16,3.4,1.3); } shout("Final buzzer","",1.9); }
 });
 function showEnd() {
-  sheet = "over"; const [a,b] = M.score, w = a > b ? 0 : 1, ai = save.mode === "ai", s = M.stats;
-  $("who").textContent = a === b ? "A draw" : ai ? (w ? "The computer wins" : "You win!") : T(w).name+" win!"; if (ai && !w && a !== b) { save.won++; store(); }
+  sheet = "over"; const [a,b] = M.score, w = a > b ? 0 : 1, ai = !NET.on && save.mode === "ai", s = M.stats;
+  $("who").textContent = a === b ? "A draw" : NET.on ? (w === NET.seat ? "You win!" : "Your rival wins") : ai ? (w ? "The computer wins" : "You win!") : T(w).name+" win!"; if (ai && !w && a !== b) { save.won++; store(); }
   $("final").innerHTML = `<span style="background:${T(0).a}"></span>${a} : ${b}<span style="background:${T(1).a}"></span>`;
   const pc = (m,n) => m+" of "+n, star = M.ps.slice().sort((x,y) => (y.pts+y.reb+y.stl*2+y.blk*2+(y.t === w ? 1 : 0))-(x.pts+x.reb+x.stl*2+x.blk*2+(x.t === w ? 1 : 0)))[0];
   $("stats").innerHTML = [["Shots made",pc(s[0].made,s[0].shots),pc(s[1].made,s[1].shots)],["Three-pointers",pc(s[0].threeMade,s[0].three),pc(s[1].threeMade,s[1].three)],["Dunks",s[0].dunks,s[1].dunks],["Rebounds",s[0].reb,s[1].reb],["Steals",s[0].steals,s[1].steals],["Blocks",s[0].blocks,s[1].blocks]].map(r => `<div><b>${r[1]}</b><span>${r[0]}</span><b>${r[2]}</b></div>`).join("");
@@ -1249,8 +1252,10 @@ let lastT = 0, clockT = 0, endT = 0;
 function frame(dt) {
   clockT += dt; const run = !paused;
   if (run) {
+    if (NET.on && !M.demo) NET.run(dt); else {
     const pads = M.demo ? null : readPads(), gt = dt*M.slow, n = Math.max(1,Math.ceil(gt*120)); if (pads) pads.forEach(p => { if (p.tap) p.held = true; });
     for (let i = 0; i < n; i++) { step(gt/n,pads); if (pads) pads.forEach(p => { p.pass = p.down = false; if (p.tap) p.held = p.tap = false; }); }
+    }
     if (M.state === "end" && !M.demo && sheet !== "over") { endT += dt; if (endT > 2.4) showEnd(); } else endT = 0;
   }
   const gdt = run ? dt*M.slow : 0; if (run) { for (const o of bodies) pose(o,gdt,clockT); moveBallLook(gdt); for (const d of [-1,1]) goals[d].b = ease(goals[d].b,0,5,dt); camera(dt,clockT); draw(gdt,clockT); }
@@ -1261,5 +1266,6 @@ size(); toMenu(); thumbs(); camera(0,0,true); $("load").hidden = true; if (!wind
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone",paintStill);      // the adverts use the big font too
 </script>
 
+<script src="../shared/duel.js"></script>
 </body>
 </html>

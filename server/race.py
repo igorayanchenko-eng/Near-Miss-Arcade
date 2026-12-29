@@ -4,7 +4,7 @@
 Races and crowds are never kept: a room lives only in memory while someone is in it. Accounts are kept, see below.
 Caddy sends https://nearmissarcade.com/race here. Look at what it is doing with: journalctl -u near-miss-race
 
-From a player (JSON):   {"t":"join","game":"ski","how":"new" | "code" | "any","code":"BCDF"}
+From a player (JSON):   {"t":"join","game":"ski" | "surf" | "football" | "basketball","how":"new" | "code" | "any","code":"BCDF"}
                         {"t":"start","data":{...}}    ask for a race. Both players get the same start
                         {"t":"ready","k":3}           race 3 is loaded. When both are ready, both get "go"
 Anything starting with "~" is passed on to the other player as it is.
@@ -29,7 +29,7 @@ import websockets
 
 PORT = int(os.environ.get("PORT", 8765))
 ORIGINS = os.environ.get("ORIGINS", "https://nearmissarcade.com,https://www.nearmissarcade.com").split(",")
-GAMES = ("ski", "surf")
+GAMES = ("ski", "surf", "football", "basketball")
 LETTERS = "BCDFGHJKLMNPQRSTVWXZ"      # no vowels, so a code is never a word
 MOST_PLAYERS, MOST_PER_ADDRESS = 2000, int(os.environ.get("PER_ADDRESS", 120))      # connections. Someone playing has two or three. A phone network or a school can share one address
 PAGES = ("home", "ski", "surf", "football", "basketball")
