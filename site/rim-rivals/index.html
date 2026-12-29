@@ -36,21 +36,34 @@ kbd{font:800 15px/1 var(--txt);display:inline-grid;place-items:center;min-width:
 input[type=range]{width:100%;height:32px;accent-color:var(--sun)}
 #touch{position:fixed;inset:0;pointer-events:none}#stick{position:absolute;left:24px;bottom:24px;width:132px;height:132px;border-radius:50%;background:#121a4577;border:3px solid #ffffff66;pointer-events:auto;touch-action:none}#knob{position:absolute;left:36px;top:36px;width:54px;height:54px;border-radius:50%;background:#fff}#touch button{position:absolute;pointer-events:auto;border-radius:50%;width:78px;height:78px;padding:0;background:#121a45bb;border:3px solid #ffffff88;font-size:15px;touch-action:none}#tS{right:22px;bottom:92px;background:#ff5a45cc!important}#tP{right:108px;bottom:40px}#tR{right:22px;bottom:180px;width:66px!important;height:66px!important}
 #draft{position:fixed;inset:0;overflow-y:auto;background:#0a0f33ee;padding:12px max(1.4vw,12px)}#draft header{display:flex;align-items:center;gap:10px;margin-bottom:8px}#draft header>div{flex:1}#draft h2{font:400 clamp(24px,3vw,34px)/1.05 var(--big);color:var(--now)}#draft header p{margin-top:5px;font-size:15px;color:var(--soft)}#dGo{min-height:52px;padding:8px 26px}
-#cols{display:grid;grid-template-columns:172px minmax(0,1fr) 172px;gap:14px;align-items:start}#pool{display:grid;gap:8px}#pool h3{margin:0 0 4px;font:400 15px/1 var(--big)}.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.pc{position:relative;background:#24317a;padding:6px 9px 8px;border-radius:12px;text-align:left;display:grid;grid-template-columns:46px minmax(0,1fr);gap:2px 8px;align-items:center;border:3px solid transparent;align-content:start}.pc:hover{background:#33439a}.star .pc{background:#5d3a10}.star .pc:hover{background:#75491a}.weak .pc{background:#2f2a3d}.pc canvas{width:46px;height:55px}.pc b{display:block;font-weight:800;font-size:15px;line-height:1.1}.pc.at{border-color:var(--now)}.pc strong{display:none}.sts{grid-column:1/-1;display:grid;gap:1px}
-.pos{display:inline-block;margin-top:3px;font-size:13px;font-weight:700;padding:1px 7px;border-radius:6px;background:#fff;color:#0a0f33}.pos.G{background:#8fc4ff}.pos.F{background:#9df0b4}.pos.C{background:#ffb45c}
-.st{display:grid;grid-template-columns:68px 1fr 20px;gap:5px;align-items:center;font-style:normal;font-size:13px;line-height:1.25;font-weight:500}.st u{text-decoration:none}.st s{height:7px;border-radius:4px;background:#00000059;overflow:hidden;text-decoration:none}.st em{display:block;height:100%;background:var(--sun);border-radius:4px}
-.pc.no,.pc.got{cursor:default}.pc.no>:not(strong),.pc.got>:not(strong){opacity:.34}.pc.no strong,.pc.got strong{display:block;position:absolute;left:6px;right:6px;bottom:30%;text-align:center;font-size:14px;line-height:1.15;background:#0a0f33e8;border-radius:8px;padding:5px 4px}.pc.no strong:empty{display:none}.pc.g0{border-color:var(--p1)}.pc.g0 strong{color:var(--p1)}.pc.g1{border-color:var(--p2)}.pc.g1 strong{color:var(--p2)}
-.sq{background:var(--pane);border-radius:14px;padding:10px;border-top:6px solid var(--p1);display:grid;gap:6px}.sq.s1{border-color:var(--p2)}.sq h3{margin:0;font:400 18px/1 var(--big);color:var(--p1)}.sq.s1 h3{color:var(--p2)}.sq p{font-size:14px;color:var(--soft)}.sq.on{outline:3px solid var(--now)}.slot{background:#33439a;border-radius:9px;padding:6px 9px;min-height:46px;line-height:1.15}.slot b{display:block;font-size:15px}.slot span{font-size:13px;color:var(--soft)}.slot.empty{overflow-wrap:anywhere;background:none;border:2px dashed #ffffff3d;color:#ffffff8f;font-size:14px;display:grid;align-items:center}
+#cols{display:grid;grid-template-columns:236px minmax(0,1fr) 236px;gap:16px;align-items:start}
+.sq{background:var(--pane);border-radius:14px;padding:10px;border-top:6px solid var(--p1);display:grid;gap:6px}.sq.s1{border-color:var(--p2)}.sq h3{margin:0;font:400 18px/1 var(--big);color:var(--p1)}.sq.s1 h3{color:var(--p2)}.sq p{font-size:14px;color:var(--soft)}.sq.on{outline:3px solid var(--now)}
+.fld{position:relative;height:clamp(330px,calc(100vh - 250px),540px);border-radius:10px;border:2px solid #ffffff80;background:repeating-linear-gradient(90deg,#c98646 0 12.5%,#bf7c3d 12.5% 25%);overflow:hidden}.fld::after{content:"";position:absolute;left:33%;right:33%;top:-2px;height:36%;border:2px solid #ffffffb0;background:#c8202c}.fld::before{content:"";position:absolute;z-index:1;left:50%;top:5%;width:16px;height:12px;margin-left:-8px;border:3px solid #ff5a2b;border-radius:50%;background:#fff}.small::before{width:11px;height:8px;margin-left:-5px;border-width:2px}.fld .mid{position:absolute;left:7%;right:7%;top:-26%;height:92%;border:2px solid #ffffffb0;border-radius:50%}
+.tok{position:absolute;z-index:1;transform:translate(-50%,-50%);width:72px;text-align:center;display:grid;justify-items:center}.tok span{display:grid;place-items:center;width:65px;height:44px;border:2px dashed #ffffffb0;border-radius:10px;font-size:13px;font-weight:700;background:#3b1c0ab0}.tok.fit span{border:3px solid var(--now);background:#0a0f33;color:var(--now);animation:ft .8s infinite alternate}@keyframes ft{to{transform:scale(1.1)}}
+.tok.in canvas{width:44px;height:52px;margin-bottom:-6px}.tok.in b{position:relative;font-size:13px;font-weight:800;line-height:1;padding:3px 6px;border-radius:6px;background:#46618f;max-width:78px;overflow:hidden;text-overflow:ellipsis}.tok.star b{background:#ffcb3d;color:#2a0f3d}.tok.weak b{background:#6d6a78}.tok em{position:absolute;right:2px;top:0;font:800 13px/1 var(--txt);background:#0a0f33;border-radius:6px;padding:3px 4px}.tok.new{animation:nw .5s}@keyframes nw{0%{transform:translate(-50%,-50%) scale(2.2);opacity:0}60%{transform:translate(-50%,-50%) scale(.9);opacity:1}}
+.lft{display:flex;gap:4px;align-items:center;font-size:14px;min-height:22px}.lft i{width:13px;height:19px;border-radius:3px;background:#5b86d8}.lft i.star{background:#ffcb3d}.lft i.weak{background:#9a97a6}.lft span{margin-left:4px;color:var(--soft)}
+#pool{display:grid;gap:14px;align-content:center;min-height:clamp(420px,calc(100vh - 120px),700px)}#pool.form,#pool.pack{grid-template-columns:repeat(3,minmax(0,200px));justify-content:center}#pool.open{grid-template-columns:repeat(5,minmax(0,190px));justify-content:center;gap:10px}
+#pool button{border:3px solid transparent}#pool button.at{border-color:var(--now)}.wait #pool button{cursor:default}
+#pool.form button{display:grid;gap:4px;justify-items:center;padding:12px 10px;background:#24317a;border-radius:16px}#pool.form b{font:400 22px/1 var(--big)}#pool.form button>span{color:var(--soft);font-size:15px}.fld.small{width:min(150px,100%);height:clamp(120px,24vh,190px);margin-bottom:4px}.small .tok{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #0a0f33}.small .tok.G{background:#8fc4ff}.small .tok.F{background:#9df0b4}.small .tok.C{background:#ffb45c}
+.pk{position:relative;background-origin:border-box!important;height:clamp(180px,34vh,270px);border-radius:6px;display:grid;gap:4px;place-content:center;justify-items:center;text-align:center;overflow:hidden}#pool .pk.star{background:linear-gradient(125deg,#b97a08,#ffd964 38%,#fff1b0 48%,#f0ae22 60%,#a96a05);color:#2a1300}#pool .pk.normal{background:linear-gradient(125deg,#173c86,#4b86ea 38%,#a9ccff 48%,#2f68cf 60%,#142f6c);color:#fff}#pool .pk.weak{background:linear-gradient(125deg,#4a4854,#8f8c9b 38%,#c4c2cd 48%,#75727f 60%,#3e3c47);color:#17141f}
+.pk .top{position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,#0000003a 0 4px,#ffffff30 4px 8px)}.pk svg{width:clamp(54px,11vh,84px);fill:currentColor;opacity:.85}.pk b{font:400 19px/1.05 var(--big)}.pk.normal b,.pk.normal span{text-shadow:0 1px 3px #0b1f4c}.pk span{font-size:14px}.pk.gone{border:2px dashed #ffffff38;color:#ffffff8f;font-size:14px}
+#pool button.pk:not(.rip):hover{transform:translateY(-4px)}.pk.rip{animation:rp .52s both;z-index:3}@keyframes rp{0%,60%{filter:none;opacity:1}10%{transform:rotate(-4deg)}25%{transform:rotate(5deg)}40%{transform:rotate(-6deg) scale(1.05)}55%{transform:rotate(6deg) scale(1.1)}75%{transform:scale(1.2);filter:brightness(2.4)}100%{transform:scale(1.7);filter:brightness(4);opacity:0}}
+#pool .pc{position:relative;background:#2b3f94;padding:12px 10px;border-radius:14px;display:grid;gap:5px;justify-items:center;text-align:center;align-content:start;animation:dl .42s calc(var(--n)*.09s) both}@keyframes dl{from{transform:translateY(40px) rotateY(90deg);opacity:0}}#pool .pc.star{background:linear-gradient(#8a5a10,#4d2f0a)}#pool .pc.weak{background:#45424f}#pool .pc:hover{filter:brightness(1.12)}.pc canvas{width:clamp(66px,13vh,96px);height:auto}.pc b{font-weight:800;font-size:17px;line-height:1.1;min-height:2.2em;display:grid;place-items:center}.pc .rt{position:absolute;left:10px;top:9px;font:400 25px/1 var(--big)}.sts{width:100%;display:grid;gap:5px;margin-top:4px}
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes tn{to{--turn:360deg}}
+#pool .pc.rare,#pool .pc.rare.at{--bow:conic-gradient(from var(--turn),#ff8f9c,#ffd27a,#f6ff9a,#8ff5b0,#86dcff,#b9a0ff,#ff9be8,#ff8f9c);border-color:transparent;background:linear-gradient(#8a5a10,#4d2f0a) padding-box,var(--bow) border-box;box-shadow:0 0 14px #ffffff40;animation:dl .42s calc(var(--n)*.09s) both,tn 7s linear infinite}#pool .pc.rare.at{outline:3px solid var(--now);outline-offset:2px}.tok.rare b{border:2px solid transparent;padding:1px 4px;background:linear-gradient(#ffcb3d,#ffcb3d) padding-box,linear-gradient(90deg,#ff8f9c,#f6ff9a,#8ff5b0,#86dcff,#b9a0ff,#ff9be8) border-box}
+.pos{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:#fff;color:#0a0f33}.pos.G{background:#8fc4ff}.pos.F{background:#9df0b4}.pos.C{background:#ffb45c}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:1px 5px;align-items:center;font-style:normal;font-size:14px;line-height:1.1;font-weight:500;text-align:left}.st u{text-decoration:none}.st u:last-child{font-weight:800;text-align:right;grid-area:1/2}.st s{grid-column:1/-1;height:6px;border-radius:4px;background:#00000059;overflow:hidden}.st em{display:block;height:100%;background:var(--sun);border-radius:4px}
+.vs{display:flex;gap:clamp(14px,4vw,50px);justify-content:center;align-items:center;text-align:center}.vs h3{margin:0;font:400 22px/1 var(--big);color:var(--c)}.vs b{font:400 clamp(60px,10vw,120px)/1.1 var(--big)}.vs p{color:var(--soft)}.vs i{font:400 26px var(--big)}
 .me{position:absolute;bottom:5px;display:flex;align-items:center;gap:12px;background:#23103fee;border-radius:10px;padding:6px 12px;line-height:1.1;font-size:14px;white-space:nowrap}.m0{left:12px;border-left:6px solid var(--p1)}.m1{right:12px;border-right:6px solid var(--p2)}.me b{font-size:15px}.me span{color:var(--soft)}.me strong{font-weight:800}
-@media(max-width:1000px){#cols{grid-template-columns:1fr 1fr}#pool{grid-column:1/-1;grid-row:2}.cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.sq{grid-template-columns:repeat(3,minmax(0,1fr));padding:8px;gap:4px}.sq h3,.sq p{grid-column:1/-1}.sq p{display:none}.slot{min-height:34px;padding:4px 7px}.slot b{font-size:13px}#draft header{flex-wrap:wrap}#draft header>div{flex:1 1 100%}.me{display:none}}
+@media(max-width:1000px){#cols{grid-template-columns:1fr 1fr;gap:10px}#pool{grid-column:1/-1;grid-row:1;min-height:0}#pool.open{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.sq{padding:8px}.fld:not(.small){height:310px}.lft{flex-wrap:wrap}#draft header{flex-wrap:wrap}#draft header>div{flex:1 1 100%}.me{display:none}}
+@media(max-width:520px){#pool.form,#pool.pack{gap:8px}#pool.open{grid-template-columns:1fr;gap:6px}#pool .pc{grid-template-columns:44px 56px minmax(0,1fr) auto;padding:6px 10px;text-align:left;justify-items:start;align-items:center;gap:4px 8px}.pc .rt{position:static}.pc canvas{width:44px;grid-area:1/2}.pc .rt{grid-area:1/1}.pc b{min-height:0;font-size:16px}.sts{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:4px 14px;margin:0}.st{font-size:13px}.pk b{font-size:14px}.pk{height:130px}.pk svg{width:46px}#pool.form b{font-size:17px}#pool.form button>span{font-size:13px}.tok{width:54px}.tok span{width:52px;height:38px;font-size:0;place-content:center}.tok span::before{font-size:13px}.tok.G span::before{content:"G"}.tok.F span::before{content:"F"}.tok.C span::before{content:"C"}.tok.in canvas{width:36px;height:43px}.tok.in b{font-size:13px;max-width:56px;padding:2px 3px}}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#101642;font:400 26px var(--big);text-align:center;padding:20px}
 @media(max-width:640px){#board .nm{display:none}#menu{background:#121a45aa}.row{grid-template-columns:96px 1fr}.seg button{padding:8px 4px}}
 @media(max-height:900px){#menu h1{font-size:clamp(34px,8.4vh,60px)}#menu .in{gap:8px}#maps{grid-template-columns:repeat(10,1fr);gap:4px}#maps button{aspect-ratio:auto;height:44px;border-width:2px}.team svg{height:44px}}
 @media(max-height:760px){.card{padding:14px 22px;gap:9px}.card h2{font-size:26px}.ks{padding:10px 14px;gap:6px}.ks p,#tips{font-size:14px;line-height:1.25}#final{font-size:46px}#final span{height:44px}#stats{gap:3px}.go{min-height:52px}}
 @media(max-height:700px){#menu{padding-block:8px}#menu .in{gap:6px}#menu h1{font-size:44px}}
 @media(max-height:560px){#mode button,.seg button{min-height:40px}.team svg{height:40px}.go{min-height:50px}}
-@media(max-height:790px) and (min-width:1001px){#draft{padding-top:8px}#pool,.cards{gap:5px}#pool h3{margin-bottom:2px}.pc{padding:3px 9px 4px;gap:0 8px}.pc canvas{width:37px;height:44px}.sts{gap:0}.st{line-height:1.08}}
+@media(max-height:790px) and (min-width:1001px){#draft{padding-top:8px}}
 @media(prefers-reduced-motion:reduce){#shout.on,#pop.on{animation-timing-function:step-end}}
 #menu #allGames{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));width:auto;min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:10px;color:#fff;text-decoration:none;background:#121a45ee;font:700 16px/1 Rubik,system-ui,sans-serif}#menu #allGames:hover{text-decoration:underline}@media(max-height:480px){#menu #allGames{padding:0 11px;font-size:15px;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}}
 /* small phones: the menu starts below the All games link */
@@ -92,7 +105,7 @@ try { if (matchMedia("(pointer:coarse)").matches && !matchMedia("(any-pointer:fi
   <div class="row"><span>Match</span><div class="seg" id="mins"><button data-v="2">2 min</button><button data-v="3">3 min</button><button data-v="5">5 min</button></div></div>
   <div class="row"><span>Players</span><div class="seg" id="size"><button data-v="3">3 on 3</button><button data-v="5">5 on 5</button></div></div>
   <div id="mapR"><p>Court: <b id="mapN"></b></p><div id="maps"></div></div>
-  <button class="go" id="play">Pick players</button>
+  <button class="go" id="play">Build teams</button>
   <button id="how">Controls and sound</button>
 </div></div>
 <div class="sheet" id="info" hidden><div class="card wide"><h2 id="infoH">Controls</h2><div id="keys"></div><p id="tips"></p>
@@ -115,20 +128,22 @@ const TUNE = {
   statFor: 75,
   run: 7.4,          // normal running speed (each player's Speed stat moves it up or down)
   sprint: 10.4,      // speed while sprinting
-  speedGap: .55,     // Speed counts a bit less than the other stats (1 = 100 is twice as fast as 50)
+  speedGap: .7,     // Speed counts a bit less than the other stats (1 = 100 is twice as fast as 50)
   withBall: .93,     // how much dribbling slows you (1 = not at all)
   tired: .19,        // how fast sprinting uses up energy
   rest: .16,         // how fast energy comes back
   meter: .78,        // seconds until the shot bar is full
   best: .7,          // where on the bar the green part is (1 = the end)
   green: .092,        // Shooting: how wide the green part is, to each side
-  open: [[0,.8],[6,.66],[10,.55],[14.5,.43],[18,.35],[22,.2],[30,.06],[45,.015]],   // Shooting: [distance, chance to score] of an ordinary shot with nobody near
+  open: [[0,.8],[6,.66],[10,.55],[14.5,.47],[18,.4],[22,.24],[30,.06],[45,.015]],   // Shooting: [distance, chance to score] of an ordinary shot with nobody near
   greenLift: .66,    // how much of the missing chance a green shot adds
   crowded: .62,      // how much a defender right in front of you takes off the chance
   layup: .8,         // Dunking: chance of a layup with nobody near
   dunkFrom: 60,      // Dunking: the lowest stat that can dunk
-  block: .5,         // Defending: chance to block a shot if you jump right in front of it in time
+  block: .44,         // Defending: chance to block a shot if you jump right in front of it in time
   steal: .3,         // Defending: chance that a swipe takes the ball
+  loose: {G:.6,F:1,C:1.4},     // how easy it is to take the ball from a guard, forward and center
+  hands: {G:1.3,F:1,C:.6},     // Defending: how good each position is at stealing. centers block and rebound instead
   cutPass: .34,      // Defending: chance to catch a pass that flies right past you
   passSpeed: 27,
   passCone: 70,      // how many degrees off a teammate you can face and still pass to them
@@ -322,7 +337,7 @@ function acting(p, pad, dt) {
   else if (p.act === "stun") { slow(7); if (p.at >= 0) p.act = ""; }
   else if (p.act === "swipe") { slow(4); const o = ball.own;
     if (!p.hit && p.at > .07) { p.hit = true;
-      if (o && o.t !== p.t && o.y < .3 && o.safe <= 0 && !["dunk","lay"].includes(o.act) && dist(p,o) < 2.7) { const back = Math.cos(wrap(lookAt(o,p)-o.face)) < -.2, c = TUNE.steal*times(p,"defending")*(back ? .55 : 1)*(o.fast ? 1.25 : 1)/Math.sqrt(times(o,"speed")); if (Math.random() < c) { p.act = ""; p.stl++; M.stats[p.t].steals++; ball.last = o; take(p,"steal"); p.safe = .5; o.act = "stun"; o.at = -.35; tell("steal",p,o); return false; } }
+      if (o && o.t !== p.t && o.y < .3 && o.safe <= 0 && !["dunk","lay"].includes(o.act) && dist(p,o) < 2.7) { const back = Math.cos(wrap(lookAt(o,p)-o.face)) < -.2, c = TUNE.steal*TUNE.hands[p.pos]*times(p,"defending")*(back ? .55 : 1)*(o.fast ? 1.25 : 1)*TUNE.loose[o.pos]/Math.sqrt(times(o,"speed")); if (Math.random() < c) { p.act = ""; p.stl++; M.stats[p.t].steals++; ball.last = o; take(p,"steal"); p.safe = .5; o.act = "stun"; o.at = -.35; tell("steal",p,o); return false; } }
       tell("swipe",p); }
     if (p.at > .2) { p.act = "stun"; p.at = -.42; p.cool = .15; } }
   else flyToRim(p,dt);
@@ -458,7 +473,7 @@ function touches(dt) {
   for (const p of M.ps) {
     if (p.cool > 0 || p.act === "stun" || p.act === "swipe" || ["dunk","lay","hang"].includes(p.act)) continue; const d = dist(p,ball), top = p.y+3.35*p.tall;
     if (ball.y > top || d > (ball.to === p ? 1.9 : 1.5)) continue;
-    if (ball.to && ball.to.t !== p.t) { if (ball.tried.has(p) || d > 1.35) continue; ball.tried.add(p); if (Math.random() > TUNE.cutPass*times(p,"defending")*(p.y > .3 ? 1.4 : 1)) continue; p.stl++; M.stats[p.t].steals++; const o = ball.last; take(p,"cut"); tell("cut",p,o); return; }
+    if (ball.to && ball.to.t !== p.t) { if (ball.tried.has(p) || d > 1.35) continue; ball.tried.add(p); if (Math.random() > TUNE.cutPass*TUNE.hands[p.pos]*times(p,"defending")*(p.y > .3 ? 1.4 : 1)) continue; p.stl++; M.stats[p.t].steals++; const o = ball.last; take(p,"cut"); tell("cut",p,o); return; }
     if (ball.to && ball.to !== p && d > .8) continue; if (ball.tip > 0 && p.y < .3) continue;
     const s = top-d*.6+rnd(.4); if (s > bs) { bs = s; best = p; }
   }
@@ -493,44 +508,506 @@ function moveBall(dt) {
 function missed(air) { const S = ball.sh; if (!S) return; if (!S.touched) { S.touched = true; ball.rebound = true; M.sc = Math.max(M.sc,TUNE.shotClock*.7); cool(S.by); S.by.row = 0; if (air) tell("air",S.by); else tell("miss",S.by,S); } ball.keep = S; ball.sh = null; ball.hot = 0; }
 </script>
 <script>
-// ---------- the players you can pick, and the draft ----------
-// every stat goes from 48 (poor) to 98 (superb), and 100 would be twice as good as 50. dunking = dunks and layups. tall players reach higher
-const TIERS = [{id:"star",name:"All-stars",one:"All-star",many:"all-stars"},{id:"normal",name:"Normal",one:"Normal",many:"normal players"},{id:"weak",name:"Lackluster",one:"Lackluster",many:"lackluster players"}];
-const TAKE = {3:{star:1,normal:1,weak:1}, 5:{star:2,normal:2,weak:1}};            // how many of each a team picks
-const POS = {G:"Guard",F:"Forward",C:"Center"}, TALL = {G:.93,F:1.02,C:1.13};
-const POOL = [
-  {name:"Zip Zamora",     tier:"star",   pos:"G", shooting:88, dunking:74, speed:98, defending:76, skin:1, hair:0, style:3},
-  {name:"Luna Swish",     tier:"star",   pos:"G", shooting:98, dunking:62, speed:86, defending:70, skin:3, hair:2, style:1},
-  {name:"Jax Thunder",    tier:"star",   pos:"F", shooting:80, dunking:97, speed:89, defending:78, skin:2, hair:3, style:2},
-  {name:"Mira Vance",     tier:"star",   pos:"F", shooting:87, dunking:83, speed:84, defending:88, skin:4, hair:3, style:1},
-  {name:"Big Moss",       tier:"star",   pos:"C", shooting:64, dunking:95, speed:74, defending:98, skin:0, hair:4, style:0},
-  {name:"Ray Tumbler",    tier:"normal", pos:"G", shooting:79, dunking:64, speed:85, defending:67, skin:0, hair:1, style:0},
-  {name:"Ivy Lockhart",   tier:"normal", pos:"G", shooting:72, dunking:61, speed:81, defending:84, skin:3, hair:4, style:1},
-  {name:"Omar Pike",      tier:"normal", pos:"F", shooting:76, dunking:78, speed:77, defending:70, skin:2, hair:3, style:0},
-  {name:"Cleo Hatch",     tier:"normal", pos:"F", shooting:84, dunking:68, speed:73, defending:71, skin:1, hair:0, style:3},
-  {name:"Greta Stone",    tier:"normal", pos:"C", shooting:60, dunking:82, speed:67, defending:86, skin:3, hair:2, style:1},
-  {name:"Stubs Nickel",   tier:"weak",   pos:"G", shooting:58, dunking:50, speed:72, defending:55, skin:4, hair:3, style:2},
-  {name:"Fay Airball",    tier:"weak",   pos:"G", shooting:49, dunking:55, speed:76, defending:60, skin:0, hair:2, style:1},
-  {name:"Barry Brick",    tier:"weak",   pos:"F", shooting:51, dunking:66, speed:61, defending:64, skin:1, hair:4, style:0},
-  {name:"Walt Wobbler",   tier:"weak",   pos:"F", shooting:67, dunking:53, speed:58, defending:54, skin:3, hair:1, style:3},
-  {name:"Lou Lumber",     tier:"weak",   pos:"C", shooting:48, dunking:69, speed:52, defending:74, skin:2, hair:0, style:2}
-];
-const ORDER = [0,1,1,0,0,1,1,0,0,1];                 // who picks when. swapped if team 1 goes first. taking turns in pairs keeps it fair
-const newDraft = (size=3, first=Math.random() < .5 ? 0 : 1) => ({n:0, size, first, teams:[[],[]]});
-const turnOf = D => D.n >= D.size*2 ? -1 : D.first ? 1-ORDER[D.n] : ORDER[D.n];
-const leftOf = (D,t,tier) => TAKE[D.size][tier]-D.teams[t].filter(c => c.tier === tier).length;
-function whyNot(D, c, t=turnOf(D)) {                 // empty when this pick is allowed, otherwise the reason
-  if (D.teams[0].includes(c) || D.teams[1].includes(c)) return "Taken";
-  if (t < 0) return "Draft is over"; return leftOf(D,t,c.tier) > 0 ? "" : "No "+TIERS.find(T => T.id === c.tier).one.toLowerCase()+" picks left";
+// ---------- the 450 players: 50 all-stars, 200 normal, 200 lackluster ----------
+// one line each: name, then shooting, dunking (dunks and layups), speed, defending, then skin 0-4, hair 0-4 and hair style 0-3
+// every stat goes from 48 (poor) to 99 (superb), and 100 would be twice as good as 50
+const TABLE = {
+star:{
+ G:`Zip Zamora,94,86,99,92,1,0,3
+Luna Swish,99,80,95,92,3,2,1
+Dash Okonjo,86,72,94,78,2,2,0
+Ziggy Splash,93,83,86,87,3,3,1
+Kit Lightning,89,79,95,82,1,1,0
+Nova Bright,85,65,89,82,2,3,3
+Rio Valentine,88,64,94,79,2,0,0
+Flash Marlowe,84,65,84,81,2,4,2
+Scout Everly,94,68,87,81,1,0,0
+Indigo Snipes,80,78,88,72,0,4,2
+Jet Moreau,80,77,89,80,4,3,3
+Piper Quick,88,81,93,80,0,1,2
+Milo Magic,96,88,96,93,3,1,1
+Astra Bell,94,78,91,86,3,2,3
+Turbo Tate,86,79,82,80,3,3,1
+Echo Rainey,83,69,87,87,1,3,2
+Dizzy Fontaine,86,84,88,83,2,2,2
+Coco Laser,89,73,90,90,1,1,3`,
+ F:`Jax Thunder,89,99,97,93,2,3,2
+Mira Vance,95,92,92,97,4,3,1
+Ace Skyler,82,82,86,74,2,1,0
+Phoenix Reed,96,95,93,92,3,3,3
+Blaze Kincaid,75,85,90,83,4,4,1
+Roxy Hammer,82,80,82,72,0,2,1
+Sky Montero,74,90,80,75,4,2,3
+Duke Orbit,81,83,83,72,3,2,3
+Storm Avery,80,90,89,92,2,2,1
+Vega Knight,76,96,85,86,4,3,3
+Cash Holloway,77,80,82,82,1,1,1
+Raven Fierce,86,85,85,73,0,0,3
+Leo Launchpad,83,88,81,73,0,4,0
+Onyx Carter,84,83,84,86,0,2,3
+Jade Rocket,81,86,93,89,0,4,0
+Knox Dynamo,88,91,89,79,4,2,2
+Axel Hightop,89,90,86,77,2,3,2
+Stella Flight,86,78,88,87,4,0,2`,
+ C:`Big Moss,80,98,88,99,0,4,0
+Titan Oduya,64,80,68,81,2,2,2
+Mount Everett,64,90,73,84,3,1,1
+Tower Ibekwe,88,97,89,97,1,3,2
+Goliath Grant,69,94,72,81,2,3,2
+Bertha Boulder,69,84,65,87,4,1,2
+Atlas Crane,78,86,72,86,3,1,0
+Magnus Peak,69,87,68,84,3,1,0
+Queenie Tall,59,84,73,80,1,3,2
+Rocco Ridge,69,86,62,81,2,3,3
+Hank Skyscraper,66,83,75,87,0,4,1
+Zeus Mbeki,65,80,71,88,4,0,2
+Granite Gale,72,83,62,82,1,0,3
+Moose Lindgren,79,86,72,84,3,4,1`},
+normal:{
+ G:`Ray Tumbler,79,64,85,67,0,1,0
+Ivy Lockhart,72,61,81,84,3,4,1
+Dale Escobedo,80,66,77,68,1,4,0
+Kamil Brandt,75,69,79,60,1,2,2
+Beau Sinclair,79,66,82,78,0,0,2
+Sonia Beckford,78,72,77,72,1,0,0
+Sasha Navarro,68,62,83,62,4,3,2
+Quentin Denham,76,66,78,76,1,1,0
+Hector Yates,74,62,88,71,1,2,2
+Petra Hendry,77,65,82,82,3,1,3
+Lola Tanaka,74,57,83,65,1,4,3
+Zelda Escobedo,86,69,82,68,2,1,1
+Liam Carver,81,62,86,82,3,1,0
+Grady Delgado,79,64,74,70,1,1,3
+Maya Easton,72,62,83,77,2,3,2
+Selma Vasquez,68,59,79,69,2,2,1
+Zoe Walden,71,69,78,67,0,3,1
+Mateo Monroe,84,63,85,69,3,0,0
+Archie Langley,82,61,86,73,4,2,1
+Esme Bellamy,70,64,78,68,2,0,3
+Faye Pascal,76,59,83,75,3,2,2
+Kofi Jarvis,70,66,76,60,4,0,3
+Edgar Radley,80,66,77,76,1,3,0
+Quentin Halloran,73,63,79,61,4,1,3
+Yara Petrov,77,72,81,82,0,2,1
+Holly Zeller,71,71,81,74,3,0,1
+Joel Whitlock,82,70,81,82,3,3,0
+Ike Gibbons,68,61,79,75,4,4,0
+Nadia Falk,86,69,80,70,0,4,1
+Kofi Osborne,78,56,83,74,2,4,2
+Xavi Pemberton,79,64,79,75,2,3,2
+Uma Holt,78,60,75,69,3,1,3
+Yara Navarro,75,67,74,65,4,2,0
+Victor Norwood,75,62,75,67,3,0,3
+Tariq Sheldon,69,62,82,72,1,0,2
+Paloma Yates,73,72,85,70,1,0,1
+Clara Fletcher,77,69,75,67,2,0,2
+Dale Osborne,82,67,78,67,3,2,2
+Ike Hadley,74,58,85,63,1,4,3
+Jonah Wade,74,74,81,70,0,4,2
+Cedric Osei,77,68,77,74,3,3,3
+Ruben Nakata,79,62,83,82,4,0,0
+Hassan Darby,77,64,79,60,3,2,2
+Jasper Bellamy,73,56,80,70,1,2,0
+Marta Sawyer,86,67,81,69,0,1,3
+Liam Merrick,73,72,82,73,3,0,3
+Carla Kowalski,83,61,81,60,0,3,0
+Xavi Hadley,72,63,85,67,3,3,3
+Emil Croft,71,58,76,76,1,4,1
+Asher Sadler,79,67,75,79,2,2,3
+Keira Lachlan,74,74,86,74,2,0,2
+Tobias Wade,68,63,85,66,4,1,2
+Colin Nakata,78,56,76,70,2,4,0
+Willa Redmond,78,72,82,79,3,1,0
+Asher Garland,68,64,80,64,2,4,0
+Beau Aldana,81,68,84,71,3,0,3
+Wes Greer,75,64,84,64,0,0,3
+Darius Mirza,81,59,80,60,0,1,2
+Yusuf Whitlock,77,56,81,68,1,4,2
+Freddie Calder,79,56,81,66,0,4,2
+Hazel Salazar,86,66,83,76,1,1,2
+Ivan Fairfax,76,69,78,82,0,0,1
+Mabel Hurst,73,56,84,70,3,3,0
+Samir Hobbs,80,57,87,74,4,4,3
+Lola Paxton,76,61,86,68,2,3,0
+Rosa Radley,76,59,79,60,2,1,0
+Dana Norwood,80,59,79,66,4,3,1
+Joel Darby,81,74,82,71,3,4,2
+Paloma Garland,78,65,74,71,3,1,3
+Priya Jarvis,75,73,78,71,4,0,1
+Rhys Lennox,83,70,83,74,1,4,2
+Samir Travers,76,68,88,72,0,0,2`,
+ F:`Omar Pike,76,78,77,70,2,3,0
+Cleo Hatch,84,68,73,71,1,0,3
+Bruno Sadler,70,67,80,67,0,1,0
+Grady Gable,76,72,79,81,0,1,3
+Josie Paxton,72,65,81,70,0,1,0
+Desmond Prescott,82,84,81,69,1,1,1
+Noel Farrow,70,64,74,70,1,2,1
+Lucia Renshaw,75,75,76,66,3,3,3
+Ruben Ibarra,74,78,79,81,4,2,1
+Uma Thorne,69,72,72,75,2,4,1
+Esme Walden,64,67,76,69,3,4,1
+Zelda Langley,70,73,79,79,4,2,0
+Nico Ellery,75,66,69,63,0,3,3
+Ines Calder,78,82,78,70,0,3,2
+Ivan Jensen,73,83,78,70,2,3,3
+Rhys Ellery,81,71,75,72,2,3,1
+Yusuf Sheldon,75,66,73,77,2,3,2
+Ezra Foster,78,84,72,72,4,1,0
+Oscar Lowell,64,70,73,73,4,0,2
+Zack Zeller,74,65,79,73,3,1,2
+Eli Hawke,74,83,73,78,3,1,1
+Cora Lennox,77,68,83,69,2,3,2
+Alba Oakley,79,72,71,68,4,3,2
+Emil Chandra,65,64,70,70,2,4,0
+Oscar Petrov,71,79,72,67,0,4,3
+Hassan Maddox,72,70,79,71,1,0,0
+Tessa Pascal,71,77,73,75,4,2,1
+Carla Granger,75,71,70,71,0,0,3
+Flynn Denham,67,64,73,72,2,0,2
+Faye Redmond,72,66,76,67,0,3,2
+Marta Moreno,81,66,73,71,1,3,3
+Callum Barlow,83,77,74,70,2,3,2
+Kara Jensen,81,77,78,81,3,1,3
+Marek Sharpe,73,68,74,80,4,1,2
+Bruno Osei,72,76,75,79,3,2,1
+Darius Abbott,64,71,73,79,2,4,1
+Kamil Barlow,76,69,76,72,4,2,1
+Sonia Ashby,69,72,70,66,2,1,2
+Adam Sinclair,82,66,73,72,0,2,0
+Kara Vasquez,83,74,80,76,3,0,1
+Selma Dunmore,68,64,78,72,0,2,2
+Clara Travers,71,75,74,76,1,1,0
+Gwen Kade,82,70,80,74,2,0,3
+Andre Renshaw,75,71,72,63,4,1,2
+Gabe Beckford,71,66,68,68,4,4,1
+Callum Castell,67,75,77,81,4,4,3
+Victor Falk,79,71,77,75,0,2,3
+Wes Ransom,68,73,68,68,0,4,0
+Gemma Abbott,73,74,72,67,4,0,1
+Andre Tillman,75,82,71,77,4,2,2
+Jonah Monroe,77,71,77,76,4,0,3
+Gwen Kowalski,70,70,70,74,0,1,1
+Mason Brandt,79,74,71,80,2,4,3
+Tariq Sharpe,72,70,72,75,4,2,2
+Tobias Adeyemi,73,70,70,75,0,4,0
+Anya Hawke,77,67,74,74,0,0,3
+Rafi Dalton,65,69,75,67,4,4,2
+Cora Draper,70,75,74,79,1,4,0
+Silas Greer,79,78,73,75,1,4,3
+Bianca Lowell,69,70,68,78,0,4,2
+Ezra Penrose,76,72,71,68,1,1,2
+Eli Fielding,79,84,76,74,3,3,2
+Josie Mercer,76,76,81,81,3,1,0
+Dina Kade,83,80,74,78,4,0,1
+Rafi Adeyemi,84,75,71,74,1,3,2
+Rosa Corbett,73,67,76,70,0,0,0
+Noel Fielding,66,72,79,70,0,1,2
+Lars Halloran,78,68,68,69,1,0,1
+Dana Tillman,82,70,76,72,2,4,3
+Imani Lindqvist,71,66,73,74,2,0,1
+Bella Hobbs,71,81,79,81,2,0,0
+Gemma Bowen,76,84,77,78,0,3,2
+Ravi Umber,77,76,82,71,3,3,1
+Mason Fairfax,71,71,70,75,2,2,1`,
+ C:`Greta Stone,60,82,67,86,3,2,1
+Colin Hendry,52,83,58,80,0,4,3
+Lucia Salazar,70,76,60,79,0,4,3
+Ines Blythe,59,85,62,80,3,3,3
+Holly Sawyer,54,80,60,73,3,2,0
+Bianca Aldana,62,72,54,77,1,0,2
+Vince Larkin,60,68,62,79,4,4,2
+Lara Merrick,51,73,60,81,1,3,2
+Mabel Ibarra,56,77,64,83,1,3,3
+Jamal Larkin,56,76,61,83,3,4,0
+Freddie Penrose,61,85,68,77,2,4,1
+Tomas Gable,60,73,67,85,3,4,3
+Dina Ashby,58,81,63,86,4,1,2
+Anya Thorne,51,74,54,72,4,1,3
+Pablo Delgado,68,72,65,79,4,2,2
+Leah Carver,55,78,57,71,2,2,2
+Lara Umber,50,73,64,75,3,1,1
+Vince Rowan,53,76,60,83,4,4,2
+Desmond Ingram,58,80,70,78,4,1,1
+Hector Granger,58,71,59,77,4,4,1
+Petra Mercer,58,69,61,82,1,4,0
+Adam Cortez,55,71,64,73,2,4,2
+Maya Weston,63,74,67,81,1,4,0
+Zoe Dalton,55,79,69,77,3,0,2
+Tessa Mirza,59,78,64,86,3,2,2
+Tomas Fletcher,61,85,63,74,3,2,0
+Nadia Easton,70,80,65,76,0,0,0
+Pablo Holt,57,78,64,83,0,1,1
+Imani Hurst,60,84,56,75,0,1,2
+Nina Cortez,53,80,59,74,0,1,2
+Priya Kirby,65,74,63,86,3,2,1
+Mateo Croft,58,81,58,78,2,3,2
+Edgar Farrow,61,80,63,86,2,1,2
+Elsa Lachlan,64,78,57,78,4,4,1
+Cedric Moreno,58,80,67,81,1,2,1
+Jasper Kirby,55,68,56,80,4,2,3
+Elsa Briggs,50,73,57,79,3,3,1
+Lars Maddox,57,78,64,74,3,1,3
+Isla Dunmore,58,79,68,79,3,4,2
+Archie Briggs,69,80,65,76,4,0,3
+Silas Corbett,62,85,62,79,3,1,2
+Zack Keating,55,73,62,74,3,4,2
+Leah Chandra,54,79,63,76,0,0,1
+Keira Tanaka,60,77,65,70,3,4,2
+Isla Pemberton,57,70,66,77,3,3,2
+Jamal Keating,62,72,65,86,4,4,3
+Bella Gibbons,64,76,54,76,0,1,2
+Flynn Weston,51,74,58,81,2,4,2
+Nico Oakley,63,73,70,78,4,3,2
+Nina Lindqvist,59,77,68,84,4,2,0
+Gabe Ransom,60,82,61,73,3,0,3
+Amir Foster,55,73,65,76,0,4,1
+Ravi Bowen,56,74,64,71,3,1,3
+Amir Rowan,61,80,62,83,1,4,0`},
+weak:{
+ G:`Stubs Nickel,58,50,72,55,4,3,2
+Fay Airball,49,55,76,60,0,2,1
+Gladys Hobble,60,51,71,63,2,3,3
+Buster Backrim,58,54,72,56,3,0,2
+Peggy Tumble,60,51,64,58,4,2,1
+Buddy Clogs,66,54,63,55,2,3,3
+Pat Skid,57,60,70,57,2,1,0
+Winnie Travels,63,60,66,59,0,1,0
+Jeeves Marmalade,54,57,73,58,2,0,0
+Murphy Dangle,60,50,64,50,4,2,0
+Bingo Scramble,62,57,66,55,4,0,1
+Algie Mittens,62,61,70,54,1,0,1
+Barney Hobble,57,56,71,60,4,3,1
+Fifi Lump,62,54,68,58,4,4,1
+Humphrey Giggle,59,58,70,64,0,3,3
+Mildred Bungle,55,54,73,56,4,3,2
+Alfie Clang,57,61,60,60,1,3,2
+Rufus Turnip,66,62,69,55,0,0,2
+Humphrey Rumble,55,51,69,54,4,3,0
+Shelly Waddle,65,55,67,59,1,3,2
+Wilbur Boggle,69,59,71,55,2,4,0
+Ursula Doughnut,64,60,66,53,4,3,0
+Morty Muffin,51,58,64,55,4,0,3
+Fifi Quibble,65,53,63,59,0,1,0
+Binky Grumble,64,54,71,64,0,3,1
+Vern Lollop,61,54,74,55,1,2,0
+Shelly Snooze,64,50,76,57,2,1,2
+Harold Nibbles,60,48,65,61,3,0,0
+Horace Waffle,69,60,68,60,0,2,3
+Doris Pickles,56,56,67,64,4,2,3
+Betty Pothole,64,54,69,52,1,0,2
+Bingo Doodle,62,56,70,54,1,3,3
+Wilbur Dangle,61,58,64,59,0,1,0
+Norbert Bramble,49,50,64,57,1,4,2
+Peggy Turnip,51,59,65,59,4,3,3
+Edna Fiddle,63,59,73,58,2,4,1
+Flo Clang,58,48,68,53,4,2,2
+Wanda Shoelace,59,50,66,50,4,2,2
+Norbert Plonk,68,56,69,61,3,3,3
+Nigel Nettle,61,56,69,64,2,2,0
+Clive Bellyflop,57,54,64,50,2,3,2
+Gunther Tumble,55,54,58,51,4,4,2
+Stan Cobbler,69,55,69,59,4,3,2
+Maude Bobble,49,55,60,55,3,4,2
+Elmo Offrim,51,55,59,55,0,2,1
+Bubba Splinter,54,48,72,56,3,4,3
+Clive Waddle,64,56,75,59,1,2,0
+Ursula Bonk,62,58,76,54,3,3,2
+Poppy Bobble,61,60,76,62,0,1,2
+Grub Trifle,69,51,72,59,0,3,0
+Homer Buttons,54,48,67,52,1,2,2
+Bertie Butterhands,57,55,67,55,3,4,2
+Maude Slipper,62,60,76,58,0,0,0
+Bobby Fiddle,62,50,61,54,3,1,0
+Peanut Marmalade,55,51,66,58,4,3,2
+Horace Pancake,65,51,67,66,3,0,0
+Morty Bananas,55,49,67,63,3,3,0
+Nelly Bramble,59,51,64,62,3,1,3
+Tilly Bumble,58,57,61,50,4,0,3
+Hattie Custard,56,52,61,54,2,4,0
+Nigel Cobbler,54,56,66,60,1,3,0
+Nelly Noodle,61,51,76,58,1,0,0
+Mildred Pothole,58,53,58,51,2,1,2
+Doris Ramble,54,56,71,66,0,0,3
+Barney Snuffle,69,53,66,61,3,3,0
+Sid Mishap,57,48,66,61,1,1,0
+Fergus Cabbage,56,52,70,50,3,0,0
+Mabeline Splinter,61,57,67,51,3,1,1
+Dougie Mopp,51,55,69,54,0,2,2
+Goose Blunder,58,54,59,60,0,1,0
+Quincy Giggle,68,55,67,56,2,1,3
+Iggy Slipper,63,49,65,59,0,3,2`,
+ F:`Barry Brick,51,66,61,64,1,4,0
+Walt Wobbler,67,53,58,54,3,1,3
+Kiki Dumpling,59,56,60,60,2,2,0
+Polly Fumbles,61,58,68,64,4,3,3
+Zeb Travels,57,63,69,59,1,3,2
+Larry Bonk,55,67,53,61,4,0,2
+Ingrid Pudding,54,68,61,57,0,2,2
+Lionel Crumbs,55,60,54,50,1,0,0
+Yogi Bananas,63,57,54,59,0,1,1
+Spud Mishap,60,61,60,67,0,0,1
+Alfie Soggy,56,55,55,61,3,1,2
+Mabeline Dumpling,59,58,61,54,2,4,3
+Pickle Skid,55,50,62,53,2,3,2
+Herbie Kipper,49,57,65,54,3,1,1
+Gilbert Lump,61,60,68,63,3,0,0
+Roland Backrim,58,55,53,64,2,4,2
+Cuthbert Clumsy,55,65,58,54,0,1,1
+Monty Doodle,57,59,69,59,1,2,0
+Dusty Fizzle,56,59,53,61,1,2,2
+Ernie Rumble,65,68,58,60,3,2,2
+Kiki Shuffle,59,65,56,66,4,3,3
+Buddy Crumbs,67,65,60,62,1,2,1
+Dudley Sloppy,59,62,65,67,4,1,2
+Gertie Meatball,60,64,66,57,3,1,0
+Percy Gumboot,49,60,54,52,0,3,3
+Tug Sloppy,49,62,58,55,3,2,1
+Vern Oopsie,52,61,66,57,2,0,3
+Percy Clank,49,58,59,54,0,4,3
+Polly Biscuit,52,61,52,54,1,1,2
+Cookie Tooshort,57,67,58,62,4,2,2
+Mitzi Mittens,63,56,57,59,0,0,2
+Ingrid Hiccup,64,62,57,57,0,2,2
+Murphy Fumbles,52,61,53,58,4,2,0
+Reggie Meatball,61,62,59,67,4,1,1
+Mungo Squiggle,55,59,57,64,4,0,3
+Jelly Buttons,49,51,57,62,4,0,3
+Floyd Bungle,57,50,58,56,0,2,3
+Edna Mumble,57,61,60,62,0,3,1
+Jeeves Plonk,52,65,60,59,2,1,3
+Cookie Tiptoe,52,60,61,60,1,0,3
+Rufus Drizzle,58,54,55,60,3,1,2
+Winnie Flapjack,56,59,55,61,2,3,0
+Flo Gumboot,66,60,65,65,2,2,0
+Fergus Fizzle,57,58,63,67,4,4,1
+Stan Boggle,53,64,58,53,2,3,2
+Peanut Doughnut,62,52,63,63,0,3,3
+Dusty Flounder,55,60,59,58,1,4,1
+Spud Crumpet,51,54,53,59,3,3,1
+Binky Quibble,54,60,57,56,4,4,3
+Sid Kettle,54,60,52,53,3,2,3
+Cuthbert Pebble,52,57,53,53,0,1,3
+Gladys Shambles,57,54,52,58,0,3,1
+Elmer Hiccup,62,65,60,64,2,4,2
+Fritz Jumble,54,61,63,60,0,0,1
+Elmo Thud,62,64,61,54,3,4,3
+Biff Mumble,56,58,65,54,4,3,0
+Cecil Flop,59,54,69,61,3,3,0
+Yogi Kipper,59,61,58,63,4,0,2
+Lionel Bumble,63,58,59,51,2,2,1
+Benny Grumble,66,58,61,54,0,4,2
+Ralph Snooze,55,59,54,57,1,2,1
+Daisy Thud,53,60,64,60,2,4,0
+Jelly Offrim,53,59,53,52,0,2,1
+Dougie Bellyflop,61,57,63,65,4,1,2
+Tug Gherkin,63,51,57,57,2,3,1
+Rodney Stumble,49,61,60,57,2,4,0
+Iggy Squiggle,61,68,61,57,0,4,0
+Poppy Fudge,62,59,57,67,4,4,2
+Bubba Tooshort,60,64,61,56,0,0,2
+Bernie Kettle,54,57,69,55,1,3,1
+Pat Droop,49,57,59,61,3,3,3
+Larry Toofar,53,50,66,57,0,3,3
+Leon Rattle,49,58,55,58,1,3,3
+Basil Nettle,61,64,69,58,0,2,2`,
+ C:`Lou Lumber,48,69,52,74,2,0,2
+Reggie Sandals,49,62,56,71,1,2,2
+Ozzy Flapjack,55,65,58,64,4,3,0
+Bernie Muffin,50,58,53,61,3,4,2
+Zeb Pickles,57,58,54,63,3,0,2
+Mervin Trifle,55,61,53,60,1,3,2
+Mervin Cabbage,52,65,57,72,1,3,0
+Monty Flounder,50,60,55,64,2,3,0
+Lulu Blunder,55,61,51,65,3,2,0
+Melvin Teabag,56,69,54,64,1,0,1
+Homer Drizzle,51,65,55,66,1,4,1
+Cecil Fudge,52,67,54,60,1,0,3
+Elmer Sandals,55,64,58,62,1,3,1
+Wanda Noodle,53,54,53,65,0,3,3
+Betty Droop,53,65,52,65,1,0,0
+Marvin Flatfoot,52,60,53,69,1,4,0
+Lulu Waffle,49,63,58,64,3,3,2
+Ethel Stumble,52,58,55,57,2,2,1
+Olga Nibbles,53,59,56,65,1,0,3
+Ozzy Toofar,55,62,53,72,4,2,2
+Harold Gravy,52,70,56,65,2,0,0
+Dudley Gravy,55,67,54,61,1,1,2
+Leslie Fluff,54,64,53,63,0,1,1
+Marvin Teabag,56,63,55,72,2,2,1
+Bobby Crumpet,58,64,56,63,4,4,0
+Basil Rattle,57,58,54,63,4,1,0
+Chip Lollop,53,69,55,60,3,4,1
+Grub Dither,51,57,52,67,0,4,2
+Mungo Clumsy,55,60,48,61,4,3,2
+Melvin Clank,55,63,54,60,1,4,2
+Boyd Fluff,49,55,54,61,3,0,2
+Ralph Biscuit,55,57,52,59,1,2,0
+Chip Clogs,49,59,54,63,4,3,1
+Ethel Puddle,54,58,49,70,2,1,2
+Floyd Shoelace,51,64,58,67,4,0,0
+Ernie Shambles,56,63,55,70,2,4,2
+Pickle Pebble,50,54,53,63,3,1,3
+Benny Pancake,55,70,53,69,1,3,2
+Daisy Dither,55,56,52,66,3,2,2
+Herbie Sprout,50,65,53,72,4,1,2
+Buster Rhubarb,52,66,53,60,1,3,3
+Quincy Tiptoe,52,61,50,59,1,3,3
+Mitzi Sprout,51,65,48,64,0,3,3
+Hattie Rhubarb,51,70,55,65,2,4,1
+Algie Gherkin,57,58,54,66,2,3,3
+Leon Flatfoot,53,70,54,63,2,4,2
+Gunther Soggy,54,66,58,62,0,2,3
+Goose Snuffle,57,62,53,60,1,1,2
+Boyd Puddle,51,61,50,70,2,0,2
+Gertie Flop,52,57,51,56,1,0,3
+Roland Oopsie,58,68,57,62,2,2,0
+Bertie Ramble,56,54,52,59,4,2,0
+Leslie Shuffle,53,55,55,62,1,0,2
+Olga Pudding,54,62,55,72,0,0,3`},
+};
+const POOL = Object.entries(TABLE).flatMap(([tier,by]) => Object.entries(by).flatMap(([pos,rows]) => rows.split("\n").map(r => { const [name,...v] = r.split(","), n = v.map(Number); return {name,tier,pos,shooting:n[0],dunking:n[1],speed:n[2],defending:n[3],skin:n[4],hair:n[5],style:n[6]}; })));
+// one number for how good somebody is in their own position
+const rating = c => Math.round(c.pos === "G" ? c.shooting*.42+c.dunking*.08+c.speed*.3+c.defending*.2 : c.pos === "F" ? c.shooting*.3+c.dunking*.26+c.speed*.22+c.defending*.22 : c.shooting*.1+c.dunking*.35+c.speed*.15+c.defending*.4);
+// all-stars rated 93 or more are super all-stars: a rainbow card, and they turn up in packs less often
+for (const c of POOL) c.rare = rating(c) >= 93;
+</script>
+<script>
+// ---------- the draft: pick a lineup, then open packs and choose 1 of the 5 players in each ----------
+const TIERS = [{id:"star",name:"All-stars",one:"All-star"},{id:"normal",name:"Normal",one:"Normal"},{id:"weak",name:"Lackluster",one:"Lackluster"}];
+const TAKE = {3:{star:1,normal:1,weak:1}, 5:{star:2,normal:2,weak:1}};            // how many packs of each kind a team opens
+const POS = {G:"Guard",F:"Forward",C:"Center"}, TALL = {G:.94,F:1.02,C:1.1}, PACK = 5, RARE = .35;     // RARE = how often a super all-star turns up, compared with any other all-star
+const LUCKY = .1, ABOVE = {normal:"star",weak:"normal"};    // LUCKY = chance that 1 of the 5 players in a normal or lackluster pack is one kind better
+const LINEUPS = {                                // guards - forwards - centers
+  3:[{id:"1-1-1",name:"Classic"},{id:"2-1-0",name:"Small Ball"},{id:"2-0-1",name:"Inside Out"},{id:"1-2-0",name:"On the Wing"},{id:"1-0-2",name:"Twin Towers"},{id:"0-2-1",name:"Big Three"}],
+  5:[{id:"2-2-1",name:"Classic"},{id:"3-1-1",name:"Fast Break"},{id:"3-2-0",name:"Small Ball"},{id:"1-3-1",name:"On the Wing"},{id:"2-1-2",name:"Twin Towers"},{id:"1-2-2",name:"Big Five"}]
+};
+let FORMS = LINEUPS[3];                          // the lineups to pick from in this draft. newDraft sets it, online matches read it
+const spotsOf = f => f.id.split("-").flatMap((n,i) => Array(+n).fill("GFC"[i]));
+// form = both lineups, spots = the places in each team (c = who plays there), packs = the packs each team still has, cards = the 5 players on the table
+const newDraft = (size=3, first=Math.random() < .5 ? 0 : 1) => ({size, forms:FORMS = LINEUPS[size], first, t:first, step:"form", form:[null,null], spots:[[],[]], packs:[0,1].map(() => TIERS.flatMap(T => Array(TAKE[size][T.id]).fill(T.id))), cards:null, pack:-1, last:null});
+const turnOf = D => D.step === "done" ? -1 : D.t;
+const squadOf = (D,t) => D.spots[t].filter(s => s.c).map(s => s.c), openSpots = (D,t) => D.spots[t].filter(s => !s.c);
+function chooseForm(D, f) { if (D.step !== "form" || !f) return false; const t = D.t; D.form[t] = f; D.spots[t] = spotsOf(f).map(pos => ({pos,c:null})); D.t = 1-t; if (D.form[D.t]) D.step = "pack"; return true; }
+// everybody in a pack fits a free place in your team, so you can never get stuck. first one player for each position you still need, then random ones
+function openPack(D, i) {
+  const t = D.t, tier = D.packs[t][i]; if (D.step !== "pack" || !tier) return false;
+  const taken = [...squadOf(D,0),...squadOf(D,1)], need = openSpots(D,t).map(s => s.pos), out = [];
+  const draw = (pos,kind=tier) => { const a = POOL.filter(c => c.tier === kind && c.pos === pos && !taken.includes(c) && !out.includes(c)); let r = Math.random()*a.reduce((n,c) => n+(c.rare ? RARE : 1),0); out.push(a.find(c => (r -= c.rare ? RARE : 1) < 0) || a[0]); };
+  for (const k of new Set(need)) draw(k); while (out.length < PACK) draw(need[Math.floor(Math.random()*need.length)]);
+  if (ABOVE[tier] && Math.random() < LUCKY) { const k = Math.floor(Math.random()*PACK), old = out[k]; draw(old.pos,ABOVE[tier]); out[k] = out.pop(); }
+  for (let k = out.length-1; k > 0; k--) { const j = Math.floor(Math.random()*(k+1)); [out[k],out[j]] = [out[j],out[k]]; }
+  D.cards = out; D.pack = i; D.step = "open"; return true;
 }
-function pick(D, c) { const t = turnOf(D); if (t < 0 || whyNot(D,c,t)) return false; D.teams[t].push(c); D.n++; return true; }
-const worth = q => q.shooting*.33+q.dunking*.2+q.speed*.22+q.defending*.25+(q.pos === "C" ? 3 : 0);
-function bestPick(D, luck=0) {                       // how the computer chooses: good players first, and a team with different positions
-  const t = turnOf(D), team = D.teams[t]; let best = null, bs = -1e9;
-  for (const c of POOL) { if (whyNot(D,c,t)) continue; const v = worth(c)-team.filter(q => q.pos === c.pos).length*7+rnd(-1,1)*luck; if (v > bs) { bs = v; best = c; } }
-  return best;
+function takeCard(D, i) {
+  if (D.step !== "open" || !D.cards[i]) return false; const t = D.t, c = D.cards[i], s = D.spots[t].find(s => !s.c && s.pos === c.pos);
+  s.c = c; D.last = s; D.packs[t][D.pack] = null; D.cards = null; D.t = 1-t; D.step = D.packs[D.t].some(p => p) ? "pack" : "done"; return true;
 }
-function autoDraft(size=3, luck=14) { const D = newDraft(size); while (turnOf(D) >= 0) pick(D,bestPick(D,luck)); return D.teams; }
+// how the computer chooses, also used by "Pick for me": best packs first, and the best player in it
+const bestForm = D => D.forms[Math.floor(Math.random()*D.forms.length)], bestPack = D => D.packs[D.t].findIndex(p => p);
+function bestCard(D, luck=0) { let b = 0, bs = -1e9; D.cards.forEach((c,i) => { const v = rating(c)+rnd(-1,1)*luck; if (v > bs) { bs = v; b = i; } }); return b; }
+function autoStep(D, luck=0) { return D.step === "form" ? chooseForm(D,bestForm(D)) : D.step === "pack" ? openPack(D,bestPack(D)) : takeCard(D,bestCard(D,luck)); }
+function autoDraft(size=3, luck=6, forms=[]) { const D = newDraft(size); while (D.step !== "done") { if (D.step === "form" && forms[D.t] !== undefined) chooseForm(D,D.forms[forms[D.t]]); else autoStep(D,luck); } return [squadOf(D,0),squadOf(D,1)]; }
 </script>
 <script>
 // ---------- the court seen at an angle: floor, boards, baskets, crowd, and the rooftop map ----------
@@ -963,7 +1440,7 @@ function drawBody(o, t) {
   if (o.style === 2) g.roundRect(-.14,-1.55,.3,.22,.05); else if (o.style === 3) { g.roundRect(-.28,-1.54,.52,.26,.12); g.roundRect(-.28,-1.42,.16,.34,.07); } else { g.roundRect(-.23,-1.47,.46,.2,[.14,.14,.03,.03]); g.roundRect(-.23,-1.35,.12,.2,.03); }
   g.stroke(); g.fill(); if (p.c.tier === "star") { g.fillStyle = o.trim; g.fillRect(-.21,-1.32,.44,.08); } g.fillStyle = INK; g.fillRect(.09,-1.21,.065,.1); g.restore();
 }
-const NUM = {}; POOL.forEach((c,i) => NUM[c.name] = [3,30,23,13,55,11,8,24,41,50,1,0,18,9,77][i]);
+const NUM = {}; POOL.forEach((c,i) => NUM[c.name] = (i*37+3)%99+1);
 
 // ---------- ball: it leaves a streak when it is shot, and its shadow stays on the floor ----------
 const trail = []; let heat = 0, turn = 0, trailT = 0;
@@ -1074,6 +1551,7 @@ const snd = {
   swish: () => { hiss(4200,.9,.3,.34,"bandpass",0,.03); hiss(2200,1.2,.22,.2,"bandpass",.05,.03); }, dunk: () => { tone(95,34,.5,.75); hiss(500,.6,.4,.5); for (const f of [311,784,1290]) tone(f,f*.97,.7,.1); },
   green: () => { tone(880,880,.1,.12,"triangle"); tone(1320,1320,.2,.13,"triangle",.07); }, block: () => { tone(230,70,.16,.5); hiss(1400,.7,.1,.4); }, steal: () => { hiss(1800,.8,.08,.25); tone(400,800,.12,.12,"triangle"); }, swipe: () => hiss(1500,.7,.12,.1,"bandpass",0,.04),
   fire: () => { tone(110,440,.7,.16,"sawtooth"); tone(165,660,.7,.12,"sawtooth",.04); hiss(600,.5,1,.4,"bandpass",0,.2); },
+  rip: star => { for (let i = 0; i < 4; i++) hiss(1400+i*300,1,.07,.12,"bandpass",i*.09); hiss(3200,.7,.35,.4,"bandpass",.42,.01); (star ? [523,659,784,1047,1319] : [523,659,784]).forEach((f,i) => tone(f,f,.5,.12,"triangle",.5+i*.07)); },   // a pack opens
   whistle: (n=1) => { for (let i = 0; i < n; i++) { const at = i*.32, len = i === n-1 ? .55 : .2; if (!S.c) return; const c = S.c, t = c.currentTime+at, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), g = c.createGain(); o.type = "triangle"; o.frequency.value = 2350; l.frequency.value = 38; lg.gain.value = 130; l.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.2,t+.015); g.gain.setValueAtTime(.2,t+len-.05); g.gain.linearRampToValueAtTime(0,t+len); o.connect(g); g.connect(S.out); o.start(t); l.start(t); o.stop(t+len); l.stop(t+len); } },
   roar: k => { hiss(700,.6,3.2*k,.75*k,"bandpass",0,.18); hiss(1500,.8,2.6*k,.4*k,"bandpass",.05,.25); for (let i = 0; i < 9*k; i++) tone(rnd(300,620),rnd(420,800),rnd(.5,1.3),.03,"sawtooth",rnd(.7)); },
   ooh: () => { hiss(480,1.6,1,.5,"bandpass",.05,.16); tone(330,210,.8,.05,"sawtooth",.08); tone(290,190,.8,.05,"sawtooth",.1); },
@@ -1145,37 +1623,55 @@ function start(squads) {
   newMatch({squads,size:cfg().size,mins:cfg().mins,humans:[0,ai ? null : 1],level:["normal",ai ? save.level : "normal"]}); buildTeams(); document.activeElement && document.activeElement.blur(); shownScore = "";
 }
 
-// ---------- the draft: take turns to pick from all-stars, normal and lackluster players ----------
-let D = null, spot = 0, wait4 = 0;
+// ---------- the draft: pick a lineup, open packs, and choose 1 of 5 players from each pack ----------
+let D = null, spot = 0, wait4 = 0, busy = false;
 const bars = c => [["Shooting",c.shooting],["Dunking",c.dunking],["Speed",c.speed],["Defending",c.defending]].map(([n,v]) => `<i class="st"><u>${n}</u><s><em style="width:${v}%"></em></s><u>${v}</u></i>`).join("");
-const drafter = t => NET.on ? (t === NET.seat ? "You" : "Rival") : save.mode === "ai" ? (t ? "Computer" : "You") : "Player "+(t+1);
-function openDraft() { D = newDraft(cfg().size); spot = 0; clearTimeout(wait4); if (!M.demo) demo(); sheet = "draft"; paused = false; $("over").hidden = $("info").hidden = $("menu").hidden = $("hud").hidden = $("touch").hidden = true; $("draft").hidden = false; $("draft").scrollTop = 0; showDraft(true); }
-function showDraft(fresh) {
-  const t = turnOf(D), done = t < 0, ai = t >= 0 && !myTurn(); $("draft").style.setProperty("--now",done ? "#fff" : PC[t]);
-  $("turn").textContent = done ? "Teams are ready" : ai ? (NET.on ? "Your rival is picking" : "Computer is picking") : alone() ? "Your pick" : drafter(t)+" picks"; $("rule").textContent = done ? "Have a look at the teams, then tip off." : "Each team takes "+TIERS.map(T => { const n = TAKE[D.size][T.id]; return n+" "+(n > 1 ? T.many : T.one.toLowerCase()); }).join(", ").replace(/, ([^,]*)$/," and $1")+".";
+const drafter = t => NET.on ? (t === NET.seat ? "You" : "Rival") : save.mode === "ai" ? (t ? "Computer" : "You") : "Player "+(t+1), one = id => TIERS.find(T => T.id === id).one;
+const ROWS = {C:26,F:53,G:82};                    // how far down the little half court each position stands, in percent
+function pitch(spots, small) { return `<div class="fld${small ? " small" : ""}"><i class="mid"></i>`+spots.map((s,i) => { const same = spots.filter(q => q.pos === s.pos), k = same.indexOf(s), m = same.length, x = m === 1 ? 50 : m === 2 ? 26+48*k : 18+32*k; return `<div class="tok ${s.pos}${s.c ? " in "+s.c.tier+(s.c.rare ? " rare" : "") : ""}${s === D.last ? " new" : ""}" data-s="${i}" style="left:${x}%;top:${ROWS[s.pos]}%">${small ? "" : s.c ? `<canvas></canvas><b>${s.c.name.split(" ").pop()}</b><em>${rating(s.c)}</em>` : `<span>${POS[s.pos]}</span>`}</div>`; }).join("")+"</div>"; }
+function openDraft() { D = newDraft(cfg().size); spot = 0; busy = false; clearTimeout(wait4); if (!M.demo) demo(); sheet = "draft"; paused = false; $("over").hidden = $("info").hidden = $("menu").hidden = $("hud").hidden = $("touch").hidden = true; $("draft").hidden = false; $("draft").scrollTop = 0; showDraft(); }
+const myTurn = () => { const t = turnOf(D); return t >= 0 && (NET.on ? t === NET.seat : !(save.mode === "ai" && t === 1)); }, opts = () => [...$("pool").querySelectorAll("button:not(:disabled)")];
+function showDraft() {
+  const t = turnOf(D), done = t < 0, ai = !done && !myTurn(), who = done ? "" : drafter(t), you = who === "You", s = D.step, tier = s === "open" ? D.packs[t][D.pack] : ""; $("draft").style.setProperty("--now",done ? "#fff" : PC[t]); $("draft").classList.toggle("wait",ai);
+  $("turn").textContent = done ? "Teams are ready" : you ? {form:"Pick your lineup",pack:"Open a pack",open:"Choose 1 player"}[s] : ai ? (NET.on ? "Your rival's turn" : "Computer's turn") : who+": "+{form:"pick your lineup",pack:"open a pack",open:"choose 1 player"}[s];
+  $("rule").textContent = done ? "Have a look at the teams, then tip off." : {form:"Your "+D.size+" players: guards, forwards, centers. Guards stay outside and shoot, centers are tall and play near the basket.", pack:"Each pack has 5 players who fit the free places in your team. You keep 1 of them.", open:"The other 4 go back. The number is how good they are in their position."}[s];
   $("dGo").hidden = !done; $("dAuto").hidden = done; $("dAuto").disabled = ai;
-  if (fresh) { $("pool").innerHTML = TIERS.map(T => `<section><h3>${T.name}</h3><div class="cards ${T.id}">${POOL.map((c,i) => c.tier === T.id ? `<button class="pc" data-i="${i}"><canvas></canvas><div><b>${c.name}</b><span class="pos ${c.pos}">${POS[c.pos]}</span></div><div class="sts">${bars(c)}</div><strong></strong></button>` : "").join("")}</div></section>`).join(""); }
-  for (const b of $("pool").querySelectorAll(".pc")) { const c = POOL[b.dataset.i], own = D.teams[0].includes(c) ? 0 : D.teams[1].includes(c) ? 1 : -1, why = own >= 0 ? drafter(own) : done ? "" : whyNot(D,c); b.className = "pc"+(own >= 0 ? " got g"+own : why || done ? " no" : "")+(!done && +b.dataset.i === spot ? " at" : ""); b.lastChild.textContent = why; b.setAttribute("aria-disabled",own >= 0 || !!why || ai || done); const k = own >= 0 ? own : t < 0 ? 0 : t; if (b.dataset.k !== String(k)) { b.dataset.k = k; portrait(b.firstChild,c,T(k)); } }
-  for (const q of [0,1]) { const team = D.teams[q]; $("sq"+q).className = "sq s"+q+(t === q ? " on" : ""); $("sq"+q).innerHTML = `<h3>${drafter(q)}</h3><p>${T(q).name}</p>`+TIERS.flatMap(Z => { const mine = team.filter(c => c.tier === Z.id); return Array.from({length:TAKE[D.size][Z.id]},(_,i) => mine[i] ? `<div class="slot"><b>${mine[i].name}</b><span>${POS[mine[i].pos]}</span></div>` : `<div class="slot empty">${Z.one}</div>`); }).join(""); }
-  if (ai && !NET.on) { clearTimeout(wait4); wait4 = setTimeout(() => { if (sheet === "draft" && turnOf(D) === 1) choose(bestPick(D,5)); },window.TEST ? 0 : 900); }
+  const P = $("pool"); P.className = s; if (done) P.innerHTML = `<div class="vs">${[0,1].map(q => { const S = squadOf(D,q); return `<div style="--c:${PC[q]}"><h3>${drafter(q)}</h3><b>${Math.round(S.reduce((a,c) => a+rating(c),0)/S.length)}</b><p>team rating</p><p>${D.form[q].id} ${D.form[q].name}</p></div>`; }).join("<i>vs</i>")}</div>`;
+  else if (s === "form") P.innerHTML = D.forms.map((f,i) => `<button data-i="${i}">${pitch(spotsOf(f).map(pos => ({pos})),true)}<b>${f.id}</b><span>${f.name}</span></button>`).join("");
+  else if (s === "pack") P.innerHTML = D.packs[t].map((k,i) => k ? `<button data-i="${i}" class="pk ${k}"><i class="top"></i><svg viewBox="0 0 60 60" aria-hidden="true"><path d="${{star:"M30 4l8 17 19 2-14 13 4 19-17-10-17 10 4-19L3 23l19-2z",normal:"M30 4l24 9v18c0 13-10 21-24 26C16 52 6 44 6 31V13z",weak:"M30 6a24 24 0 100 48 24 24 0 000-48zm0 12l11 8-4 13H23l-4-13z"}[k]}"/></svg><b>${one(k)}</b><span>5 players</span></button>` : `<div class="pk gone">Opened</div>`).join("");
+  else P.innerHTML = D.cards.map((c,i) => `<button data-i="${i}" class="pc ${c.tier}${c.rare ? " rare" : ""}" style="--n:${i}"><em class="rt">${rating(c)}</em><canvas></canvas><b>${c.name}</b><span class="pos ${c.pos}">${POS[c.pos]}</span><div class="sts">${bars(c)}</div></button>`).join("");
+  if (s === "open") [...P.children].forEach((b,i) => portrait(b.querySelector("canvas"),D.cards[i],T(t))); for (const b of P.querySelectorAll("button")) b.setAttribute("aria-disabled",ai);
+  for (const q of [0,1]) { const S = D.spots[q], left = D.packs[q].filter(k => k); $("sq"+q).className = "sq s"+q+(t === q ? " on" : ""); $("sq"+q).innerHTML = `<h3>${drafter(q)}</h3><p>${T(q).name}${D.form[q] ? ", "+D.form[q].id : ""}</p>${pitch(S)}<div class="lft">${left.length ? left.map(k => `<i class="${k}"></i>`).join("")+`<span>${left.length === 1 ? "1 pack" : left.length+" packs"} left</span>` : "<span>All packs opened</span>"}</div>`; $("sq"+q).querySelectorAll(".tok.in").forEach(e => portrait(e.firstChild,S[e.dataset.s].c,T(q))); }
+  const o = opts(); if (spot >= o.length) spot = 0; mark(); clearTimeout(wait4);
+  if (ai && !NET.on) wait4 = setTimeout(() => { if (sheet !== "draft" || turnOf(D) !== 1) return; if (D.step === "open") { spot = bestCard(D,3); mark(); wait4 = setTimeout(() => act(spot),window.TEST ? 0 : 650); } else act(D.step === "form" ? D.forms.indexOf(bestForm(D)) : bestPack(D)); },window.TEST ? 0 : D.step === "open" ? 1100 : 650);
 }
-function choose(c) { if (!pick(D,c)) { snd.touch(); return; } if (NET.on) NET.did("pick",POOL.indexOf(c)); snd.pop(); if (turnOf(D) < 0) snd.roar(.5); const t = turnOf(D); if (t >= 0 && whyNot(D,POOL[spot])) { const n = POOL.findIndex(q => !whyNot(D,q)); if (n >= 0) spot = n; } showDraft(); if (t < 0) $("dGo").focus({preventScroll:true}); }
-const myTurn = () => { const t = turnOf(D); return t >= 0 && (NET.on ? t === NET.seat : !(save.mode === "ai" && t === 1)); };
-$("pool").onclick = e => { const b = e.target.closest(".pc"); if (!b || !myTurn()) return; wake(); spot = +b.dataset.i; choose(POOL[spot]); if (turnOf(D) >= 0) showDraft(); };
-$("dAuto").onclick = () => { wake(); if (myTurn()) { choose(bestPick(D,4)); } }; $("dBack").onclick = () => { clearTimeout(wait4); if (NET.on) { return NET.quit(); } toMenu(); }; $("dGo").onclick = () => { wake(); if (NET.on) return NET.want("match"); if (turnOf(D) < 0) { store(); start(D.teams); } };
+// the frame round the one you are on, and the places in your team where that player would go
+function mark() { const o = opts(), b = o[spot]; o.forEach(x => x.classList.toggle("at",x === b && D.step !== "done")); if (turnOf(D) < 0) return; const c = D.step === "open" && b ? D.cards[+b.dataset.i] : null, fit = c && D.spots[D.t].findIndex(s => !s.c && s.pos === c.pos); $("draft").querySelectorAll(".tok.fit").forEach(e => e.classList.remove("fit")); if (c) { const e = $("sq"+D.t).querySelector(`[data-s="${fit}"]`); if (e) e.classList.add("fit"); } }
+// i = the number of the lineup, the pack or the card
+function act(i) {
+  if (busy || turnOf(D) < 0) return; const s = D.step;
+  if (s === "form") { if (chooseForm(D,D.forms[i])) { snd.pop(); if (NET.on) NET.did("form",i); } spot = 0; return showDraft(); }
+  if (s === "open") { if (!takeCard(D,i)) return; if (NET.on) NET.did("take",i); snd.pop(); spot = 0; if (D.step === "done") snd.roar(.5); showDraft(); D.last = null; if (D.step === "done") $("dGo").focus({preventScroll:true}); return; }
+  const k = D.packs[D.t][i], b = $("pool").querySelector(`[data-i="${i}"]`); if (!k || !b) return; busy = true; b.classList.add("rip"); snd.rip(k === "star");        // the pack shakes, then it bursts open
+  wait4 = setTimeout(() => { busy = false; if (sheet !== "draft") return; openPack(D,i); if (NET.on) NET.did("open",i,D.cards.map(c => POOL.indexOf(c))); spot = 0; showDraft(); $("draft").scrollTop = 0; },window.TEST ? 0 : 520);
+}
+$("pool").onclick = e => { const b = e.target.closest("button"); if (!b || !myTurn()) return; wake(); act(+b.dataset.i); };
+$("pool").onmouseover = e => { const b = e.target.closest("button"); if (!b || !myTurn() || busy) return; const n = opts().indexOf(b); if (n >= 0 && n !== spot) { spot = n; mark(); } };
+$("dAuto").onclick = () => { wake(); if (myTurn()) act(D.step === "form" ? D.forms.indexOf(bestForm(D)) : D.step === "pack" ? bestPack(D) : bestCard(D)); };
+$("dBack").onclick = () => { clearTimeout(wait4); if (NET.on) { busy = false; return NET.quit(); } busy = false; toMenu(); }; $("dGo").onclick = () => { wake(); if (NET.on) return NET.want("match"); if (turnOf(D) < 0) { store(); start([squadOf(D,0),squadOf(D,1)]); } };
 function draftKey(e) {                           // the player whose turn it is can use their own keys
-  if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === "Escape") return $("dBack").click(); const t = turnOf(D); if (!myTurn()) return;
-  const sets = alone() ? KEYS : [KEYS[t]], is = n => sets.some(s => s[n] === e.code), cards = [...$("pool").querySelectorAll(".pc")];
-  if ((is("pass") || is("shoot")) && !e.repeat) { e.preventDefault(); wake(); return choose(POOL[spot]); }
-  const dx = is("right")-is("left"), dy = is("down")-is("up"); if (!dx && !dy) return; e.preventDefault(); const at0 = cards.find(b => +b.dataset.i === spot).getBoundingClientRect(), mid = r => [r.left+r.width/2,r.top+r.height/2], [x,y] = mid(at0); let best = null, bs = 1e9;
-  for (const b of cards) { const [bx,by] = mid(b.getBoundingClientRect()), ax = bx-x, ay = by-y, go = ax*dx+ay*dy, off = Math.abs(ax*dy)+Math.abs(ay*dx); if (go > 8 && go+off*3 < bs) { bs = go+off*3; best = b; } }
-  if (best) { spot = +best.dataset.i; snd.tick(); showDraft(); best.scrollIntoView({block:"nearest"}); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === "Escape") return $("dBack").click(); if (!myTurn()) return;
+  const sets = alone() ? KEYS : [KEYS[turnOf(D)]], is = n => sets.some(s => s[n] === e.code), o = opts();
+  if (is("pass") || is("shoot")) { e.preventDefault(); if (e.repeat || !o[spot]) return; wake(); return act(+o[spot].dataset.i); }
+  const dx = is("right")-is("left"), dy = is("down")-is("up"); if (!dx && !dy) return; e.preventDefault(); if (busy || !o[spot]) return; const mid = b => { const r = b.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; }, [x,y] = mid(o[spot]); let best = -1, bs = 1e9;
+  o.forEach((b,n) => { const [bx,by] = mid(b), ax = bx-x, ay = by-y, go = ax*dx+ay*dy, off = Math.abs(ax*dy)+Math.abs(ay*dx); if (go > 8 && go+off*3 < bs) { bs = go+off*3; best = n; } });
+  if (best >= 0) { spot = best; snd.tick(); mark(); o[best].scrollIntoView({block:"nearest"}); }
 }
 
 // ---------- controls and pause screen ----------
 let first = false;
 function openInfo(title, isStart=false) {
-  first = isStart; sheet = "info"; paused = !M.demo && !NET.on; if (NET.on && !M.demo) title = title === "Paused" ? "Controls" : title; down.clear(); touch.x = touch.z = 0; touch.shoot = touch.sprint = false; $("infoH").textContent = title; $("info").hidden = false; $("quit").hidden = M.demo; $("ok").textContent = isStart ? "Pick players" : M.demo ? "Done" : "Keep playing"; $("vol").value = save.sound; $("mus").value = save.music;
+  first = isStart; sheet = "info"; paused = !M.demo && !NET.on; if (NET.on && !M.demo) title = title === "Paused" ? "Controls" : title; down.clear(); touch.x = touch.z = 0; touch.shoot = touch.sprint = false; $("infoH").textContent = title; $("info").hidden = false; $("quit").hidden = M.demo; $("ok").textContent = isStart ? "Build teams" : M.demo ? "Done" : "Keep playing"; $("vol").value = save.sound; $("mus").value = save.music;
   const ai = alone(), k = (...a) => a.map(x => `<kbd>${x}</kbd>`).join(""), box = (n,c,mv,p,s,r) => `<div class="ks" style="--c:var(--${c})"><h3>${n}</h3><div><span>${mv}</span><p>Run</p></div><div><span>${r}</span><p>Sprint</p></div><div><span>${s}</span><p><b>Your ball:</b> hold to shoot, let go in the green. Run at the basket to dunk or lay up. Quick tap to fake<br><b>Their ball:</b> steal, or jump if it's in the air</p></div><div><span>${p}</span><p><b>Your ball:</b> pass<br><b>Their ball:</b> change player</p></div></div>`;
   const arrows = k("&#8592;","&#8593;","&#8595;","&#8594;");
   $("keys").innerHTML = ai ? (touch.on ? `<div class="ks" style="--c:var(--p1)"><h3>On this screen</h3><p style="grid-column:1/-1">Run with the stick on the left. Hold Shoot and let go in the green part of the bar. Run at the basket and press Shoot for a dunk or layup. Without the ball, Shoot is a steal or a jump and Pass changes player.</p></div>` : box("You","p1",k("W","A","S","D")+"<br>or "+arrows,k("K")+" or "+k("F"),k("L")+" or "+k("G"),k("J")+" or "+k("Space")).replace("ks","ks solo")) : box("Player 1","p1",k("W","A","S","D"),k("F"),k("G"),k("Space"))+box("Player 2","p2",arrows,k("K"),k("L"),k("J"));
