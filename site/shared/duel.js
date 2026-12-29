@@ -21,7 +21,7 @@
   };
   const ACTS = ["","shoot","jump","dunk","lay","swipe","stun","fall","fake","hang"], EXTRA = Object.entries(GAME.player), BASE = ["x","z","vx","vz","face","sta"], SIX = ["x","y","z","vx","vy","vz"];
   // both computers must have the same version of the game
-  const VERSION = (() => { let h = 7; for (const c of "1"+JSON.stringify([TUNE,LEVEL.normal,GAME,POOL,MAPS.map(m => m.id),TEAMS.length])) h = (h*31+c.charCodeAt(0))|0; return h; })();
+  const VERSION = (() => { let h = 7; for (const c of "2"+JSON.stringify([TUNE,LEVEL.normal,GAME,POOL,MAPS.map(m => m.id),TEAMS.length])) h = (h*31+c.charCodeAt(0))|0; return h; })();
 
   // phase: off, joining, waiting, lobby, draft, match, won (someone left, and this shows who won), error
   let phase = "off", ws = null, both = false, code = "", open = false, problem = "", wanted = null, late = 0, verdict = null, rivalId = "", rivalGone = false, want = ["",""], noteT = 0, home = 0;
@@ -37,6 +37,15 @@
     #net .wait{display:flex;align-items:center;gap:12px;font-weight:700}#net .wait::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:4px solid #ffffff40;border-top-color:var(--sun);animation:netTurn 1s linear infinite}@keyframes netTurn{to{transform:rotate(1turn)}}
     #netNote{position:fixed;z-index:9;left:50%;top:max(84px,13vh);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 20px;border-radius:99px;background:#fff;color:#2a0f3d;font-weight:700;text-align:center;pointer-events:none}
     #netBar{background:var(--pane);border-radius:14px;padding:10px 14px;line-height:1.35}#netBar b{display:block;font-size:19px;color:var(--sun)}
+    #chat{position:fixed;z-index:8;right:12px;bottom:12px;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px;width:min(330px,calc(100vw - 24px));pointer-events:none}#chat.play{right:auto;bottom:auto;left:12px;top:12px;flex-direction:column;align-items:flex-start}#chat>*{pointer-events:auto}
+    #chatB{background:#fff;color:#2a0f3d;box-shadow:0 3px 14px #0006}#chatB:hover{background:#efe6ff}#chatB b{background:var(--hot);color:#fff;border-radius:99px;padding:1px 8px;margin-left:7px}
+    #chatBox{width:100%;background:var(--pane);border-radius:14px;padding:10px;display:grid;gap:8px;box-shadow:0 8px 30px #0008}#chatLog{height:min(150px,22vh);overflow-y:auto;display:flex;flex-direction:column;gap:4px;user-select:text;-webkit-user-select:text}#chatLog p,#chatNew p{overflow-wrap:anywhere;line-height:1.3}#chat p b{color:var(--p1)}#chat p.r b{color:var(--p2)}#chatLog .none{opacity:.75}
+    #chatBox form{display:flex;gap:6px}#chatBox input{flex:1;height:44px;padding:0 12px;border:2px solid #ffffff66;border-radius:10px;background:#160729;color:#fff;font:500 16px/1 var(--txt);user-select:text;-webkit-user-select:text}#chatQ{display:flex;flex-wrap:wrap;gap:5px}#chatQ button{min-height:36px;padding:5px 10px;font-size:15px}#chatQ kbd{min-width:0;height:auto;padding:2px 5px;font-size:12px;margin:0 6px 0 0;box-shadow:none}#chatMute{min-height:36px;font-size:14px;background:none;text-decoration:underline;justify-self:start;padding:4px}
+    #chatNew{display:grid;gap:4px;max-width:100%;pointer-events:none}#chat:not(.play) #chatNew{justify-items:end}#chatNew p{background:#160729e6;border-radius:10px;padding:6px 11px;width:max-content;max-width:100%}.chatOn #menu{padding-bottom:70px}
+    /* during the match it stays small, so that you still see the game. the number keys are for strangers, who have no box to type in */
+    #chatBox:not(.quick) kbd,.play #chatBox:not(.quick) #chatQ{display:none}.play #chatBox{padding:8px;background:#160729d9}.play #chatLog{height:58px}.play #chatMute{min-height:24px;padding:0 4px}
+    @media(pointer:coarse){#chatQ kbd,#chatB i{display:none}}#chatB i{font-style:normal;font-weight:500;opacity:.75}
+    @media(max-width:640px){#chat.play{top:64px}}
     @media(max-width:420px){#mode button{font-size:16px!important}}
     @media(prefers-reduced-motion:reduce){#net .wait::before{animation-duration:4s}}`; document.head.append(css);
   const add = (tag, id, to, more = {}) => { const e = Object.assign(document.createElement(tag),{id, hidden:true, ...more}); to.append(e); return e; };
@@ -57,10 +66,10 @@
     panel.hidden = !html; if (html) { panel.innerHTML = `<div class="card">${html}</div>`; const b = panel.querySelector(".go,button"); if (b) b.focus({preventScroll:true}); }
     bar.hidden = leave.hidden = phase !== "lobby";
   }
-  const to = p => { phase = p; clearTimeout(late); draw(); };
+  const to = p => { phase = p; clearTimeout(late); draw(); chatShow(); };
   // NET.on = the menu, the teams and the match belong to both of you
   function mine(on) { NET.on = on; if (on) return; MAP = MAPS.find(m => m.id === save.map) || MAPS[0]; size(); }
-  function lobby() { clearTimeout(home); want = ["",""]; rivalGone = false; note.hidden = true; $("play").disabled = false; if (!both) return alone2(); phase = "lobby"; NET.on = true; toMenu(); draw(); $("play").focus({preventScroll:true}); }
+  function lobby() { clearTimeout(home); want = ["",""]; rivalGone = false; note.hidden = true; $("play").disabled = false; if (!both) return alone2(); phase = "lobby"; NET.on = true; toMenu(); draw(); chatShow(); $("play").focus({preventScroll:true}); }
   function alone2() { if (NET.on || !M.demo) { mine(false); toMenu(); } to(ws && code ? "waiting" : "off"); }
 
   // ---------- the connection ----------
@@ -107,7 +116,7 @@
       if (phase === "match" || phase === "won") { if (fresh && missing) came = now(); return; }            // is it them again? they say so with "back"
       NET.seat = m.seat; if (!both) return alone2(); if (!fresh) return;
       const s = NET.set = JSON.parse(JSON.stringify({teams:save.teams,mins:save.mins,map:save.map,size:save.size})); if (s.teams[0] === s.teams[1]) s.teams = [0,1];
-      toRival({hi:VERSION,id:ME}); if (host()) toRival({set:s}); lobby(); snd.pop(); return;
+      chatClear(); toRival({hi:VERSION,id:ME}); if (host()) toRival({set:s}); lobby(); snd.pop(); return;
     }
     if (m.t === "left") { both = false; if (live()) { missing = now(); came = 0; return; } if (phase === "match") { rivalGone = true; return say2("Your rival left"); } if (phase === "won") return; alone2(); return say2("Your rival left"); }
     if (away && m.t === "full") { cut(); again = setTimeout(comeBack,1200); return; }                         // the server still holds my old connection
@@ -159,11 +168,46 @@
     if (m.out && live()) return ended("Your rival won","You were away from the match for too long.");
     if (m.stats) { if (!host()) theStats = m; return; }
     if (m.go) return !host() && !live() ? go(m) : undefined;
+    if (m.c !== undefined || m.q !== undefined) return chatHeard(m);
     if (m.set) return phase === "lobby" ? showSet(m.set) : undefined;
     if (m.d) return theirs(m.d);
     if (m.want) { if (phase === "match") { if (live()) return; want[1-NET.seat] = m.want; if (want[NET.seat] !== m.want) say2(m.want === "again" ? "Your rival wants a rematch" : "Your rival wants a new draft",8); return host() && agree(); } return host() ? begin(m.want === "again" ? "draft" : m.want) : undefined; }
     if (m.quit) { if (live()) return win(); if (phase === "match") { rivalGone = true; return say2("Your rival went back to the match setup"); } if (phase === "draft") { lobby(); say2("Your rival went back to the match setup"); } }
   }
+
+  // ---------- the chat between the two of you. nothing is kept anywhere: it goes straight to the other screen ----------
+  // friends who joined with a link or code can type. strangers ("Play anyone who's online") only get the ready-made messages, and typed ones from them are never shown
+  const QUICK = ["Good luck!","Nice one!","Wow!","So close!","Sorry!","Ha ha!","One moment","Good game!"], LONGEST = 120, TOAST = 6000;
+  const chat = add("div","chat",document.body), chatB = add("button","chatB",chat,{hidden:false}), box = add("div","chatBox",chat), fresh2 = add("div","chatNew",chat,{hidden:false}); fresh2.setAttribute("aria-live","polite");
+  let muted = false, unread = 0, lastSaid = 0, lastHeard = 0, typed = null;
+  box.innerHTML = `<div id="chatLog" tabindex="0" aria-label="Messages"></div><div id="chatQ">${QUICK.map((q,i) => `<button type="button" data-q="${i}"><kbd>${i+1}</kbd>${q}</button>`).join("")}</div><form><input id="chatIn" maxlength="${LONGEST}" autocomplete="off" aria-label="Your message" placeholder="Write a message"><button>Send</button></form><button type="button" id="chatMute"></button>`;
+  const log = el("chatLog"), field = el("chatIn");
+  function chatShow() {
+    const on = both && ["lobby","draft","match"].includes(phase); if (!on && !chat.hidden) chatOpen(false); chat.hidden = !on; document.body.classList.toggle("chatOn",on); chat.classList.toggle("play",phase === "match");
+    box.querySelector("form").hidden = open; if (typed !== open) { typed = open; box.classList.toggle("quick",open); } chatLabel();
+  }
+  function chatLabel() { chatB.innerHTML = box.hidden ? `Chat${phase === "match" ? " <i>Enter</i>" : ""}${unread ? `<b>${unread}</b>` : ""}` : "Close chat"; chatB.setAttribute("aria-expanded",!box.hidden); el("chatMute").textContent = muted ? "Show your rival's messages again" : "Mute your rival"; }
+  function chatOpen(on) { box.hidden = !on; if (on) { unread = 0; fresh2.textContent = ""; down.clear(); touch.shoot = touch.sprint = touch.passHeld = false; if (!open) field.focus({preventScroll:true}); log.scrollTop = 1e6; } else if (chat.contains(document.activeElement)) document.activeElement.blur(); chatLabel(); }
+  function chatClear() { log.innerHTML = `<p class="none">${open ? "Say something to your rival. With people you don't know, there are only ready-made messages." : "Say something to your rival."}</p>`; fresh2.textContent = ""; unread = 0; muted = false; box.hidden = true; }
+  const line = (who, text) => { const p = document.createElement("p"), b = document.createElement("b"); p.className = who === 1 ? "r" : ""; b.textContent = drafter(who)+": "; p.append(b,text); return p; };      // always as plain text
+  function chatAdd(who, text) {
+    const none = log.querySelector(".none"); if (none) none.remove(); log.append(line(who,text)); while (log.children.length > 60) log.firstChild.remove(); log.scrollTop = 1e6;
+    if (!box.hidden) return; if (who !== NET.seat) unread++; const p = line(who,text); fresh2.append(p); while (fresh2.children.length > 3) fresh2.firstChild.remove(); setTimeout(() => p.remove(),TOAST); chatLabel();
+  }
+  function chatSay(m) { if (!both || now()-lastSaid < 500) return false; lastSaid = now(); toRival(m); chatAdd(NET.seat,m.c ?? QUICK[m.q]); if (phase === "match" && !sheet) chatOpen(false); return true; }
+  function chatHeard(m) {
+    if (muted || now()-lastHeard < 250) return; const text = Number.isInteger(m.q) ? QUICK[m.q] : !open && typeof m.c === "string" ? m.c.replace(/\s+/g," ").trim().slice(0,LONGEST) : ""; if (!text) return; lastHeard = now(); chatAdd(1-NET.seat,text); snd.tick();
+  }
+  chatB.onclick = () => { wake(); chatOpen(box.hidden); if (open || box.hidden) chatB.blur(); }; el("chatMute").onclick = () => { muted = !muted; chatLabel(); };
+  box.addEventListener("click",e => { const b = e.target.closest("[data-q]"); if (b) { chatSay({q:+b.dataset.q}); if (chat.contains(document.activeElement)) document.activeElement.blur(); } });
+  box.addEventListener("submit",e => { e.preventDefault(); const c = field.value.replace(/\s+/g," ").trim(); if (!c) return chatOpen(false); if (chatSay({c})) field.value = ""; });
+  addEventListener("keydown",e => {                // keys typed in the chat never reach the game
+    if (chat.hidden || !panel.hidden) return; const inside = e.target instanceof Node && chat.contains(e.target);
+    if (e.code === "Escape" && !box.hidden) { e.stopImmediatePropagation(); return chatOpen(false); }
+    if (inside) return e.stopImmediatePropagation();
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const n = /^Digit[1-8]$/.test(e.code) ? +e.code[5]-1 : -1; if (!box.hidden && open && n >= 0) { e.stopImmediatePropagation(); return chatSay({q:n}); }
+    if (/^(Numpad)?Enter$/.test(e.code) && phase === "match" && !sheet) { e.preventDefault(); e.stopImmediatePropagation(); chatOpen(box.hidden); }
+  },true);
 
   // ---------- packing the match into a few numbers ----------
   const r2 = v => Math.round(v*100) || 0, r3 = v => Math.round(v*1000) || 0, idx = p => M.ps.indexOf(p), at2 = i => M.ps[i] || null;
