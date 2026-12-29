@@ -1037,6 +1037,7 @@ for (const c of POOL) c.rare = rating(c) >= 93;
 // ---------- the draft: pick a formation, then open packs and choose 1 of the 5 players in each ----------
 const TIERS = [{id:"star",name:"All-stars",one:"All-star",take:2},{id:"normal",name:"Normal",one:"Normal",take:2},{id:"weak",name:"Lackluster",one:"Lackluster",take:2}];     // take = packs of this kind for each team
 const POS = {GK:"Keeper",DF:"Defender",MF:"Midfielder",FW:"Forward"}, PACK = 5, RARE = .35;     // RARE = how often a super all-star turns up, compared with any other all-star
+const LUCKY = .1, ABOVE = {normal:"star",weak:"normal"};    // LUCKY = chance that 1 of the 5 players in a normal or lackluster pack is one kind better
 const FORMS = [                                  // defenders - midfielders - forwards, always 5 together, and at least one of each
   {id:"2-1-2",name:"Classic"}, {id:"2-2-1",name:"The Box"}, {id:"1-2-2",name:"Front Foot"},
   {id:"3-1-1",name:"The Wall"}, {id:"1-3-1",name:"Diamond"}, {id:"1-1-3",name:"All Out Attack"}
@@ -1051,8 +1052,9 @@ function chooseForm(D, f) { if (D.step !== "form") return false; const t = D.t; 
 function openPack(D, i) {
   const t = D.t, tier = D.packs[t][i]; if (D.step !== "pack" || !tier) return false;
   const taken = [...squadOf(D,0),...squadOf(D,1)], need = openSpots(D,t).map(s => s.pos), kinds = [...new Set(need)], out = [];
-  const draw = pos => { const a = POOL.filter(c => c.tier === tier && c.pos === pos && !taken.includes(c) && !out.includes(c)); let r = Math.random()*a.reduce((n,c) => n+(c.rare ? RARE : 1),0); out.push(a.find(c => (r -= c.rare ? RARE : 1) < 0) || a[0]); };
+  const draw = (pos,kind=tier) => { const a = POOL.filter(c => c.tier === kind && c.pos === pos && !taken.includes(c) && !out.includes(c)); let r = Math.random()*a.reduce((n,c) => n+(c.rare ? RARE : 1),0); out.push(a.find(c => (r -= c.rare ? RARE : 1) < 0) || a[0]); };
   for (const k of kinds) draw(k); while (out.length < PACK) draw(kinds.length > 1 && out.filter(c => c.pos === "GK").length ? need.filter(k => k !== "GK")[Math.floor(Math.random()*(need.length-1))] : need[Math.floor(Math.random()*need.length)]);
+  if (ABOVE[tier] && Math.random() < LUCKY) { const k = Math.floor(Math.random()*PACK), old = out[k]; draw(old.pos,ABOVE[tier]); out[k] = out.pop(); }
   for (let k = out.length-1; k > 0; k--) { const j = Math.floor(Math.random()*(k+1)); [out[k],out[j]] = [out[j],out[k]]; }
   D.cards = out; D.pack = i; D.step = "open"; return true;
 }
