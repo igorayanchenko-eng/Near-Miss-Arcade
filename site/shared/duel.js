@@ -288,7 +288,7 @@
       const was = spots(), before = M.state; setAll(news); pend = pend.filter(p => p.n > news.s[0]); news = null; stuck = false; if (theStats) { M.stats = theStats.stats; if (theStats.each) theStats.each.forEach((a,i) => [M.ps[i].pts,M.ps[i].reb,M.ps[i].stl,M.ps[i].blk] = a); theStats = null; }
       const E = events; events = []; for (const [what,...a] of E) if (say[what]) say[what](...a.map(unpack));
       ahead(soon(pend)); const is = spots(), jump = M.state === "ready" && before !== "ready";
-      off = off.map((o,i) => { const v = o.map((e,k) => e+was[i][k]-is[i][k]); return jump || hyp(...v) > 6 ? [0,0,0] : v; });
+      off = off.map((o,i) => { const v = o.map((e,k) => e+was[i][k]-is[i][k]); return jump || hyp(...v) > (!football && i === M.ps.length ? 14 : 6) ? [0,0,0] : v; });
     }
     const k = Math.exp(-11*dt); for (const o of off) for (let i = 0; i < 3; i++) o[i] *= k; shift(1);
   }

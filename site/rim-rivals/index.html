@@ -138,9 +138,10 @@ const TUNE = {
   meter: .78,        // seconds until the shot bar is full
   best: .7,          // where on the bar the green part is (1 = the end)
   green: .092,        // Shooting: how wide the green part is, to each side
-  open: [[0,.8],[6,.66],[10,.55],[14.5,.47],[18,.4],[22,.24],[30,.06],[45,.015]],   // Shooting: [distance, chance to score] of an ordinary shot with nobody near
+  open: [[0,.84],[6,.7],[10,.6],[14.5,.52],[18,.44],[22,.26],[30,.06],[45,.015]],   // Shooting: [distance, chance to score] of an ordinary shot with nobody near
   greenLift: .66,    // how much of the missing chance a green shot adds
-  crowded: .62,      // how much a defender right in front of you takes off the chance
+  crowded: .75,      // how much of the chance a shot loses when it is 100% contested. 50% contested loses half of this
+  reach: 4.6,        // how close a defender has to be to contest a shot
   layup: .8,         // Dunking: chance of a layup with nobody near
   dunkFrom: 60,      // Dunking: the lowest stat that can dunk
   block: .44,         // Defending: chance to block a shot if you jump right in front of it in time
@@ -148,7 +149,8 @@ const TUNE = {
   loose: {G:.6,F:1,C:1.4},     // how easy it is to take the ball from a guard, forward and center
   hands: {G:1.3,F:1,C:.6},     // Defending: how good each position is at stealing. centers block and rebound instead
   cutPass: .34,      // Defending: chance to catch a pass that flies right past you
-  passSpeed: 27,
+  passSpeed: 27, passFar: .55,   // speed of a pass, and how much faster it gets for every step it has to go
+  lob: [.42,.018],   // a pass over a defender: seconds in the air, and how much longer for every step. longer = higher
   passCone: 70,      // how many degrees off a teammate you can face and still pass to them
   shotClock: 20,     // seconds to try a shot
   hot: 3,            // baskets in a row until a player is on fire
@@ -228,15 +230,18 @@ function lane(a, b, who) {
 
 // ---------- chances ----------
 function openOdds(d) { const T = TUNE.open; for (let i = 1; i < T.length; i++) if (d <= T[i][0]) return lerp(T[i-1][1],T[i][1],(d-T[i-1][0])/(T[i][0]-T[i-1][0])); return .005; }
-function crowding(p) {                               // 0 = nobody near, 1 = a hand in your face
-  const g = rimOf(p.t); let c = 0; for (const f of foes(p)) { if (f.act === "stun") continue; const d = dist(f,p); if (d > 4.6) continue; const front = ((f.x-p.x)*(g.x-p.x)+(f.z-p.z)*(g.z-p.z))/(d*toRim(p)+.01);
-    c = Math.max(c,clamp((4.6-d)/2.9,0,1)*(front > 0 ? 1 : .5)*(f.y > .4 ? 1.15 : .8)*Math.sqrt(times(f,"defending"))); } return Math.min(1,c); }
+// how contested a shot is, 0 to 1. the screen shows it in percent. what counts: how close the defender is, being between you and the rim, jumping, and their Defending stat. a second defender adds a bit
+function crowding(p) {
+  const g = rimOf(p.t), far = toRim(p)+.01; let a = 0, b = 0; for (const f of foes(p)) { if (f.act === "stun") continue; const d = dist(f,p); if (d > TUNE.reach) continue; const front = ((f.x-p.x)*(g.x-p.x)+(f.z-p.z)*(g.z-p.z))/((d+.01)*far);
+    const c = clamp((TUNE.reach-d)/2.9,0,1)*clamp(.75+.5*front,.4,1)*lerp(.78,1.15,clamp(f.y,0,1))*Math.sqrt(times(f,"defending")); if (c > a) { b = a; a = c; } else if (c > b) b = c; }
+  a = Math.min(1,a); return a+(1-a)*Math.min(1,b)*.35;
+}
 const greenHalf = p => TUNE.green*times(p,"shooting");
 function odds(p, d, crowd, q, green) {               // q = how well timed the shot was, 1 is best
   let o = openOdds(d)*times(p,"shooting")*(p.hot ? TUNE.hotLift : 1); if (green && d < 23) o += Math.max(0,1-o)*TUNE.greenLift*(1-crowd*.6);
   return clamp(o*q*(1-TUNE.crowded*crowd),.005,.97);
 }
-const layOdds = (p, crowd) => clamp(TUNE.layup*(1+(times(p,"dunking")-1)*.6)*(p.hot ? 1.1 : 1)*(1-.5*crowd),.1,.97);
+const layOdds = (p, crowd) => clamp(TUNE.layup*(1+(times(p,"dunking")-1)*.6)*(p.hot ? 1.1 : 1)*(1-TUNE.crowded*.7*crowd),.1,.97);
 
 // ---------- shooting ----------
 function letGo(p, wait=.45) { ball.own = null; ball.last = p; ball.to = null; ball.sh = null; ball.spin = null; ball.id++; ball.dead = false; p.cool = wait; p.plan = null; p.safe = 0; }
@@ -285,8 +290,8 @@ function flyToRim(p, dt) {
   if (dunk ? u < 1 : u < .82) return;
   Object.assign(ball,handOf(p)); if (tryBlock(p,true)) { p.act = "fall"; p.vy = 0; return; }
   if (dunk) { letGo(p,.7); ball.sh = {by:p,t:p.t,pts:2,good:true,side:dirOf(p.t),kind:p.isOop ? "oop" : "dunk",left:0,touched:false}; ball.hot = p.hot ? 1 : 0; M.stats[p.t].shots++; M.stats[p.t].dunks++; Object.assign(ball,{x:dirOf(p.t)*HX,z:0,y:H+.2,vx:0,vz:0,vy:-9}); p.act = "hang"; p.at = 0; return; }
-  const o = layOdds(p,crowding(p)), good = Math.random() < o; letGo(p,.6); launch(p,good,2,2,{kind:"layup",odds:o}); const S = ball.sh, tx = good || S.rattle ? S.side*HX : S.side*HX+rnd(-1,1)*.4, tz = good || S.rattle ? 0 : rnd(.8,1.1)*(Math.random() < .5 ? -1 : 1); fling(tx,H+.1,tz,.46); S.left = .46;
-  p.act = "fall"; p.vy = 1; tell("lay",p);
+  const crowd = crowding(p), o = layOdds(p,crowd), good = Math.random() < o; letGo(p,.6); launch(p,good,2,2,{kind:"layup",odds:o,crowd}); const S = ball.sh, tx = good || S.rattle ? S.side*HX : S.side*HX+rnd(-1,1)*.4, tz = good || S.rattle ? 0 : rnd(.8,1.1)*(Math.random() < .5 ? -1 : 1); fling(tx,H+.1,tz,.46); S.left = .46;
+  p.act = "fall"; p.vy = 1; tell("lay",p,S);
 }
 
 // ---------- passing ----------
@@ -296,8 +301,8 @@ function passTarget(p, ax, az) {
 }
 function passTo(p, q) {
   const from = handOf({...p,act:""}); ball.x = p.x+Math.cos(p.face)*.8; ball.y = 2.4*p.tall; ball.z = p.z+Math.sin(p.face)*.5;
-  const oop = toRim(q) < 9 && dist(p,q) > 7, F = foes(p), high = lane(p,q,F) < 1.6 || oop, v = high ? 17 : TUNE.passSpeed; let t = .3, x = q.x, z = q.z;
-  for (let i = 0; i < 5; i++) { t = Math.max(.2,hyp(x-ball.x,z-ball.z)/v)*(high ? 1.12 : 1); x = clamp(q.x+q.vx*t*.95,-L+1.2,L-1.2); z = clamp(q.z+q.vz*t*.95,-W+1.2,W-1.2); }
+  const oop = toRim(q) < 9 && dist(p,q) > 7, F = foes(p), high = lane(p,q,F) < 1.6 || oop; let t = .3, x = q.x, z = q.z;
+  for (let i = 0; i < 5; i++) { const l = hyp(x-ball.x,z-ball.z); t = high ? TUNE.lob[0]+TUNE.lob[1]*l : Math.max(.2,l/(TUNE.passSpeed+TUNE.passFar*l)); x = clamp(q.x+q.vx*t*.95,-L+1.2,L-1.2); z = clamp(q.z+q.vz*t*.95,-W+1.2,W-1.2); }
   p.face = Math.atan2(z-p.z,x-p.x); letGo(p,.4); fling(x,2.3*q.tall,z,t); ball.to = q; ball.toT = t+.6; ball.tried = new Set(); ball.lob = high; q.cool = 0; tell("pass",p);
 }
 function take(p, how="") {
@@ -1468,10 +1473,12 @@ function drawRings(t) { eachPerson((p,c) => { g.save(); g.translate(p.x,at(p.z))
 // while you hold shoot: a dotted line to the rim. it turns green while the bar is in the green part
 function drawAim(t) { eachPerson((p,c,k) => { if (NET.on && k !== NET.seat || p.act !== "shoot" || ball.own !== p) return; const a = handOf(p), d = toRim(p), T = arcTime(d), q = rimOf(p.t), up = (H-a.y)/T+.5*TUNE.gravity*T, on = Math.abs(p.charge-TUNE.best) <= greenHalf(p), n = 16;
   g.lineWidth = .1; g.strokeStyle = INK; g.fillStyle = on ? "#5dff8f" : c; for (let i = 1; i < n; i++) { const u = (i+part1(t*2.2))/n; if (u > 1) continue; const s = u*T; g.globalAlpha = Math.min(1,u*5); oval(g,lerp(a.x,q.x,u),at(lerp(a.z,0,u),a.y+up*s-.5*TUNE.gravity*s*s),.17); g.stroke(); g.fill(); } g.globalAlpha = 1; }); }
+const guardC = c => c < .3 ? "#5dff8f" : c < .65 ? "#ffd23f" : "#ff7a5c";    // open, contested, smothered
 function drawBars(t) { eachPerson((p,c,k) => {
   const y = at(p.z,p.y)-1.72*SIZE*p.tall; g.fillStyle = c; g.strokeStyle = INK; g.font = '.95px "Dela Gothic One","Arial Black",sans-serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = .3; g.lineJoin = "round"; const tag = NET.on ? (k === NET.seat ? "You" : "Rival") : save.mode === "ai" ? "You" : "P"+(k+1);
   if (p.act === "shoot" && ball.own === p && !(NET.on && k !== NET.seat)) {         // the shot bar, standing up beside the player: let go in the green part
     const s = Math.cos(p.face) < 0 ? 1 : -1, x = p.x+s*1.9, h = 4.2, top = at(p.z)-4.7, w = greenHalf(p), Y = v => top+h*(1-Math.min(1.12,v)/1.12); g.fillStyle = INK; g.beginPath(); g.roundRect(x-.52,top-.14,1.04,h+.28,.3); g.fill(); g.fillStyle = "#ffffff30"; g.fillRect(x-.36,top,.72,h); const on = Math.abs(p.charge-TUNE.best) <= w; g.fillStyle = on ? "#ffffff" : p.charge > TUNE.best ? "#ff6a4d" : c; g.fillRect(x-.36,Y(p.charge),.72,top+h-Y(p.charge)); g.fillStyle = on ? "#1fe06a" : "#35d673c8"; g.fillRect(x-.36,Y(TUNE.best+w),.72,Y(TUNE.best-w)-Y(TUNE.best+w)); g.strokeStyle = "#fff"; g.lineWidth = .13; g.beginPath(); g.moveTo(x-.5,Y(p.charge)); g.lineTo(x+.5,Y(p.charge)); g.stroke();
+    const cr = crowding(p), say1 = Math.round(cr*100)+"% contested"; g.lineWidth = .3; g.strokeStyle = INK; g.fillStyle = guardC(cr); g.font = '.8px "Dela Gothic One","Arial Black",sans-serif'; g.strokeText(say1,p.x,y-.2); g.fillText(say1,p.x,y-.2);
   } else { g.strokeText(tag,p.x,y); g.fillText(tag,p.x,y); }
   if (p.sta < .98) { const yy = at(p.z)+1.05; g.fillStyle = INK; g.beginPath(); g.roundRect(p.x-1.17,yy-.09,2.34,.42,.1); g.fill(); g.fillStyle = p.tiredOut ? "#ff8a80" : "#ffffff"; g.fillRect(p.x-1.08,yy,2.16*p.sta,.24); } }); }
 
@@ -1691,7 +1698,7 @@ function openInfo(title, isStart=false) {
   const ai = alone(), k = (...a) => a.map(x => `<kbd>${x}</kbd>`).join(""), box = (n,c,mv,p,s,r) => `<div class="ks" style="--c:var(--${c})"><h3>${n}</h3><div><span>${mv}</span><p>Run</p></div><div><span>${r}</span><p>Sprint</p></div><div><span>${s}</span><p><b>Your ball:</b> hold to shoot, let go in the green. Run at the basket to dunk or lay up. Quick tap to fake<br><b>Their ball:</b> steal, or jump if it's in the air</p></div><div><span>${p}</span><p><b>Your ball:</b> pass<br><b>Their ball:</b> change player</p></div></div>`;
   const arrows = k("&#8592;","&#8593;","&#8595;","&#8594;");
   $("keys").innerHTML = ai ? (touch.on ? `<div class="ks" style="--c:var(--p1)"><h3>On this screen</h3><p style="grid-column:1/-1">Run with the stick on the left. Hold Shoot and let go in the green part of the bar. Run at the basket and press Shoot for a dunk or layup. Without the ball, Shoot is a steal or a jump and Pass changes player.</p></div>` : box("You","p1",k("W","A","S","D")+"<br>or "+arrows,k("K")+" or "+k("F"),k("L")+" or "+k("G"),k("J")+" or "+k("Space")).replace("ks","ks solo")) : box("Player 1","p1",k("W","A","S","D"),k("F"),k("G"),k("Space"))+box("Player 2","p2",arrows,k("K"),k("L"),k("J"));
-  $("tips").textContent = "A better Shooting stat makes the green part wider. Passes go the way you face, to the dashed ring. Press shoot while a pass flies to you near the basket for an alley-oop. Three baskets in a row and that player is on fire. You have "+TUNE.shotClock+" seconds to shoot. "+(ai ? "You attack to the "+(NET.on && NET.seat ? "left." : "right.") : "Player 1 attacks to the right, player 2 to the left.");
+  $("tips").textContent = "A better Shooting stat makes the green part wider. The more a shot is contested, the less likely it goes in, so get open first. Passes go the way you face, to the dashed ring. Press shoot while a pass flies to you near the basket for an alley-oop. Three baskets in a row and that player is on fire. You have "+TUNE.shotClock+" seconds to shoot. "+(ai ? "You attack to the "+(NET.on && NET.seat ? "left." : "right.") : "Player 1 attacks to the right, player 2 to the left.");
   $("ok").focus({preventScroll:true});
 }
 function closeInfo() { $("info").hidden = true; sheet = null; paused = false; down.clear(); hits.clear(); if (first) { first = false; openDraft(); } }
@@ -1715,7 +1722,7 @@ let shake = 0, zoom = 0;
 Object.assign(say,{
   ready:() => { if (M.golden) shout("Overtime","Next basket wins",2); else if (M.score[0]+M.score[1] === 0) shout("Tip-off",T(0).name+" vs "+T(1).name,1.9); },
   start:quiet(() => snd.whistle(1)), dribble:quiet(p => snd.dribble(p.h ? 1 : .55)), pass:quiet(() => snd.pass()), catch:quiet(() => snd.catch()), jump:quiet(() => snd.jump()), leap:quiet(() => snd.leap()), swipe:quiet(p => { if (p.h) snd.swipe(); }),
-  shot:quiet((p,S,late) => { snd.pass(); if (!p.h || !S) return; if (S.green) { snd.green(); pop("Perfect!","#5dff8f"); spray(14,ball.x,ball.y,ball.z,["#5dff8f","#ffffff"],5,.5,.6); } else { const n = greenHalf(p); pop(late ? "Held too long" : S.err > n+.12 ? "Late" : S.err > 0 ? "Bit late" : S.err < -n-.12 ? "Early" : "Bit early","#ffd9c2"); } }),
+  shot:quiet((p,S,late) => { snd.pass(); if (!p.h || !S) return; const by = ", "+Math.round((S.crowd || 0)*100)+"% contested"; if (S.green) { snd.green(); pop("Perfect"+by,"#5dff8f"); spray(14,ball.x,ball.y,ball.z,["#5dff8f","#ffffff"],5,.5,.6); } else { const n = greenHalf(p); pop((late ? "Held too long" : S.err > n+.12 ? "Late" : S.err > 0 ? "Bit late" : S.err < -n-.12 ? "Early" : "Bit early")+by,"#ffd9c2"); } }),
   rim:quiet((v,roll) => { snd.rim(v); if (roll) snd.ooh(); }), glass:quiet(v => snd.glass(v)), bounce:quiet(v => snd.bounce(v)), miss:quiet((p,S) => { if (S.pts === 3 || S.by.h) snd.ooh(); }), air:quiet(() => { snd.ooh(); pop("Airball!","#ff9a8a"); }),
   block:(f,p) => { cheer(f.t,.7); shake = .25; spray(20,ball.x,ball.y,ball.z,["#ffffff","#ffcf3f"],7,.5,.7); if (!M.demo) { snd.block(); snd.roar(.35); pop("Blocked!",f.h ? PC[f.h.k] : "#fff"); } }, steal:p => { if (!M.demo) { snd.steal(); pop("Steal!",p.h ? PC[p.h.k] : "#fff"); } }, cut:p => { if (!M.demo) { snd.steal(); pop("Pass cut off!",p.h ? PC[p.h.k] : "#fff"); } }, clock:quiet(() => { snd.whistle(1); pop("Too slow! "+TUNE.shotClock+" seconds are up","#ff9a8a"); }),
   score:(t,pts,p,kind,o) => { const c = T(t), s = dirOf(t), slam = kind === "dunk" || kind === "oop"; goals[s].b = slam ? 1.6 : 1; cheer(t,slam || pts === 3 ? 1 : .6); spray(slam ? 60 : pts === 3 ? 40 : 18,s*HX,H-.6,0,[c.a,c.b,"#ffffff"],slam ? 9 : 6,slam ? 1.6 : 1,1); if (slam) { shake = .5; zoom = 1; }
