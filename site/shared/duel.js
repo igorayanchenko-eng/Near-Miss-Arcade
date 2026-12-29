@@ -67,8 +67,9 @@
     bar.hidden = leave.hidden = phase !== "lobby";
   }
   const to = p => { phase = p; clearTimeout(late); draw(); chatShow(); };
+  // NET.friend = my rival came with my link or code (or I with theirs), so it is not a stranger from "Play anyone who's online"
   // NET.on = the menu, the teams and the match belong to both of you
-  function mine(on) { NET.on = on; if (on) return; MAP = MAPS.find(m => m.id === save.map) || MAPS[0]; size(); }
+  function mine(on) { NET.on = on; if (on) return; NET.friend = false; MAP = MAPS.find(m => m.id === save.map) || MAPS[0]; size(); }
   function lobby() { clearTimeout(home); want = ["",""]; rivalGone = false; note.hidden = true; $("play").disabled = false; if (!both) return alone2(); phase = "lobby"; NET.on = true; toMenu(); draw(); chatShow(); $("play").focus({preventScroll:true}); }
   function alone2() { if (NET.on || !M.demo) { mine(false); toMenu(); } to(ws && code ? "waiting" : "off"); }
 
@@ -116,7 +117,7 @@
       if (phase === "match" || phase === "won") { if (fresh && missing) came = now(); return; }            // is it them again? they say so with "back"
       NET.seat = m.seat; if (!both) return alone2(); if (!fresh) return;
       const s = NET.set = JSON.parse(JSON.stringify({teams:save.teams,mins:save.mins,map:save.map,size:save.size})); if (s.teams[0] === s.teams[1]) s.teams = [0,1];
-      chatClear(); toRival({hi:VERSION,id:ME}); if (host()) toRival({set:s}); lobby(); snd.pop(); return;
+      NET.friend = !open; chatClear(); toRival({hi:VERSION,id:ME}); if (host()) toRival({set:s}); lobby(); snd.pop(); return;
     }
     if (m.t === "left") { both = false; if (live()) { missing = now(); came = 0; return; } if (phase === "match") { rivalGone = true; return say2("Your rival left"); } if (phase === "won") return; alone2(); return say2("Your rival left"); }
     if (away && m.t === "full") { cut(); again = setTimeout(comeBack,1200); return; }                         // the server still holds my old connection
