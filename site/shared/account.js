@@ -16,7 +16,7 @@ window.account = (() => {
   const HERE = /^downhill-ghost-/;                                 // belongs to the player, but too big to send
   const CHOICE = /-(rider|weather|place|look|pick)$/;              // the last choice counts. For everything else, the best counts
   const LOWEST = /^(downhill-gates|downtheline-medal-.+)$/;        // seconds, and 1 = gold
-  const ME = "nma-account", KNOWN = "nma-known", GUEST = "nma-guest", ASIDE = "nma-guest:";
+  const ME = "nma-account", KNOWN = "nma-known", GUEST = "nma-guest", ASIDE = "nma-guest:", LEFT = "nma-left:";
 
   let works = true; try { localStorage.setItem("nma-test","1"); localStorage.removeItem("nma-test"); } catch { works = false; }
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -53,8 +53,18 @@ window.account = (() => {
   }
   // true if this changed anything
   function put(d) { let changed = false; const now = live(); for (const k in d) if (PROGRESS.test(k) && !DEVICE.test(k) && !HERE.test(k) && !same(d[k],now[k])) { write(k,d[k]); changed = true; } return changed; }
+  // Someone who logs out leaves a copy here, under their own name. It goes back into their account when they log in again, so nothing is ever only on its way out
+  function leaveCopy(name) {
+    const all = Object.fromEntries(mine().map(k => [k,localStorage.getItem(k)])), k = LEFT+name.toLowerCase();
+    try { localStorage.setItem(k,JSON.stringify(all)); } catch { for (const g in all) if (HERE.test(g)) delete all[g]; localStorage.setItem(k,JSON.stringify(all)); }     // full: without the ghosts
+  }
+  function findCopy(name, d) {
+    const k = LEFT+name.toLowerCase(), all = read(k), near = {}; if (!plain(all)) return d;
+    for (const g in all) if (PROGRESS.test(g) && !DEVICE.test(g)) { if (HERE.test(g)) { if (localStorage.getItem(g) === null) try { localStorage.setItem(g,all[g]); } catch {} } else try { near[g] = JSON.parse(all[g]); } catch {} }
+    return together(d,near,near);
+  }
   const wipe = () => { for (const k of mine()) localStorage.removeItem(k); };
-  const setAside = () => { for (const k of mine()) { const v = localStorage.getItem(k); localStorage.removeItem(k); localStorage.setItem(ASIDE+k,v); } };
+  const setAside = () => { for (const k of mine()) { const v = localStorage.getItem(k); localStorage.removeItem(k); try { localStorage.setItem(ASIDE+k,v); } catch (e) { localStorage.setItem(k,v); throw e; } } };
   const bringBack = () => { for (const k of Object.keys(localStorage)) if (k.startsWith(ASIDE)) { const v = localStorage.getItem(k); localStorage.removeItem(k); localStorage.setItem(k.slice(ASIDE.length),v); } };
   const played = () => Object.entries(live()).some(([k,v]) => !CHOICE.test(k) && (plain(v) ? Object.values(v).some(Boolean) : Array.isArray(v) ? v.length : v));
 
@@ -109,14 +119,15 @@ window.account = (() => {
     const old = me(), again = old && old.name.toLowerCase() === r.name.toLowerCase(), known = read(KNOWN)||{};
     let d = r.data||{};
     if (again) d = together(d,live(),known);
-    else if (old) { wipe(); }
+    else if (old) { leaveCopy(old.name); wipe(); }
     else if (how === "new") d = live();
     else if (how === "add") { const near = live(); d = together(d,near,near); }
     else setAside();
-    put(d); write(KNOWN,r.data||{}); write(ME,{name:r.name, token:r.token, rev:r.rev}); started = who(); heard = true; behind = false;
+    d = findCopy(r.name,d); put(d); localStorage.removeItem(LEFT+r.name.toLowerCase());
+    write(KNOWN,r.data||{}); write(ME,{name:r.name, token:r.token, rev:r.rev}); started = who(); heard = true; behind = false;
     await sync();
   }
-  function goOut() { wipe(); localStorage.removeItem(ME); localStorage.removeItem(KNOWN); bringBack(); localStorage.setItem(GUEST,"1"); started = who(); }
+  function goOut(forGood) { const m = me(); if (m) { if (forGood) localStorage.removeItem(LEFT+m.name.toLowerCase()); else leaveCopy(m.name); } wipe(); localStorage.removeItem(ME); localStorage.removeItem(KNOWN); bringBack(); localStorage.setItem(GUEST,"1"); started = who(); }
   const reopen = () => location.reload();
 
   // ----- what you see -----
@@ -176,11 +187,12 @@ window.account = (() => {
     signup:() => `<h2>Create account</h2>${field("username","Username",NAME,"3 to 16 letters or numbers. Don't use your real name.")}${field("password","Password",PASSWORD+' autocomplete="new-password" minlength="8"',"At least 8 characters. Don't reuse one from another site.")}${SEE}
       ${played() ? "<p>The scores and gear you already have in this browser go into your account.</p>" : ""}${BAD}<button class="main">Create account</button><div class="two"><button type="button" data-go="login">Log in instead</button><button type="button" data-do="guest">${verb} as guest</button></div>
       <p class="small">We keep only your username, a scrambled copy of your password and your game progress.</p>`,
-    login:() => { const m = me(); return `<h2>${m ? "Log in again" : "Log in"}</h2>${m ? "<p>You were logged out. Log in again to keep saving to your account.</p>" : ""}${field("username","Username",NAME)}${field("password","Password",PASSWORD+' autocomplete="current-password"')}${SEE}
+    login:() => { const m = me(); return `<h2>${m ? "Log in again" : "Log in"}</h2>${m ? "<p>You were logged out. Log in again to keep saving to your account. If you play as a guest instead, you won't see this progress until you log in.</p>" : ""}${field("username","Username",NAME)}${field("password","Password",PASSWORD+' autocomplete="current-password"')}${SEE}
       ${!m && played() ? '<label class="tick"><input type="checkbox" id="add" checked>Add the scores in this browser to my account</label>' : ""}${BAD}<button class="main">Log in</button><div class="two"><button type="button" data-go="signup"${m ? " hidden" : ""}>Create account</button><button type="button" data-do="guest">${verb} as guest</button></div><button type="button" class="word" data-go="forgot">Forgot your password?</button>`; },
     forgot:() => `<h2>Forgot your password?</h2><p>Use the 12-letter recovery code you got when you made your account. Without it we can't get your account back, because we don't have your email or your password.</p>${field("username","Username",NAME)}${field("code","Recovery code",'autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20" required')}${field("password","New password",PASSWORD+' autocomplete="new-password" minlength="8"',"At least 8 characters")}${SEE}${BAD}<button class="main">Save new password</button><button type="button" data-go="login">Back</button>`,
     code:() => `<h2 tabindex="-1">Save your recovery code</h2><p>If you forget your password, this code is the only way back into your account. Write it down or take a picture of it.</p><p class="code"></p><div class="two"><button type="button" data-do="copy">Copy</button><button class="main" type="button" data-do="kept">I saved it</button></div>`,
-    account:() => `<h2 tabindex="-1" id="accountName"></h2><p id="accountSaved"></p>${BAD}<button class="main" type="button" data-do="close">Done</button><button type="button" data-do="logout">Log out</button><div class="two"><button type="button" data-go="change">Change password</button><button type="button" data-go="remove">Delete account</button></div>`,
+    account:() => `<h2 tabindex="-1" id="accountName"></h2><p id="accountSaved"></p>${BAD}<button class="main" type="button" data-do="close">Done</button><button type="button" data-go="leave">Log out</button><div class="two"><button type="button" data-go="change">Change password</button><button type="button" data-go="remove">Delete account</button></div>`,
+    leave:() => `<h2 tabindex="-1">Log out?</h2><p>Your scores, goals and gear stay in your account. You won't see them in the games until you log in again.</p>${BAD}<button class="main" type="button" data-go="account">Stay logged in</button><button type="button" data-do="logout">Log out</button>`,
     change:() => `<h2>Change password</h2><p>You also get a new recovery code, and other computers and phones are logged out.</p>${field("old","Password now",PASSWORD+' autocomplete="current-password"')}${field("password","New password",PASSWORD+' autocomplete="new-password" minlength="8"',"At least 8 characters")}${SEE}${BAD}<button class="main">Save new password</button><button type="button" data-go="account">Back</button>`,
     remove:() => `<h2>Delete account?</h2><p>This deletes your username and everything saved in your account, in every game. It can't be undone.</p>${field("password","Password",PASSWORD+' autocomplete="current-password"')}${SEE}${BAD}<button class="main">Delete for good</button><button type="button" data-go="account">Keep my account</button>`
   };
@@ -223,7 +235,7 @@ window.account = (() => {
       if (value("password").length < 8) return "short"; const m = me(), r = await ask({do:"change", token:m.token, old:value("old"), password:value("password")}); if (r.no) return r.no;
       write(ME,{...me(), token:r.token}); started = who(); secret = r.code; show("code");
     },
-    async remove() { const m = me(), r = await ask({do:"delete", token:m.token, password:value("password")}); if (r.no) return r.no; goOut(); reopen(); return "stay"; }
+    async remove() { const m = me(), r = await ask({do:"delete", token:m.token, password:value("password")}); if (r.no) return r.no; goOut(true); reopen(); return "stay"; }
   };
   function build() {
     document.head.append(css); box = document.createElement("dialog"); box.id = "account"; document.body.append(box);
