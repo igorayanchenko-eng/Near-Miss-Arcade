@@ -103,7 +103,7 @@ try { if (matchMedia("(pointer:coarse)").matches && !matchMedia("(any-pointer:fi
   <div class="row" id="lvR"><span>Computer</span><div class="seg" id="level"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div></div>
   <div class="row"><span>Match</span><div class="seg" id="mins"><button data-v="3">3 min</button><button data-v="5">5 min</button><button data-v="8">8 min</button></div></div>
   <div id="mapR"><p>Map: <b id="mapN"></b></p><div id="maps"></div></div>
-  <div id="luck" hidden><b>Secret luck</b><button id="luckX">Turn off</button><label>Your odds are <strong id="luckN"></strong> better<input type="range" id="luckV" min="1" max="1000" step="1"></label><small id="luckW"></small></div>
+  <div id="luck" hidden><b>Secret luck</b><button id="luckX">Turn off</button><label>Your odds are <strong id="luckN"></strong> better<input type="range" id="luckV" min="1" max="5000" step="1"></label><small id="luckW"></small></div>
   <button class="go" id="play">Build teams</button>
   <button id="how">Controls and sound</button>
 </div></div>
@@ -1629,10 +1629,10 @@ function drawMenu() {
 }
 // ---------- a secret: type the right word in the menu and your own packs get better. only a fingerprint of the word is kept here ----------
 let luckPct = 0, typed = "";
-// against the computer it helps you, on a shared computer player 1, and online only you, and only against a friend
-const luckOf = t => luckPct && (NET.on ? NET.friend && t === NET.seat : t === 0) ? 1+luckPct/100 : 1;
+// against the computer it helps you, on a shared computer player 1, and online only you
+const luckOf = t => luckPct && (NET.on ? t === NET.seat : t === 0) ? 1+luckPct/100 : 1;
 const inMenu = () => !sheet && !$("menu").hidden;
-function drawLuck() { $("luck").hidden = !luckPct; $("luckV").value = luckPct || 100; $("luckN").textContent = luckPct+"%"; $("luckW").textContent = NET.on ? (NET.friend ? "Works on your own packs." : "Doesn't work against strangers online.") : save.mode === "ai" ? "Works on your own packs." : "Works on player 1's packs."; }
+function drawLuck() { $("luck").hidden = !luckPct; $("luckV").value = luckPct || 100; $("luckN").textContent = luckPct+"%"; $("luckW").textContent = NET.on || save.mode === "ai" ? "Works on your own packs." : "Works on player 1's packs."; }
 addEventListener("keydown",e => {
   if (!inMenu() || e.ctrlKey || e.metaKey || e.altKey || !/^[a-z]$/i.test(e.key) || e.target.closest && e.target.closest("input:not([type=range]),textarea")) return;
   typed = (typed+e.key.toLowerCase()).slice(-9); let h = 2166136261; for (const c of typed) h = Math.imul(h^c.charCodeAt(0),16777619)>>>0;

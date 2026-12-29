@@ -107,7 +107,7 @@ try { if (matchMedia("(pointer:coarse)").matches && !matchMedia("(any-pointer:fi
   <div class="row"><span>Match</span><div class="seg" id="mins"><button data-v="2">2 min</button><button data-v="3">3 min</button><button data-v="5">5 min</button></div></div>
   <div class="row"><span>Players</span><div class="seg" id="size"><button data-v="3">3 on 3</button><button data-v="5">5 on 5</button></div></div>
   <div id="mapR"><p>Court: <b id="mapN"></b></p><div id="maps"></div></div>
-  <div id="luck" hidden><h2>Secret luck</h2><label for="luckR">Your odds are <b id="luckN"></b></label><input type="range" id="luckR" min="1" max="1000" step="1"><p id="luckW"></p><button id="luckX">Turn off</button></div>
+  <div id="luck" hidden><h2>Secret luck</h2><label for="luckR">Your odds are <b id="luckN"></b></label><input type="range" id="luckR" min="1" max="5000" step="1"><p id="luckW"></p><button id="luckX">Turn off</button></div>
   <button class="go" id="play">Build teams</button>
   <button id="how">Controls and sound</button>
 </div></div>
@@ -996,7 +996,7 @@ const turnOf = D => D.step === "done" ? -1 : D.t;
 const squadOf = (D,t) => D.spots[t].filter(s => s.c).map(s => s.c), openSpots = (D,t) => D.spots[t].filter(s => !s.c);
 function chooseForm(D, f) { if (D.step !== "form" || !f) return false; const t = D.t; D.form[t] = f; D.spots[t] = spotsOf(f).map(pos => ({pos,c:null})); D.t = 1-t; if (D.form[D.t]) D.step = "pack"; return true; }
 // everybody in a pack fits a free place in your team, so you can never get stuck. first one player for each position you still need, then random ones
-// luck = 1 is normal. the cheat makes it up to 11, which makes the better players that many times as likely
+// luck = 1 is normal. the cheat makes it up to 51, which makes the better players that many times as likely
 function openPack(D, i, luck=1) {
   const t = D.t, tier = D.packs[t][i]; if (D.step !== "pack" || !tier) return false;
   const taken = [...squadOf(D,0),...squadOf(D,1)], need = openSpots(D,t).map(s => s.pos), out = [];
@@ -1625,10 +1625,10 @@ for (const id of ["mode","level","mins","size"]) $(id).onclick = e => { const v 
 $("teams").onclick = e => { const b = e.target.closest("button"); if (!b) return; wake(); snd.tick(); const t = +b.dataset.t, d = +b.dataset.d, n = TEAMS.length; const c = cfg().teams; do c[t] = (c[t]+d+n)%n; while (c[t] === c[1-t]); keep(); drawMenu(); buildTeams(); $("teams").querySelector(`[data-t="${t}"][data-d="${d}"]`).focus({preventScroll:true}); };
 // ---------- the cheat code: a word typed on the menu opens a slider for better pack odds. only a fingerprint of the word is here, because this file is public ----------
 let luckPct = 0, letters = "";
-// only for your own packs: you against the computer, player 1 on one computer, or your own side online, and there only against a friend you invited
-const luckOf = t => luckPct && (NET.on ? NET.friend && t === NET.seat : t === 0) ? 1+luckPct/100 : 1;
+// only for your own packs: you against the computer, player 1 on one computer, or your own side online
+const luckOf = t => luckPct && t === (NET.on ? NET.seat : 0) ? 1+luckPct/100 : 1;
 function typed(e) { if (!/^[a-z]$/i.test(e.key || "") || e.repeat || /^(text|search)$/.test(e.target.type || "")) return; letters = (letters+e.key.toLowerCase()).slice(-9); let h = 2166136261; for (const c of letters) h = Math.imul(h^c.charCodeAt(0),16777619)>>>0; if (h === 4282942029) { letters = ""; if (!luckPct) luckPct = 100; wake(); snd.rip(true); drawLuck(); $("luckR").focus({preventScroll:true}); } }
-function drawLuck() { $("luck").hidden = !luckPct; $("luckR").value = luckPct; $("luckN").textContent = luckPct+"% better"; $("luckW").textContent = NET.on ? (NET.friend ? "Works on your own packs." : "Off in this match. Online it only works against a friend you invited.") : "Works on "+(save.mode === "ai" ? "your packs, not the computer's." : "Player 1's packs."); }
+function drawLuck() { $("luck").hidden = !luckPct; $("luckR").value = luckPct; $("luckN").textContent = luckPct+"% better"; $("luckW").textContent = NET.on ? "Works on your own packs." : "Works on "+(save.mode === "ai" ? "your packs, not the computer's." : "Player 1's packs."); }
 $("luckR").oninput = e => { luckPct = +e.target.value; drawLuck(); }; $("luckX").onclick = () => { luckPct = 0; snd.tick(); drawLuck(); };
 function demo() { newMatch({demo:true,mins:99,size:cfg().size}); buildTeams(); }
 function toMenu() { sheet = null; paused = false; $("draft").hidden = $("over").hidden = $("info").hidden = $("hud").hidden = $("touch").hidden = true; $("menu").hidden = false; drawMenu(); demo(); }
