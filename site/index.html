@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Near Miss Arcade: free browser games</title>
-<meta name="description" content="Near Miss Arcade has free games that run in your browser. Ski six slopes in Downhill, surf in Down the Line, or play two player football in Rooftop Rivals. Nothing to install.">
+<meta name="description" content="Near Miss Arcade has free games that run in your browser. Ski six slopes in Downhill, surf in Down the Line, or play two player football and basketball in Rooftop Rivals and Rim Rivals. Nothing to install.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffc72e">
 <link rel="icon" href="shared/icon.svg" type="image/svg+xml">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Near Miss Arcade">
 <meta property="og:title" content="Near Miss Arcade: free browser games">
-<meta property="og:description" content="Near Miss Arcade has free games that run in your browser. Ski six slopes in Downhill, surf in Down the Line, or play two player football in Rooftop Rivals. Nothing to install.">
+<meta property="og:description" content="Near Miss Arcade has free games that run in your browser. Ski six slopes in Downhill, surf in Down the Line, or play two player football and basketball in Rooftop Rivals and Rim Rivals. Nothing to install.">
 <meta property="og:url" content="https://nearmissarcade.com/">
 <meta property="og:image" content="https://nearmissarcade.com/pictures/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -82,7 +82,10 @@ h1 span{display:block}
 
 .how{padding-block:12px 40px;scroll-margin-top:12px}
 .how>h2{font:400 clamp(26px,3vw,44px)/1.05 var(--big);margin-bottom:22px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:calc(var(--gap) + var(--depth)) var(--gap)}
+.cards{display:flex;flex-wrap:wrap;gap:calc(var(--gap) + var(--depth)) var(--gap)}
+/* 4 games: two rows of two. Otherwise a last row that isn't full stretches */
+.card{flex:1 1 min(100%,330px)}
+@media(min-width:760px){.card:first-child:nth-last-child(4),.card:first-child:nth-last-child(4)~.card{flex-basis:40%}}
 .card{background:var(--deep);color:#fff;border-radius:24px;box-shadow:0 var(--depth) 0 var(--side);padding:24px}
 .card h3{font:var(--font);margin-bottom:18px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center}
@@ -135,10 +138,16 @@ footer{padding-block:20px 36px;display:flex;flex-wrap:wrap;gap:6px 32px;justify-
       <span class="top"><span class="online" data-online="ski" hidden><span><b>0</b> playing</span></span></span>
       <span class="low"><strong>Downhill</strong><span class="about">Ski or snowboard six slopes, from an open mountain to an alien planet. Flip, spin and outrun an avalanche.</span><span class="go"><svg width="14" height="16" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play</span></span>
     </a>
+    <a class="block game w1 p1" href="rim-rivals/" data-game="Rim Rivals" style="--side:#070b26;--deep:#141d52;--font:400 calc(var(--t)*0.86)/1 &quot;Dela Gothic One&quot;,&quot;Arial Black&quot;,sans-serif">
+      <img src="pictures/blocks/rim-rivals.jpg" width="900" height="900" alt="A player flying up to dunk while a defender watches">
+      <video data-src="pictures/blocks/rim-rivals.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <span class="top"><b class="tag">New</b><span class="online" data-online="basketball" hidden><span><b>0</b> playing</span></span></span>
+      <span class="low"><strong>Rim Rivals</strong><span class="about">Street basketball, 3 on 3 or 5 on 5. Two players on one keyboard, or you against the computer.</span><span class="go"><svg width="14" height="16" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play</span></span>
+    </a>
     <a class="block game w1 p1" href="rooftop-rivals/" data-game="Rooftop Rivals" style="--side:#0b5a37;--deep:#0a4a30;--font:400 calc(var(--t)*0.86)/1 &quot;Dela Gothic One&quot;,&quot;Arial Black&quot;,sans-serif">
       <img src="pictures/blocks/rooftop-rivals.jpg" width="900" height="900" alt="A curling shot on a green pitch, with the keeper diving for it">
       <video data-src="pictures/blocks/rooftop-rivals.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <span class="top"><b class="tag">New</b><span class="online" data-online="football" hidden><span><b>0</b> playing</span></span></span>
+      <span class="top"><span class="online" data-online="football" hidden><span><b>0</b> playing</span></span></span>
       <span class="low"><strong>Rooftop Rivals</strong><span class="about">Six-a-side football on eight wild maps. Two players on one keyboard, or you against the computer.</span><span class="go"><svg width="14" height="16" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play</span></span>
     </a>
     <a class="block game w1 p1" href="down-the-line/" data-game="Down the Line" style="--side:#064a55;--deep:#04333d;--font:400 calc(var(--t)*0.98)/1 Shrikhand,&quot;Arial Black&quot;,sans-serif">
@@ -151,7 +160,7 @@ footer{padding-block:20px 36px;display:flex;flex-wrap:wrap;gap:6px 32px;justify-
       <span class="fan" aria-hidden="true"><img src="pictures/versions/downhill-1.jpg" alt="" loading="lazy" width="640" height="360"><img src="pictures/versions/down-the-line-1.jpg" alt="" loading="lazy" width="640" height="360"><img src="pictures/versions/downhill-now.jpg" alt="" loading="lazy" width="640" height="360"></span>
       <span class="low"><strong>Old versions</strong><span>49 of them, all playable</span></span>
     </a>
-    <button class="block extra luck w2 p1" id="luck" type="button">
+    <button class="block extra luck w1 p2" id="luck" type="button">
       <svg class="dice" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(12 50 50)"><rect x="12" y="20" width="76" height="76" rx="18" fill="#a8201c"/><rect x="12" y="10" width="76" height="76" rx="18" fill="#ff4b3a"/><g fill="#fff"><circle cx="32" cy="30" r="8"/><circle cx="68" cy="30" r="8"/><circle cx="50" cy="48" r="8"/><circle cx="32" cy="66" r="8"/><circle cx="68" cy="66" r="8"/></g></g></svg>
       <span class="low"><strong>Surprise me</strong><span>Starts any game</span></span>
     </button>
@@ -165,6 +174,11 @@ footer{padding-block:20px 36px;display:flex;flex-wrap:wrap;gap:6px 32px;justify-
       <h3>Downhill</h3>
       <dl><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Steer, or spin in the air</dd><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Flip in the air</dd><dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Grab your skis or board</dd><dt><kbd>Space</kbd></dt><dd>Hold, then let go at an edge to jump</dd></dl>
       <p>On a phone, hold a side to steer or spin, and swipe up or down in the air to flip.</p>
+    </section>
+    <section class="card" style="--side:#070b26;--deep:#141d52;--font:400 calc(30px*0.86)/1 &quot;Dela Gothic One&quot;,&quot;Arial Black&quot;,sans-serif">
+      <h3>Rim Rivals</h3>
+      <dl><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Player 1 runs</dd><dt><kbd>F</kbd><kbd>G</kbd><kbd>Space</kbd></dt><dd>Player 1 passes, shoots, sprints</dd><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>Player 2 runs</dd><dt><kbd>K</kbd><kbd>L</kbd><kbd>J</kbd></dt><dd>Player 2 passes, shoots, sprints</dd></dl>
+      <p>Hold shoot and let go in the green. Run at the basket and shoot to dunk. On a phone you play against the computer.</p>
     </section>
     <section class="card" style="--side:#0b5a37;--deep:#0a4a30;--font:400 calc(30px*0.86)/1 &quot;Dela Gothic One&quot;,&quot;Arial Black&quot;,sans-serif">
       <h3>Rooftop Rivals</h3>

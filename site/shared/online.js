@@ -1,6 +1,6 @@
 // How many people are online now. Every page of the site tells the program on the server (race.py) where this visitor is:
-// data-at="ski", "surf", "football" or "home". Nothing else is sent, and nothing is kept.
-// Pages with data-at="home" get the numbers back and put them in every element with data-online="all", "ski", "surf" or "football".
+// data-at="ski", "surf", "football", "basketball" or "home". Nothing else is sent, and nothing is kept.
+// Pages with data-at="home" get the numbers back and put them in every element with data-online="all", "ski", "surf", "football" or "basketball".
 // A tab nobody has looked at for 20 seconds doesn't count. If the program is off, no numbers are shown and the page works as normal.
 {
   const at = document.currentScript.dataset.at, UNSEEN = 20000, LOST = 15000;   // thousandths of a second
