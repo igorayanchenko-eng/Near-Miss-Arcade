@@ -2,7 +2,7 @@
 # Near Miss Arcade: makes the server keep the website up to date by itself. Run once as root. Safe to run again.
 #   - every 3 minutes it looks at the GitHub repo, and puts a new version online only once it has arrived complete
 #   - it installs the program for racing and accounts, and connects it to the website
-#   - "Make your own game" runs in the browser and needs nothing here. An older version that writes games with AI is switched off: MAKER_AI=1 turns it on
+#   - "Make your own game", which writes games with AI, is switched off: MAKER_AI=1 installs its program
 #   - the accounts are kept in /var/lib/private/near-miss-race, away from the website. Running this again never touches them
 # Everything is inside main(), so if this file itself arrives cut off, nothing runs.
 set -euo pipefail
