@@ -80,7 +80,7 @@ h1 span{display:block}
 .w2.luck .low{max-width:56%}
 .wall>.extra{justify-content:flex-end}
 
-/* "Make your own game": a whole row, so the wall has no hole while it is hidden. It shows when the program on the server answers (server/maker.py) */
+/* "Make your own game": a whole row, so the wall has no hole */
 .make{grid-column:1/-1!important;--deep:#1d8d9b;--side:#0d5a66;justify-content:center;gap:12px}
 .make strong{font:400 clamp(28px,4.4vw,66px)/1 var(--big);text-wrap:balance;max-width:11em}
 .make .about{display:block;font-size:clamp(15px,1.3vw,19px)}
@@ -159,9 +159,9 @@ footer{padding-block:20px 36px;display:flex;flex-wrap:wrap;gap:6px 32px;justify-
       <span class="top"><span class="online" data-online="football" hidden><span><b>0</b> playing</span></span></span>
       <span class="low"><strong>Rooftop Rivals</strong><span class="about">Open packs to build your team, then play six-a-side football on eight wild maps. Play a friend online or on one keyboard, or take on the computer.</span><span class="go"><svg width="14" height="16" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 2.600v14.800L16 10z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play</span></span>
     </a>
-    <a class="block make" id="make" href="make/" hidden>
+    <a class="block make" id="make" href="make/">
       <svg class="pile" viewBox="0 0 420 300" aria-hidden="true"><g transform="rotate(0 100.0 274)"><rect x="32" y="243" width="24" height="14" rx="4" fill="#ffc72e"/><rect x="72" y="243" width="24" height="14" rx="4" fill="#ffc72e"/><rect x="112" y="243" width="24" height="14" rx="4" fill="#ffc72e"/><rect x="152" y="243" width="24" height="14" rx="4" fill="#ffc72e"/><rect x="20" y="259" width="160" height="44" rx="9" fill="#b57f00"/><rect x="20" y="252" width="160" height="44" rx="9" fill="#ffc72e"/></g><g transform="rotate(0 288.0 274)"><rect x="200" y="243" width="24" height="14" rx="4" fill="#ff4b3a"/><rect x="240" y="243" width="24" height="14" rx="4" fill="#ff4b3a"/><rect x="280" y="243" width="24" height="14" rx="4" fill="#ff4b3a"/><rect x="320" y="243" width="24" height="14" rx="4" fill="#ff4b3a"/><rect x="360" y="243" width="24" height="14" rx="4" fill="#ff4b3a"/><rect x="188" y="259" width="200" height="44" rx="9" fill="#a8201c"/><rect x="188" y="252" width="200" height="44" rx="9" fill="#ff4b3a"/></g><g transform="rotate(0 170.0 214)"><rect x="82" y="183" width="24" height="14" rx="4" fill="#7a3cf0"/><rect x="122" y="183" width="24" height="14" rx="4" fill="#7a3cf0"/><rect x="162" y="183" width="24" height="14" rx="4" fill="#7a3cf0"/><rect x="202" y="183" width="24" height="14" rx="4" fill="#7a3cf0"/><rect x="242" y="183" width="24" height="14" rx="4" fill="#7a3cf0"/><rect x="70" y="199" width="200" height="44" rx="9" fill="#4a1ba6"/><rect x="70" y="192" width="200" height="44" rx="9" fill="#7a3cf0"/></g><g transform="rotate(0 318.0 214)"><rect x="290" y="183" width="24" height="14" rx="4" fill="#fff"/><rect x="330" y="183" width="24" height="14" rx="4" fill="#fff"/><rect x="278" y="199" width="80" height="44" rx="9" fill="#a9cdd2"/><rect x="278" y="192" width="80" height="44" rx="9" fill="#fff"/></g><g transform="rotate(0 170.0 154)"><rect x="122" y="123" width="24" height="14" rx="4" fill="#2fb469"/><rect x="162" y="123" width="24" height="14" rx="4" fill="#2fb469"/><rect x="202" y="123" width="24" height="14" rx="4" fill="#2fb469"/><rect x="110" y="139" width="120" height="44" rx="9" fill="#17703d"/><rect x="110" y="132" width="120" height="44" rx="9" fill="#2fb469"/></g><g transform="rotate(-14 250.0 70)"><rect x="202" y="39" width="24" height="14" rx="4" fill="#ffc72e"/><rect x="242" y="39" width="24" height="14" rx="4" fill="#ffc72e"/><rect x="282" y="39" width="24" height="14" rx="4" fill="#ffc72e"/><rect x="190" y="55" width="120" height="44" rx="9" fill="#b57f00"/><rect x="190" y="48" width="120" height="44" rx="9" fill="#ffc72e"/></g></svg>
-      <strong>Make your own game</strong><span class="about">Type an idea and play it a few minutes later.</span><span class="go">Start</span>
+      <strong>Make your own game</strong><span class="about">Type an idea, pick how it looks and play it right away.</span><span class="go">Start</span>
     </a>
     <a class="block game w1 p1" href="down-the-line/" data-game="Down the Line" style="--side:#064a55;--deep:#04333d;--font:400 calc(var(--t)*0.98)/1 Shrikhand,&quot;Arial Black&quot;,sans-serif">
       <img src="pictures/blocks/down-the-line.jpg" width="900" height="900" alt="A surfer in a red top crouching inside a green barrel wave">
@@ -218,10 +218,6 @@ addEventListener("load", () => setTimeout(() => {
   if (navigator.connection?.saveData) return;
   for (const file of ["shared/three.min.js", "downhill/?play"]) fetch(file, { priority: "low" }).then(r => r.arrayBuffer()).catch(() => {});
 }, 600));
-</script>
-<script>
-// "Make your own game" shows only while the program that makes the games is running
-try { const w = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/maker"); w.onopen = () => { document.getElementById("make").hidden = false; w.close(); }; } catch {}
 </script>
 </body>
 </html>

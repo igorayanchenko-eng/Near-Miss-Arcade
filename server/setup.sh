@@ -2,7 +2,7 @@
 # Near Miss Arcade: makes the server keep the website up to date by itself. Run once as root. Safe to run again.
 #   - every 3 minutes it looks at the GitHub repo, and puts a new version online only once it has arrived complete
 #   - it installs the program for racing and accounts, and connects it to the website
-#   - it installs the program for "Make your own game", if you paste a key for Claude when it asks (needs ssh -t). Enter skips it
+#   - "Make your own game" runs in the browser and needs nothing here. An older version that writes games with AI is switched off: MAKER_AI=1 turns it on
 #   - the accounts are kept in /var/lib/private/near-miss-race, away from the website. Running this again never touches them
 # Everything is inside main(), so if this file itself arrives cut off, nothing runs.
 set -euo pipefail
@@ -24,9 +24,10 @@ add_to_caddy() {
   fi
 }
 
-# ask for the key for Claude, once. To put in a new one later, run this with NEW_KEY=1
+# only for the AI version, which is switched off: asks for the key for Claude, once, when run with MAKER_AI=1 (a new key: MAKER_AI=1 NEW_KEY=1)
 KEY_FILE=/etc/near-miss-maker/key.env
 ask_for_key() {
+  [ -n "${MAKER_AI:-}" ] || return 0
   if [ -s $KEY_FILE ] && [ -z "${NEW_KEY:-}" ]; then return 0; fi
   { : < /dev/tty; } 2>/dev/null || return 0          # nobody to ask
   local key answer i
@@ -282,11 +283,11 @@ UNIT
   systemctl is-active --quiet near-miss-race || stop "the racing program isn't running."
   [ -s /var/lib/private/near-miss-race/accounts.db ] || stop "the website and racing work, but accounts didn't start."
   systemctl is-active --quiet near-miss-update.timer || stop "the timer for updates isn't running."
-  if [ ! -s $KEY_FILE ]; then maker="off, because there is no Claude key yet"
+  if [ ! -s $KEY_FILE ]; then maker=""
   elif sleep 3; systemctl is-active --quiet near-miss-maker && grep -q "reverse_proxy /maker " "$CADDYFILE"; then maker="on"
   else maker="NOT WORKING. Copy this whole window into the chat"; journalctl -u near-miss-maker -n 15 --no-pager || true; fi
   echo
-  echo "Make your own game: $maker."
+  [ -z "$maker" ] || echo "The AI game maker: $maker."
   echo "ALL DONE. The website now updates itself from GitHub, and racing and accounts are on."
 }
 
