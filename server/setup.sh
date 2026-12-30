@@ -2,6 +2,7 @@
 # Near Miss Arcade: makes the server keep the website up to date by itself. Run once as root. Safe to run again.
 #   - every 3 minutes it looks at the GitHub repo, and puts a new version online only once it has arrived complete
 #   - it installs the program for racing and accounts, and connects it to the website
+#   - it installs the program for "Make your own game", if you paste a key for Claude when it asks (needs ssh -t). Enter skips it
 #   - the accounts are kept in /var/lib/private/near-miss-race, away from the website. Running this again never touches them
 # Everything is inside main(), so if this file itself arrives cut off, nothing runs.
 set -euo pipefail
@@ -23,6 +24,67 @@ add_to_caddy() {
   fi
 }
 
+# ask for the key for Claude, once. To put in a new one later, run this with NEW_KEY=1
+KEY_FILE=/etc/near-miss-maker/key.env
+ask_for_key() {
+  if [ -s $KEY_FILE ] && [ -z "${NEW_KEY:-}" ]; then return 0; fi
+  { : < /dev/tty; } 2>/dev/null || return 0          # nobody to ask
+  local key answer i
+  for i in 1 2 3; do
+    echo > /dev/tty
+    echo "Paste your Claude API key and press Enter. Nothing shows while you paste." > /dev/tty
+    echo "(Or press only Enter to leave this for later.)" > /dev/tty
+    IFS= read -rs key < /dev/tty || return 0
+    key=$(printf %s "$key" | tr -cd 'A-Za-z0-9_-')
+    if [ -z "$key" ]; then echo "Skipped." > /dev/tty; return 0; fi
+    # the key goes in through a pipe, so it never shows in the list of running programs
+    answer=$(printf 'header = "x-api-key: %s"\n' "$key" | curl -s -m 20 -o /dev/null -w '%{http_code}' -K - -H 'anthropic-version: 2023-06-01' "${CLAUDE_API:-https://api.anthropic.com}/v1/models" || true)
+    if [ "$answer" = 200 ]; then
+      mkdir -p /etc/near-miss-maker; chmod 700 /etc/near-miss-maker
+      (umask 077; printf 'ANTHROPIC_API_KEY=%s\n' "$key" > $KEY_FILE.new; mv $KEY_FILE.new $KEY_FILE)
+      echo "The key works." > /dev/tty; return 0
+    fi
+    if [ "$answer" = 401 ] || [ "$answer" = 403 ]; then echo "Claude doesn't accept that key. Copy it again." > /dev/tty
+    else echo "Claude can't be reached to check the key (answer $answer)." > /dev/tty; fi
+  done
+}
+
+# the program for "Make your own game". If anything here fails, the rest of the website still works
+install_maker() {
+  dpkg -s python3-venv >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq python3-venv >/dev/null; } || return 1
+  mkdir -p /opt/near-miss-maker && chmod 755 /opt/near-miss-maker || return 1
+  [ -x /opt/near-miss-maker/venv/bin/pip ] || python3 -m venv --clear /opt/near-miss-maker/venv || return 1
+  /opt/near-miss-maker/venv/bin/pip install -q --disable-pip-version-check 'anthropic==2.25.0' 'websockets==17.4' || return 1
+  cat > /etc/systemd/system/near-miss-maker.service <<'UNIT' || return 1
+[Unit]
+Description=Near Miss Arcade: Make your own game
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/opt/near-miss-maker/venv/bin/python -I /opt/near-miss-maker/maker.py
+EnvironmentFile=/etc/near-miss-maker/key.env
+Restart=always
+RestartSec=5
+DynamicUser=yes
+StateDirectory=near-miss-maker
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=300M
+CPUQuota=60%
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload && systemctl enable --quiet near-miss-maker
+}
+
 main() {
   umask 022
   [ "$(id -u)" = 0 ] || stop "this has to run on the server as root."
@@ -37,6 +99,12 @@ main() {
   fi
   GIT_TERMINAL_PROMPT=0 timeout 60 git ls-remote --exit-code "$REPO" refs/heads/main >/dev/null \
     || stop "the server can't read the GitHub repo. Is it public? Nothing was changed."
+
+  ask_for_key
+  if [ -s $KEY_FILE ]; then
+    echo "Installing the game maker (can take a minute)..."
+    install_maker || echo "NOTE: the game maker couldn't be installed. Everything else carries on."
+  fi
 
   echo "2 of 4: installing the update program..."
   mkdir -p /opt/near-miss-race /opt/near-miss-site
@@ -91,36 +159,46 @@ if [ "$(readlink $LIVE || true)" != "$RELEASES/$new" ]; then
   git gc -q --prune=now || true
 fi
 
-# 2. the racing program, only when it changed. If the new one doesn't work, the old one comes back
+# 2. the programs, only when they changed. If a new one doesn't work, the old one comes back
 git cat-file -e "$new:server/race.py" 2>/dev/null || git fetch -q --depth 1 "$ADDRESS" "$new"
-git show "$new:server/race.py" > $RACE.new
 # a program that crashed a few times in a row is otherwise refused by systemd, also when it is fixed
-restart_race() { systemctl reset-failed near-miss-race 2>/dev/null || true; systemctl restart near-miss-race || true; }
+restart() { systemctl reset-failed "$1" 2>/dev/null || true; systemctl restart "$1" || true; }
 answers() {
   for i in $(seq 20); do
     sleep 1
-    python3 -I -c 'import socket; socket.create_connection(("127.0.0.1", 8765), 2)' 2>/dev/null \
-      && sleep 2 && systemctl is-active --quiet near-miss-race && return
+    python3 -I -c 'import socket, sys; socket.create_connection(("127.0.0.1", int(sys.argv[1])), 2)' "$2" 2>/dev/null \
+      && sleep 2 && systemctl is-active --quiet "$1" && return
   done
   return 1
 }
-if ! cmp -s $RACE.new $RACE && ! cmp -s $RACE.new $RACE.bad; then
-  echo "The racing program changed, restarting it"
-  [ ! -f $RACE ] || cp $RACE $RACE.old
-  mv $RACE.new $RACE
-  restart_race
-  if answers; then
-    rm -f $RACE.bad
-    echo "Racing is on"
-  else
-    mv $RACE $RACE.bad                      # remembered, so it isn't tried again every 3 minutes
-    if [ -f $RACE.old ]; then cp $RACE.old $RACE; restart_race; fi
-    echo "The new racing program didn't start, so the old one is back"
-    exit 1
+program() {   # service, file on this server, file in the repo, port
+  local service=$1 file=$2 port=$4
+  git show "$new:$3" > $file.new && [ -s $file.new ] || { rm -f $file.new; echo "$3 is missing from the repo"; return 1; }
+  if ! cmp -s $file.new $file && ! cmp -s $file.new $file.bad; then
+    echo "$3 changed, restarting it"
+    [ ! -f $file ] || cp $file $file.old
+    mv $file.new $file
+    restart $service
+    if answers $service $port; then
+      rm -f $file.bad
+      echo "$service is on"
+    else
+      mv $file $file.bad                      # remembered, so it isn't tried again every 3 minutes
+      if [ -f $file.old ]; then cp $file.old $file; restart $service; fi
+      echo "The new $3 didn't start, so the old one is back"
+      return 1
+    fi
   fi
+  rm -f $file.new
+  systemctl is-active --quiet $service || restart $service
+}
+worked=0
+program near-miss-race $RACE server/race.py 8765 || worked=1
+# the game maker, only on a server that has a key for Claude. A problem with it never stops the rest
+if [ -s /etc/near-miss-maker/key.env ] && [ -f /etc/systemd/system/near-miss-maker.service ]; then
+  program near-miss-maker /opt/near-miss-maker/maker.py server/maker.py 8766 || true
 fi
-rm -f $RACE.new
-systemctl is-active --quiet near-miss-race || restart_race
+exit $worked
 UPDATE_END
   chmod 755 /opt/near-miss-site/update.new
   mv /opt/near-miss-site/update.new /opt/near-miss-site/update
@@ -179,7 +257,7 @@ UNIT
   systemctl enable --quiet near-miss-race near-miss-update.timer
 
   echo "3 of 4: getting the website from GitHub..."
-  rm -f /opt/near-miss-race/race.py.bad
+  rm -f /opt/near-miss-race/race.py.bad /opt/near-miss-maker/maker.py.bad
   if ! systemctl start near-miss-update; then
     journalctl -u near-miss-update -n 20 --no-pager || true
     stop "the first update didn't work."
@@ -189,6 +267,11 @@ UNIT
   echo "4 of 4: checking the website's settings..."
   grep -q "reverse_proxy /race " "$CADDYFILE" || add_to_caddy racing "reverse_proxy /race 127.0.0.1:8765" \
     || stop "I couldn't add racing to $CADDYFILE, so I put it back as it was. The website works and updates itself, but racing is off."
+  if [ -s $KEY_FILE ]; then
+    systemctl restart near-miss-maker || true
+    grep -q "reverse_proxy /maker " "$CADDYFILE" || add_to_caddy maker "reverse_proxy /maker 127.0.0.1:8766" \
+      || echo "NOTE: I couldn't add the game maker to $CADDYFILE, so I put it back as it was."
+  fi
   # send files squeezed, so the games open faster on phones. If anything is wrong with it, the old settings stay
   grep -q "^[[:space:]]*encode " "$CADDYFILE" || add_to_caddy encode "encode zstd gzip" || true
   systemctl reload caddy
@@ -199,7 +282,11 @@ UNIT
   systemctl is-active --quiet near-miss-race || stop "the racing program isn't running."
   [ -s /var/lib/private/near-miss-race/accounts.db ] || stop "the website and racing work, but accounts didn't start."
   systemctl is-active --quiet near-miss-update.timer || stop "the timer for updates isn't running."
+  if [ ! -s $KEY_FILE ]; then maker="off, because there is no Claude key yet"
+  elif sleep 3; systemctl is-active --quiet near-miss-maker && grep -q "reverse_proxy /maker " "$CADDYFILE"; then maker="on"
+  else maker="NOT WORKING. Copy this whole window into the chat"; journalctl -u near-miss-maker -n 15 --no-pager || true; fi
   echo
+  echo "Make your own game: $maker."
   echo "ALL DONE. The website now updates itself from GitHub, and racing and accounts are on."
 }
 
